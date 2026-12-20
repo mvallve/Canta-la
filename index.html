@@ -487,7 +487,7 @@ else if(b.id==='gRound'){G.r++;G.phase='play';reset();up()}
 else if(b.id==='gNew'){S.G={phase:'setup'};S.teams.forEach(t=>t.p=0);save();teams();nav();stage()}
 snap()});
 document.addEventListener('input',e=>{if(e.target.dataset.i!==undefined&&e.target.tagName==='INPUT'){S.teams[+e.target.dataset.i].n=e.target.value;save();snap()}});
-function start(d){if(d&&d.teams&&d.G)S=Object.assign(S,d);else{try{const x=JSON.parse(localStorage.getItem('cantala_state'));if(x&&Date.now()-x.t<12*3600e3&&x.S&&x.S.G&&!['setup','end'].includes(x.S.G.phase))S=Object.assign(S,x.S)}catch(e){}}all()}
+function start(d){if(d&&d.teams&&d.G)S=Object.assign(S,d);else{try{const x=JSON.parse(localStorage.getItem('cantala_state'));if(x&&Date.now()-x.t<12*3600e3&&x.S&&x.S.G&&!['setup','end'].includes(x.S.G.phase)){S=Object.assign(S,x.S);S.view='joc';var resumed=true}}catch(e){}}all();if(typeof resumed!=='undefined'||(d&&d.G&&d.G.phase!=='setup'&&d.view==='joc'))setTimeout(()=>{try{const t=document.getElementById('gShow')||document.getElementById('stage');t.scrollIntoView({block:t.id==='gShow'?'center':'start'})}catch(e){}},150)}
 addEventListener('pagehide',snap);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.G&&S.G.g===3&&S.G.heard&&!S.G.shown){stage();setTimeout(()=>{try{document.getElementById('gShow')?.scrollIntoView({block:'center'})}catch(e){}},100)}});
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
