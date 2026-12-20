@@ -143,6 +143,8 @@ main{padding:28px 0 56px}
 .listen:focus-visible{outline:3px solid var(--y);outline-offset:2px}
 .big button.bigbtn{font-size:clamp(26px,6vw,36px);min-height:88px;padding:0 48px;border-radius:20px}
 .listen.small{min-height:40px;font-size:14px;padding:0 14px;opacity:.85}
+a.ansgo{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:12px;background:var(--y);color:#1a1210;font-weight:800;text-decoration:none}
+a.ansgo:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .herob{background:var(--y);color:#1a1210;font-weight:800;padding:0 26px;font-size:18px;margin-top:6px}
 .prog{position:relative}
 .prog .newg{justify-self:start;background:transparent;color:var(--mut);text-decoration:underline;padding:0;min-height:32px}
@@ -164,7 +166,7 @@ main{padding:28px 0 56px}
 const HOW=[
 ['Prepareu la partida','Una persona fa de presentadora: té el mòbil, llegeix en veu alta i prem els botons. Premeu «Començar a jugar». El joc comença amb un sol equip: al requadre groc, «+ Equip» n\'afegeix un altre i la × el treu. Tocant el nom el canvieu. Després trieu quantes rondes voleu fer.','Exemple: la tieta presenta. Tres equips: «Els Sopa», «Els Pets» i «Les Oques». Triem 4 rondes.'],
 ['Cada equip fa els cinc jocs seguits','Quan comença la partida, un sorteig decideix l\'ordre dels equips, i aquest ordre es manté a totes les rondes. A cada ronda, el primer equip juga els cinc jocs: 1 Endevina la cançó, 2 Qui la canta?, 3 Trivial, 4 Escolta i endevina i 5 Repte. Després li toca al segon equip, que fa els mateixos cinc jocs amb preguntes noves, i així fins a l\'últim equip. Llavors s\'acaba la ronda i surt la classificació.','Exemple: Els Sopa fan els jocs de l\'1 al 5; després Els Pets fan de l\'1 al 5; després Les Oques. Fi de la ronda 1.'],
-['Joc 1: Endevina la cançó','Surten uns emojis grans i dos botons: «Pista» i «Resposta». Quan l\'equip diu un títol, premeu «Resposta» i surt la cançó. Després de marcar el resultat, «Escolta-la a Spotify» obre la cançó per cantar-la tots junts. Llavors marqueu «Ha encertat» o «Ha fallat». Sense pista val 2 punts. Si l\'equip demana pista, premeu «Pista», surt la pista i ja només queda «Resposta»: llavors val 1 punt.','Exemple: 🤪 ➡️ 🫵. Els Sopa diuen «Boig per tu», premem «Resposta», surt Boig per tu: «Ha encertat», 2 punts.'],
+['Joc 1: Endevina la cançó','Surten uns emojis grans i dos botons: «Pista» i «Resposta». Quan l\'equip diu un títol, premeu «Resposta»: s\'obre la cançó a Spotify perquè la canteu tots junts. Torneu al joc i ja hi veureu la solució. Llavors marqueu «Ha encertat» o «Ha fallat». Sense pista val 2 punts. Si l\'equip demana pista, premeu «Pista», surt la pista i ja només queda «Resposta»: llavors val 1 punt.','Exemple: 🤪 ➡️ 🫵. Els Sopa diuen «Boig per tu», premem «Resposta», surt Boig per tu: «Ha encertat», 2 punts.'],
 ['Joc 2: Qui la canta?','Surt un títol i quatre grups. L\'equip en tria un i la presentadora el toca. Verd: 1 punt. Vermell: cap punt, i es veu en verd la bona. Només hi ha una oportunitat.','Exemple: «Jenifer». Els Sopa diuen Manel: vermell, 0 punts. La bona era Els Catarres.'],
 ['Joc 3: Trivial','Surt una pregunta amb quatre respostes. L\'equip en tria una: si és la bona, 1 punt. Només hi ha una oportunitat.','Exemple: «De quina ciutat són Sopa de Cabra?» Vic, Girona, Reus o Manresa. Diuen Girona: verd, 1 punt.'],
 ['Joc 4: Escolta i endevina','Qui presenta prem «Posa la cançó a Spotify» sense ensenyar la pantalla (Spotify hi mostra el títol!) i torna al joc amb «◀ Safari», a dalt a l\'esquerra: la música continua sonant i el joc ja mostra el botó gran «Resposta». Quan l\'equip ho digui, premeu «Resposta» i marqueu: títol i grup, 2 punts; només el títol, 1 punt; res, 0 punts.','Exemple: sona una cançó; Els Sopa diuen «Agost, d\'Els Pets»: 2 punts.'],
@@ -441,8 +443,8 @@ function play(){const G=S.G;
  let h=head(G)+'<div class="big emoplay">';
  if(G.g===0){const it=item(G,'emojis');
   h+=`<div class="bigemo" aria-label="Pista amb emojis">${it[0]}</div>${G.hint?`<div class="hintbox">Pista: ${it[1]}</div>`:''}`;
-  if(!G.shown)h+=`<div class="turn">Val ${G.hint?'1 punt':'2 punts'}</div><div class="acts">${G.hint?'':'<button id="gHint" class="hintb">Pista</button>'}<button id="gShow">Resposta</button></div>`;
-  else{h+=`<div class="sol"><strong>${it[2]}</strong><span>${it[3]}</span></div>`+(G.done?yt(sq(it[2],it[3])):'');
+  if(!G.shown)h+=`<div class="turn">Val ${G.hint?'1 punt':'2 punts'}</div><div class="acts">${G.hint?'':'<button id="gHint" class="hintb">Pista</button>'}${yt(sq(it[2],it[3])).replace('class="listen"','class="ansgo" data-ans="1"').replace(/>[^<]*<\/a>$/,'>Resposta</a>')}</div><p class="sub">En prémer «Resposta» s'obrirà la cançó a Spotify. Després torneu al joc i marqueu si l'equip l'ha encertat.</p>`;
+  else{h+=`<div class="sol"><strong>${it[2]}</strong><span>${it[3]}</span></div>`;
    h+=G.done?res(G):`<div class="turn">Ha dit aquesta cançó?</div><div class="acts"><button id="gOk" class="ok">Ha encertat (+${G.hint?1:2})</button><button id="gKo" class="ko">Ha fallat</button></div>`}}
  if(G.g===1){const it=item(G,'qui');h+=`<div class="ch">«${it[0]}»</div>`+(G.done?'':'<div class="turn">Trieu el grup · val 1 punt</div>')+opts(G,it[1],it[2])+(G.done?res(G)+yt(sq(it[0],it[1][it[2]])):'')}
  if(G.g===2){const it=item(G,'trivial');h+=`<div class="ch q3">${it[0]}</div>`+(G.done?'':'<div class="turn">Trieu una resposta · val 1 punt</div>')+opts(G,it[1],it[2])+(G.done?`<p class="sub">${it[3]}</p>`+res(G):'')}
@@ -461,7 +463,7 @@ function stage(){$('stage').innerHTML=S.view==='com'?`<div class="intro"><div><h
 function all(){teams();nav();stage()}
 function snap(){window.claude?.hot?.snapshot?.(()=>S);try{localStorage.setItem('cantala_state',JSON.stringify({t:Date.now(),S}))}catch(e){}}
 const up=()=>{stage();scrollTo({top:$('stage').offsetTop-120,behavior:'smooth'})};
-document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[data-heard]');if(a&&S.G.g===3){S.G.heard=true;snap();setTimeout(stage,300);return}const b=e.target.closest('button');if(!b)return;const G=S.G;
+document.addEventListener('click',e=>{const an=e.target.closest&&e.target.closest('a[data-ans]');if(an&&S.G.g===0){S.G.shown=true;snap();setTimeout(stage,300);return}const a=e.target.closest&&e.target.closest('a[data-heard]');if(a&&S.G.g===3){S.G.heard=true;snap();setTimeout(stage,300);return}const b=e.target.closest('button');if(!b)return;const G=S.G;
 if(b.dataset.d){const t=S.teams[+b.dataset.i];t.p=Math.max(0,t.p+ +b.dataset.d);save();teams()}
 else if(b.dataset.x!==undefined){S.teams.splice(+b.dataset.x,1);S.teams.forEach((t,i)=>{if(/^Equip \d+$/.test(t.n))t.n='Equip '+(i+1)});save();teams();stage()}
 else if(b.id==='addT'){S.teams.push({n:'Equip '+(S.teams.length+1),p:0});save();teams();stage()}
@@ -488,7 +490,7 @@ snap()});
 document.addEventListener('input',e=>{if(e.target.dataset.i!==undefined&&e.target.tagName==='INPUT'){S.teams[+e.target.dataset.i].n=e.target.value;save();snap()}});
 function start(d){if(d&&d.teams&&d.G)S=Object.assign(S,d);else{try{const x=JSON.parse(localStorage.getItem('cantala_state'));if(x&&Date.now()-x.t<12*3600e3&&x.S&&x.S.G&&!['setup','end'].includes(x.S.G.phase)){S=Object.assign(S,x.S);S.view='joc';var resumed=true}}catch(e){}}all();if(typeof resumed!=='undefined'||(d&&d.G&&d.G.phase!=='setup'&&d.view==='joc'))setTimeout(()=>{try{const t=document.getElementById('gShow')||document.getElementById('stage');t.scrollIntoView({block:t.id==='gShow'?'center':'start'})}catch(e){}},150)}
 addEventListener('pagehide',snap);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.G&&S.G.g===3&&S.G.heard&&!S.G.shown){stage();setTimeout(()=>{try{document.getElementById('gShow')?.scrollIntoView({block:'center'})}catch(e){}},100)}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.G&&S.G.g===0&&S.G.shown&&!S.G.done){stage();setTimeout(()=>{try{document.querySelector('.sol')?.scrollIntoView({block:'center'})}catch(e){}},100)}if(!document.hidden&&S.G&&S.G.g===3&&S.G.heard&&!S.G.shown){stage();setTimeout(()=>{try{document.getElementById('gShow')?.scrollIntoView({block:'center'})}catch(e){}},100)}});
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 
 }
