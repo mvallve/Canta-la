@@ -451,7 +451,7 @@ function play(){const G=S.G;
  if(G.g===2){const it=item(G,'trivial');h+=`<div class="ch q3">${it[0]}</div>`+(G.done?'':'<div class="turn">Trieu una resposta · val 1 punt</div>')+opts(G,it[1],it[2])+(G.done?`<p class="sub">${it[3]}</p>`+res(G):'')}
  if(G.g===3){const L=LSG(),it=L[G.o.escolta[G.turn%L.length]%L.length],lk=yt(sq(it[0],it[1])).replace('Escolta-la a Spotify','Posa la cançó a Spotify').replace('class="listen"','class="listen" data-heard="1"');
   if(G.heard&&!G.shown)h+=`<div class="ch">La cançó ja sona!</div><p class="sub">Quan l'equip hagi dit el títol i el grup, premeu:</p><button id="gShow" class="bigbtn">Resposta</button><div class="turn">Títol: 1 punt · Títol i grup: 2 punts</div>`;
-  else{h+=`<div class="ch">Escolta i endevina</div>`+(G.shown?'':`<p class="sub">Qui presenta prem el botó i posa la cançó <b>sense ensenyar la pantalla</b>. Després torneu al joc amb «◀ Safari», a dalt a l'esquerra: la música continuarà sonant.</p>`)+lk;
+  else{h+=`<div class="ch">Escolta i endevina</div>`+(G.shown?'':`<p class="sub">Qui presenta prem el botó i posa la cançó <b>sense ensenyar la pantalla</b>. Després torneu al joc: la música continuarà sonant.</p>`+lk);
   if(!G.shown)h+=`<div class="turn">Títol: 1 punt · Títol i grup: 2 punts</div><button id="gShow">Resposta</button>`;}
   if(G.shown){h+=`<div class="sol"><strong>${it[0]}</strong><span>${it[1]}</span></div>`;
    h+=G.done?res(G):`<div class="turn">Què ha encertat l'equip?</div><div class="acts"><button data-p="2" class="ok">Títol i grup (+2)</button><button data-p="1" class="ok">Només el títol (+1)</button><button data-p="0" class="ko">Res (0)</button></div>`}}
