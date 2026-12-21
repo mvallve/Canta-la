@@ -133,8 +133,12 @@ document.addEventListener('click',e=>{if(!e.target.closest)return;if(e.target.cl
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 // Karaoke: surt de la pantalla completa (per veure Spotify al costat) i hi torna en puntuar
 let karaFsOff=false;
-new MutationObserver(()=>{const k=!!document.querySelector('#stage .kspot,#stage .kara,#stage .kopts');
-  if(k&&isFs()&&!karaFsOff){karaFsOff=true;document.exitFullscreen().catch(()=>{})}}).observe(document.getElementById('stage'),{childList:true,subtree:true});
+// Meitat esquerra de la pantalla (a l'app instal·lada el joc pot moure i redimensionar la seva finestra)
+const halfL=()=>{try{const x=screen.availLeft||0,y=screen.availTop||0;window.moveTo(x,y);window.resizeTo(Math.round(screen.availWidth/2),screen.availHeight)}catch(e){}};
+let karaHalf=false;
+document.addEventListener('fullscreenchange',()=>{if(!isFs()&&karaHalf){karaHalf=false;halfL();setTimeout(halfL,250);setTimeout(halfL,700)}});
+new MutationObserver(()=>{const k=!!document.querySelector('#stage .kspot,#stage .kara');
+  if(k&&!karaFsOff){karaFsOff=true;karaHalf=true;if(isFs())document.exitFullscreen().catch(()=>{});else{karaHalf=false;halfL()}}}).observe(document.getElementById('stage'),{childList:true,subtree:true});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#gOk,#gKo');
   if(b&&karaFsOff&&document.querySelector('#stage .kspot,#stage .kara')){karaFsOff=false;goFs()}},true);
 // Dreceres de teclat
