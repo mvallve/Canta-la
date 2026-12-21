@@ -229,6 +229,15 @@ document.addEventListener('click',e=>{if(!window.__spOK)return;
   if(a.hasAttribute('data-draw')){pause();return}
   play(h).catch(()=>note(`No s'ha pogut posar la cançó. <a href="${h}">Obre-la a l'app</a>`));
 },true);
+// En girar la ruleta, la música s'atura
+document.addEventListener('click',e=>{if(window.__spOK&&e.target.closest&&e.target.closest('#gSpin,#hub'))pause()},true);
+// Trivial: si la pregunta parla d'un grup o d'una cançó, la música comença sola
+let lastAuto=null;
+new MutationObserver(()=>{const a=document.querySelector('#stage a[data-tmus]'),q=document.querySelector('#stage .q3');
+  if(!a||!q){lastAuto=null;return}
+  const key=q.textContent;if(key===lastAuto)return;lastAuto=key;
+  if(window.__spOK)play(a.getAttribute('href')).catch(()=>{});
+}).observe(document.getElementById('stage'),{childList:true,subtree:true});
 (async()=>{render();if(!CID)return;await handleCode();render();if(tok)loadSDK()})();
 }
 </script>
