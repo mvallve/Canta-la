@@ -131,7 +131,7 @@ const isFs=()=>!!document.fullscreenElement;
 const goFs=()=>{if(isFs())return;try{const p=document.documentElement.requestFullscreen();p&&p.catch&&p.catch(()=>{})}catch(e){}};
 document.addEventListener('click',e=>{if(!e.target.closest)return;if(e.target.closest('#sppill,a,#gAsk,#gNew'))return;if(document.querySelector('#stage .kspot,#stage .kara,#stage .kopts'))return;goFs()},true);
 if('serviceWorker' in navigator&&location.protocol==='https:'){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
-  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!sessionStorage.getItem('swr')){sessionStorage.setItem('swr','1');location.reload()}})}
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!sessionStorage.getItem('swr')&&!/[?&](code|error)=/.test(location.search)){sessionStorage.setItem('swr','1');location.reload()}})}
 // Karaoke: surt de la pantalla completa (per veure Spotify al costat) i hi torna en puntuar
 let karaFsOff=false;
 // Meitat esquerra de la pantalla (a l'app instal·lada el joc pot moure i redimensionar la seva finestra)
