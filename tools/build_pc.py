@@ -67,6 +67,9 @@ body.playing .emoplay{padding-top:20px;padding-bottom:20px}
 .splitbox > .colL,.splitbox > .colR{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;min-width:0}
 .splitbox > .colR .qopts,.splitbox > .colR .rank{width:100%}
 .big.win .trophy{max-height:24vh}
+.splitbox.karasplit{grid-template-columns:minmax(0,1.8fr) minmax(0,1fr)}
+.splitbox.karasplit > .colL{align-items:stretch}
+.splitbox.karasplit .kara{max-width:none;width:100%;max-height:calc((100vh - 260px) / var(--z))}
 @media (max-width:900px){.splitbox{grid-template-columns:1fr}}
 kbd.k{display:inline-block;margin-left:12px;padding:2px 9px;border-radius:8px;border:2px solid currentColor;font:800 .55em Archivo,sans-serif;opacity:.65;vertical-align:middle}
 /* Pantalla de "tapeu-vos els ulls" */
@@ -157,7 +160,7 @@ const deco=()=>{
     [...box.children].forEach(c=>{if(getComputedStyle(c).position==='absolute')return;(isLeft(c)?L:R).appendChild(c)});
     if(!L.children.length||!R.children.length){[...L.children,...R.children].forEach(c=>box.appendChild(c));return}
     box.classList.add('splitbox');box.append(L,R)};
-  const gb=stage.querySelector('.emoplay');if(gb&&!gb.querySelector(':scope > .wheel'))split(gb,c=>c.matches('.gname,.ch,.bigemo,.hintbox,.sol'));
+  const gb=stage.querySelector('.emoplay');if(gb&&gb.querySelector(':scope > .kara')){split(gb,c=>c.matches('.kara'));gb.classList.add('karasplit')}else if(gb&&!gb.querySelector(':scope > .wheel'))split(gb,c=>c.matches('.gname,.ch,.bigemo,.hintbox,.sol'));
   split(stage.querySelector('.big.win'),c=>!c.matches('.rank,#gNew'));
   add('#gSpin','Espai');['#gNext','#gPlay','a[data-play3]','#gDoble','#gRespin','#gGo','#gTie'].forEach(q=>add(q,'Intro'));
   const how=stage.querySelector('.how');
@@ -232,8 +235,9 @@ document.addEventListener('click',e=>{if(!window.__spOK)return;
 // En girar la ruleta, la música s'atura
 document.addEventListener('click',e=>{if(window.__spOK&&e.target.closest&&e.target.closest('#gSpin,#hub'))pause()},true);
 // Trivial: si la pregunta parla d'un grup o d'una cançó, la música comença sola
-let lastAuto=null;
-new MutationObserver(()=>{const a=document.querySelector('#stage a[data-tmus]'),q=document.querySelector('#stage .q3');
+let lastAuto=null,karaSeen=false;
+new MutationObserver(()=>{const k=!!document.querySelector('#stage .kara iframe');if(k&&!karaSeen&&window.__spOK)pause();karaSeen=k;
+  const a=document.querySelector('#stage a[data-tmus]'),q=document.querySelector('#stage .q3');
   if(!a||!q){lastAuto=null;return}
   const key=q.textContent;if(key===lastAuto)return;lastAuto=key;
   if(window.__spOK)play(a.getAttribute('href')).catch(()=>{});

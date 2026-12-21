@@ -53,6 +53,9 @@ body.playing .emoplay{padding-top:20px;padding-bottom:20px}
 .splitbox > .colL,.splitbox > .colR{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;min-width:0}
 .splitbox > .colR .qopts,.splitbox > .colR .rank{width:100%}
 .big.win .trophy{max-height:24vh}
+.splitbox.karasplit{grid-template-columns:minmax(0,1.8fr) minmax(0,1fr)}
+.splitbox.karasplit > .colL{align-items:stretch}
+.splitbox.karasplit .kara{max-width:none;width:100%;max-height:calc((100vh - 260px) / var(--z))}
 @media (max-width:900px){.splitbox{grid-template-columns:1fr}}
 kbd.k{display:inline-block;margin-left:12px;padding:2px 9px;border-radius:8px;border:2px solid currentColor;font:800 .55em Archivo,sans-serif;opacity:.65;vertical-align:middle}
 /* Pantalla de "tapeu-vos els ulls" */
@@ -209,7 +212,7 @@ a.ansgo:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .how li::before{content:counter(s);position:absolute;left:16px;top:14px;width:34px;height:34px;border-radius:50%;background:var(--r);color:#fff;font-family:"Archivo Black";display:grid;place-items:center}
 .wheel{width:100%;max-width:380px;height:auto;display:block;filter:drop-shadow(0 8px 18px rgba(0,0,0,.45))}
 .wheel .wl{font:800 7.4px Archivo,sans-serif;letter-spacing:.01em}
-.wheel .wi{font-size:15px}.wheel .wd{font:900 14px "Archivo Black",sans-serif;fill:#f6c400}
+.wheel .wi{font-size:19px}.wheel .wd{font:900 17px "Archivo Black",sans-serif;fill:#f6c400}
 .wheel .hubt{font:800 8px "Archivo Black",sans-serif;letter-spacing:.06em}
 .wheel #hub.live{cursor:pointer}
 .wheel .sl{transition:opacity .4s}.wheel .sl.dim{opacity:.3}.wheel .sl.hit path{stroke:#fff;stroke-width:2.2}
@@ -220,6 +223,8 @@ a.ansgo:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .goal{color:var(--mut);font-weight:600;font-size:14px}
 .x2{background:var(--r);color:#fff;border-radius:999px;padding:2px 10px;font:800 14px Archivo,sans-serif;vertical-align:middle}
 .big button:disabled{opacity:.6;cursor:default}
+.kara{width:100%;max-width:820px;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;margin:8px auto}
+.kara iframe{width:100%;height:100%;border:0;display:block}
 .how b{font-size:18px}.how em{font-style:normal;background:var(--bg);border-left:0;border-radius:10px;padding:8px 12px;font-size:15px;color:var(--mut)}
 </style>
 <nav class="rounds"><div class="wrap" id="nav"></div></nav>
@@ -231,12 +236,13 @@ a.ansgo:focus-visible{outline:3px solid #fff;outline-offset:2px}
 {
 const HOW=[
 ['Prepareu la partida','Una persona fa de presentadora: té el mòbil, llegeix en veu alta i prem els botons. Premeu «Començar a jugar». El joc comença amb un sol equip: al requadre groc, «+ Equip» n\'afegeix un altre i la × el treu. Tocant el nom el canvieu. Després trieu a quants punts voleu jugar: 10, 20, 30, 50 o 100.','Exemple: la tieta presenta. Tres equips: «Els Sopa», «Els Pets» i «Les Oques». Juguem a 30 punts.'],
-['La ruleta','Un sorteig decideix l\'ordre dels equips. Per torns, cada equip prem «Gira l\'agulla!»: l\'agulla roda ràpid, es va alentint i s\'atura en una casella. L\'equip juga al joc d\'aquella casella i després gira el següent equip. La ruleta té 24 caselles: els 5 jocs es repeteixen a cada quart (20 caselles) i, a dalt, a baix i als dos costats, hi ha 4 caselles especials.','Exemple: Els Sopa giren i l\'agulla s\'atura a «Qui canta?». Després giren Els Pets i cau a «Trivial». Després, Les Oques…'],
+['La ruleta','Un sorteig decideix l\'ordre dels equips. Per torns, cada equip prem «Gira l\'agulla!»: l\'agulla roda ràpid, es va alentint i s\'atura en una casella. L\'equip juga al joc d\'aquella casella i després gira el següent equip. La ruleta té 16 caselles: a dalt, a baix i als dos costats hi ha les 4 caselles especials, i a cada quart hi ha 3 jocs. Els 6 jocs surten un cop a la meitat dreta i un altre cop a l\'esquerra.','Exemple: Els Sopa giren i l\'agulla s\'atura a «Qui canta?». Després giren Els Pets i cau a «Trivial». Després, Les Oques…'],
 ['Joc 1: Endevina la cançó','Surten uns emojis grans i dos botons: «Pista» i «Resposta». Quan l\'equip diu un títol, premeu «Resposta»: s\'obre la cançó a Spotify perquè la canteu tots junts. Torneu al joc i ja hi veureu la solució. Llavors marqueu què ha encertat: títol i grup, 2 punts; només el títol o només el grup, 1 punt; res, 0. Si l\'equip demana pista, premeu «Pista» abans: llavors val 1 punt menys.','Exemple: 🤪 ➡️ 🫵. Els Sopa diuen «Boig per tu, de Sau», premem «Resposta»: títol i grup, 2 punts.'],
 ['Joc 2: Qui la canta?','Surt un títol i quatre grups. L\'equip en tria un i la presentadora el toca: s\'obre la cançó a Spotify i, en tornar al joc, es veu si era el bo. Verd: 1 punt. Vermell: cap punt, i es veu en verd la bona. Només hi ha una oportunitat.','Exemple: «Jenifer». Els Sopa diuen Manel: vermell, 0 punts. La bona era Els Catarres.'],
 ['Joc 3: Trivial','Surt una pregunta amb quatre respostes. L\'equip en tria una: si és la bona, 1 punt. Només hi ha una oportunitat.','Exemple: «De quina ciutat són Sopa de Cabra?» Vic, Girona, Reus o Manresa. Diuen Girona: verd, 1 punt.'],
 ['Joc 4: Escolta i endevina','Quan l\'agulla cau a «Escolta», qui presenta prem «A jugar! Posa la cançó»: s\'obre directament la cançó a Spotify. Spotify hi mostra el títol, per això tothom es tapa els ulls mentre s\'obre, i qui presenta torna al joc amb Alt+Tab: la música continua sonant i el joc ja mostra el botó gran «Resposta». Quan l\'equip ho digui, premeu «Resposta» i marqueu: títol i grup, 2 punts; només el títol o només el grup, 1 punt; res, 0 punts.','Exemple: sona una cançó; Els Sopa diuen «Agost, d\'Els Pets»: 2 punts.'],
 ['Joc 5: Repte','Premeu «Treure repte» i l\'equip el fa. En prémer «Treure repte», Spotify posa un silenci per aturar la cançó d\'abans. Si el repte parla d\'una cançó que no coneixen, hi ha un botó opcional per posar-la a Spotify: sense Spotify val 2 punts, i amb Spotify, 1 punt. Si la resta de la taula aplaudeix, 2 punts.','Exemple: Els Sopa canten «Boig per tu» en mode òpera i tothom aplaudeix: 2 punts.'],
+['Joc 6: Karaoke','A la tele surt el videoclip oficial d\'una cançó i l\'equip la canta per sobre, de memòria (el vídeo no porta la lletra). Si la resta de la taula aplaudeix, 2 punts.','Exemple: surt «Volcans» de Buhos. Els Pets canten la tornada a tot pulmó i la taula aplaudeix: 2 punts.'],
 ['Caselles especials','⭐ Punt extra: 1 punt de regal. 🦹 Roba un punt: trieu un equip i li preneu un punt. ⚔️ Duel: trieu un equip rival, tots dos fan el mateix repte i la taula decideix qui guanya (2 punts; si hi ha empat, 1 punt cadascú). 2× Punts dobles: torneu a girar i el joc que surti val el doble.','Exemple: Les Oques cauen a «Roba 1» i li prenen un punt a Els Pets, que van primers.'],
 ['Qui guanya','Quan un equip arriba als punts triats, s\'acaba la volta perquè tots els equips hagin girat les mateixes vegades. Guanya qui en tingui més. Si hi ha empat, els equips empatats tornen a girar fins que en quedi un. «Nova partida» per tornar-hi.','Exemple: juguem a 30. Els Pets arriben a 31; Les Oques, que giren després, acaben amb 29. Guanyen Els Pets!']];
 const R=[
@@ -473,7 +479,16 @@ const R=[
 'Canteu «Festa Major» de La Trinca picant de mans i de peus.',
 'Dediqueu «Paraules d\'amor» de Joan Manuel Serrat a algú de la taula, mirant-lo als ulls.',
 'Canteu «La patata» de La Trinca fent els gestos de la cançó.']}
-];const GAMES=['Endevina la cançó','Qui la canta?','Trivial','Escolta i endevina','Repte'];
+,
+{id:'karaoke',t:'6. Karaoke',d:'Videoclips oficials dels grups per cantar-hi per sobre.',items:[
+['Jenifer','Els Catarres','FhJR6OO1X8Y'],
+['La gent que estimo','Oques Grasses i Rita Payés','yGO3UPPuVKs'],
+['Una lluna a l\'aigua','Txarango','BeH2eH9iPw4'],
+['Que tot et vagi bé','Txarango, Gerard Quintana i Natxo Tarrés','zo157YvpaTI'],
+['Volcans','Buhos','uKQlPO3wY0E'],
+['Caminem lluny','Doctor Prats','9iQwWp3ykRc'],
+['Massa bé','Doctor Prats','o1G-nLjveww']]}
+];const GAMES=['Endevina la cançó','Qui la canta?','Trivial','Escolta i endevina','Repte','Karaoke'];
 let LS=[];const LSG=()=>{if(!LS.length){const m=new Map();const add=(t,a)=>{const k=t.toLowerCase();if(TRACKS[k]&&!m.has(k))m.set(k,[t,a])};IT('emojis').forEach(e=>add(e[2],e[3]));IT('qui').forEach(q=>add(q[0],q[1][q[2]]));LS=[...m.values()]}return LS};
 const IT=id=>R.find(x=>x.id===id).items;
 const MINIT=Math.min(...['emojis','qui','trivial','reptes'].map(k=>IT(k).length));
@@ -482,11 +497,11 @@ let S={view:'com',teams:[{n:'Equip 1',p:0}],G:{phase:'setup'}};
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const save=()=>{try{localStorage.setItem('rockcat',JSON.stringify(S.teams))}catch(e){}};
 const TN=i=>esc(S.teams[i]?.n||'');
-const GID=['emojis','qui','trivial','escolta','reptes'];
-function newGame(target){S.teams.forEach(t=>t.p=0);const o=shuf(S.teams.length);S.G={v2:1,phase:'order',ord:o,players:o,target,n:S.teams.length,t:0,v:0,ang:0,st:'spin',land:null,mult:1,g:-1,c:{emojis:0,qui:0,trivial:0,escolta:0,reptes:0},o:{escolta:shuf(LSG().length),emojis:shuf(IT('emojis').length),qui:shuf(IT('qui').length),trivial:shuf(IT('trivial').length),reptes:shuf(IT('reptes').length)}};reset();save()}
+const GID=['emojis','qui','trivial','escolta','reptes','karaoke'];
+function newGame(target){S.teams.forEach(t=>t.p=0);const o=shuf(S.teams.length);S.G={v2:1,phase:'order',ord:o,players:o,target,n:S.teams.length,t:0,v:0,ang:0,st:'spin',land:null,mult:1,g:-1,c:{emojis:0,qui:0,trivial:0,escolta:0,reptes:0,karaoke:0},o:{escolta:shuf(LSG().length),emojis:shuf(IT('emojis').length),qui:shuf(IT('qui').length),trivial:shuf(IT('trivial').length),reptes:shuf(IT('reptes').length),karaoke:shuf(IT('karaoke').length)}};reset();save()}
 function reset(){Object.assign(S.G,{helped:false,heard:false,hint:false,shown:false,done:false,win:false,pts:0,pick:null,drawn:false,sp:null,rival:null,msg:''})}
 const cur=G=>G.players[G.t];
-const item=(G,id)=>IT(id)[G.o[id][G.c[id]%IT(id).length]];
+const item=(G,id)=>{if(!G.o[id])G.o[id]=shuf(IT(id).length);if(G.c[id]==null)G.c[id]=0;return IT(id)[G.o[id][G.c[id]%IT(id).length]%IT(id).length]};
 const escItem=G=>{const L=LSG();return L[G.o.escolta[G.c.escolta%L.length]%L.length]};
 const topP=()=>Math.max(...S.teams.map(t=>t.p));
 function score(p){const G=S.G,q=p*(G.mult||1);G.done=true;G.pts=q;G.win=q>0;if(q>0)S.teams[cur(G)].p+=q;save()}
@@ -494,20 +509,21 @@ function newTurn(G){reset();Object.assign(G,{st:'spin',land:null,mult:1,g:-1})}
 function next(){const G=S.G;if(G.g>=0)G.c[GID[G.g]]++;if(G.sp==='duel'&&G.rival!=null)G.c.reptes++;newTurn(G);if(G.t<G.players.length-1){G.t++;return}G.t=0;G.v++;if(topP()>=G.target)decide(G)}
 function decide(G){const mx=topP(),top=G.ord.filter(i=>S.teams[i].p===mx);if(top.length>1){G.phase='tie';G.players=top}else{G.phase='end';G.winner=top[0];G.party=true}}
 // Ruleta: 24 caselles de 15°. Les 4 dels eixos (0°, 90°, 180°, 270°) són especials.
-const GI=['😜','🎤','❓','🎧','🔥'],GS=['Emojis','Qui canta?','Trivial','Escolta','Repte'],GC=['#f6c400','#d52b1e','#2f6fd0','#1f9d55','#8e3fb5'],GT=['#1a1210','#fff','#fff','#fff','#fff'];
+const GI=['😜','🎤','❓','🎧','🔥','🎙️'],GS=['Emojis','Qui canta?','Trivial','Escolta','Repte','Karaoke'],GC=['#f6c400','#d52b1e','#2f6fd0','#1f9d55','#8e3fb5','#e0457b'],GT=['#1a1210','#fff','#fff','#fff','#fff','#fff'];
 const SPS=[{sp:'extra',i:'⭐',s:'+1 punt',name:'Punt extra'},{sp:'roba',i:'🦹',s:'Roba 1',name:'Roba un punt'},{sp:'duel',i:'⚔️',s:'Duel',name:'Duel de cançons'},{sp:'doble',i:'2×',s:'Doble',name:'Punts dobles'}];
-const SL=Array.from({length:24},(_,i)=>{if(i%6===0)return{...SPS[i/6],c:'#120d0b',tc:'#f6c400'};const q=Math.floor(i/6),g=(i%6-1+q*2)%5;return{g,i:GI[g],s:GS[g],name:GAMES[g],c:GC[g],tc:GT[g]}});
+const NS=16,ST=360/NS;
+const SL=Array.from({length:NS},(_,i)=>{if(i%4===0)return{...SPS[i/4],c:'#120d0b',tc:'#f6c400'};const q=Math.floor(i/4),k=i%4-1,g=q<2?q*3+k:((q-2)*3+k+3)%6;return{g,i:GI[g],s:GS[g],name:GAMES[g],c:GC[g],tc:GT[g]}});
 const XY=(a,r)=>[(r*Math.sin(a*Math.PI/180)).toFixed(2),(-r*Math.cos(a*Math.PI/180)).toFixed(2)];
-function wheel(G){const R0=100,L=G.land;const seg=i=>{const x=SL[i],c=i*15,p1=XY(c-7.5,R0),p2=XY(c+7.5,R0),sp=x.g==null;return`<g class="sl${L!=null&&L!==i?' dim':''}${L===i?' hit':''}"><path d="M0,0 L${p1} A${R0},${R0} 0 0 1 ${p2}Z" fill="${x.c}" stroke="${sp?'#f6c400':'#120d0b'}" stroke-width="${sp?1.4:.7}"/><g transform="rotate(${c})"><text y="-76" class="wi${x.sp==='doble'?' wd':''}" text-anchor="middle" dominant-baseline="central">${x.i}</text></g></g>`};
- const order=[...Array(24).keys()].filter(i=>i!==L);if(L!=null)order.push(L);
+function wheel(G){const R0=100,L=G.land;const seg=i=>{const x=SL[i],c=i*ST,p1=XY(c-ST/2,R0),p2=XY(c+ST/2,R0),sp=x.g==null;return`<g class="sl${L!=null&&L!==i?' dim':''}${L===i?' hit':''}"><path d="M0,0 L${p1} A${R0},${R0} 0 0 1 ${p2}Z" fill="${x.c}" stroke="${sp?'#f6c400':'#120d0b'}" stroke-width="${sp?1.4:.7}"/><g transform="rotate(${c})"><text y="-72" class="wi${x.sp==='doble'?' wd':''}" text-anchor="middle" dominant-baseline="central">${x.i}</text></g></g>`};
+ const order=[...Array(NS).keys()].filter(i=>i!==L);if(L!=null)order.push(L);
  const dots=Array.from({length:24},(_,i)=>{const[x,y]=XY(i*15+7.5,105.5);return`<circle cx="${x}" cy="${y}" r="1.8" fill="${i%2?'#f6c400':'#fbf3e4'}"/>`}).join('');
  return`<svg class="wheel" viewBox="-112 -112 224 224" role="img" aria-label="Ruleta amb 24 caselles i una agulla"><circle r="110" fill="#2a201c" stroke="#f6c400" stroke-width="2"/>${dots}${order.map(seg).join('')}<g id="needle" transform="rotate(${G.ang||0})"><path d="M2,-90 L9,-12 L2,-4 L-5,-12Z" fill="#000" opacity=".35"/><path d="M0,-93 L7,-14 L0,-6 L-7,-14Z" fill="#fbf3e4" stroke="#120d0b" stroke-width="1.5"/></g><g id="hub" ${L==null?'class="live"':''}><circle r="19" fill="#d52b1e" stroke="#f6c400" stroke-width="3"/><text class="hubt" text-anchor="middle" dominant-baseline="central" fill="#fff">${L==null?'GIRA':'★'}</text></g></svg>`}
 let spinning=false,AC=null;
 function tick(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=1400;g.gain.setValueAtTime(.05,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.04);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+.05)}catch(e){}}
 function spin(){const G=S.G;if(spinning||G.phase!=='play'||G.st!=='spin'||G.land!=null)return;spinning=true;const b=$('gSpin');if(b){b.disabled=true;b.textContent='Rodant…'}
- const slot=Math.floor(Math.random()*24),from=G.ang||0,end=from+360*(5+Math.floor(Math.random()*3))+((slot*15+Math.random()*10-5-from)%360+360)%360;
+ const slot=Math.floor(Math.random()*NS),from=G.ang||0,end=from+360*(5+Math.floor(Math.random()*3))+((slot*ST+(Math.random()-.5)*(ST-8)-from)%360+360)%360;
  const red=matchMedia('(prefers-reduced-motion: reduce)').matches,dur=red?1500:5200+Math.random()*1300,t0=performance.now(),ease=x=>1-Math.pow(1-x,4);let last=-1;tick();
- const fr=now=>{const x=Math.min(1,(now-t0)/dur),a=from+(end-from)*ease(x),nd=$('needle');if(nd)nd.setAttribute('transform',`rotate(${a.toFixed(2)})`);const s=Math.floor((((a%360)+7.5)%360)/15);if(s!==last){last=s;tick()}
+ const fr=now=>{const x=Math.min(1,(now-t0)/dur),a=from+(end-from)*ease(x),nd=$('needle');if(nd)nd.setAttribute('transform',`rotate(${a.toFixed(2)})`);const s=Math.floor((((a%360)+ST/2)%360)/ST);if(s!==last){last=s;tick()}
   if(x<1)requestAnimationFrame(fr);else{spinning=false;G.ang=end%360;G.land=slot;snap();stage();setTimeout(()=>{try{document.querySelector('.landed')?.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}},80)}};
  requestAnimationFrame(fr)}
 function fanfare(){try{const A=new (window.AudioContext||window.webkitAudioContext)(),n=[523,659,784,1047,784,1047];n.forEach((f,i)=>{const o=A.createOscillator(),g=A.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.08,A.currentTime+i*.16);g.gain.exponentialRampToValueAtTime(.001,A.currentTime+i*.16+(i===n.length-1?.7:.15));o.connect(g).connect(A.destination);o.start(A.currentTime+i*.16);o.stop(A.currentTime+i*.16+.8)})}catch(e){}}
@@ -567,6 +583,7 @@ function play(){const G=S.G;
  if(G.g===4){const it=item(G,'reptes');
   if(!G.drawn){h+=`<div class="turn">Val 2 punts si la taula aplaudeix</div><a class="ansgo" data-draw="1" href="spotify:track:${SILENCE}">Treure repte</a><p class="sub">En treure el repte, Spotify posarà un silenci per aturar la cançó anterior. Després torneu al joc.</p>`}
   else{const q=reptQ(it);h+=`<div class="ch">${esc(it)}</div>`+(q&&!G.done?(G.helped?'<p class="sub">Amb l\'ajuda de Spotify, el repte val 1 punt.</p>':yt(q).replace('class="listen"','class="listen" data-rhelp="1"').replace('Escolta-la a Spotify','Si no la coneixen: posa-la a Spotify')+'<p class="sub">Sense Spotify: 2 punts · Amb Spotify: 1 punt</p>'):'')+`<div class="turn">Jurat: la resta de la taula</div>`;h+=G.done?res(G):`<div class="acts"><button id="gOk" class="ok">Aplaudiment (+${G.helped?1:2})</button><button id="gKo" class="ko">No ha convençut</button></div>`}}
+ if(G.g===5){const it=item(G,'karaoke');h+=`<div class="ch">Canteu «${esc(it[0])}»!</div><div class="turn">${esc(it[1])} · canteu per sobre del videoclip oficial</div>`+(G.done?'':`<div class="kara"><iframe src="https://www.youtube-nocookie.com/embed/${it[2]}?autoplay=1&rel=0&playsinline=1" title="Videoclip oficial: ${esc(it[0])}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`)+'<div class="turn">Jurat: la resta de la taula</div>';h+=G.done?res(G):'<div class="acts"><button id="gOk" class="ok">Aplaudiment (+2)</button><button id="gKo" class="ko">No ha convençut</button></div>'}
  if(G.done)h+=nextBtn(G);
  return h+'</div>'}
 function stage(){$('stage').innerHTML=S.view==='com'?`<div class="intro"><div><h2>Com es juga</h2><p>Les normes pas a pas, amb un exemple a cada pas.</p></div></div><ol class="how">${HOW.map(s=>`<li><b>${s[0]}</b><span>${s[1]}</span><em>${s[2]}</em></li>`).join('')}</ol>`:play()}
@@ -683,7 +700,7 @@ const deco=()=>{
     [...box.children].forEach(c=>{if(getComputedStyle(c).position==='absolute')return;(isLeft(c)?L:R).appendChild(c)});
     if(!L.children.length||!R.children.length){[...L.children,...R.children].forEach(c=>box.appendChild(c));return}
     box.classList.add('splitbox');box.append(L,R)};
-  const gb=stage.querySelector('.emoplay');if(gb&&!gb.querySelector(':scope > .wheel'))split(gb,c=>c.matches('.gname,.ch,.bigemo,.hintbox,.sol'));
+  const gb=stage.querySelector('.emoplay');if(gb&&gb.querySelector(':scope > .kara')){split(gb,c=>c.matches('.kara'));gb.classList.add('karasplit')}else if(gb&&!gb.querySelector(':scope > .wheel'))split(gb,c=>c.matches('.gname,.ch,.bigemo,.hintbox,.sol'));
   split(stage.querySelector('.big.win'),c=>!c.matches('.rank,#gNew'));
   add('#gSpin','Espai');['#gNext','#gPlay','a[data-play3]','#gDoble','#gRespin','#gGo','#gTie'].forEach(q=>add(q,'Intro'));
   const how=stage.querySelector('.how');
@@ -752,8 +769,9 @@ document.addEventListener('click',e=>{if(!window.__spOK)return;
 // En girar la ruleta, la música s'atura
 document.addEventListener('click',e=>{if(window.__spOK&&e.target.closest&&e.target.closest('#gSpin,#hub'))pause()},true);
 // Trivial: si la pregunta parla d'un grup o d'una cançó, la música comença sola
-let lastAuto=null;
-new MutationObserver(()=>{const a=document.querySelector('#stage a[data-tmus]'),q=document.querySelector('#stage .q3');
+let lastAuto=null,karaSeen=false;
+new MutationObserver(()=>{const k=!!document.querySelector('#stage .kara iframe');if(k&&!karaSeen&&window.__spOK)pause();karaSeen=k;
+  const a=document.querySelector('#stage a[data-tmus]'),q=document.querySelector('#stage .q3');
   if(!a||!q){lastAuto=null;return}
   const key=q.textContent;if(key===lastAuto)return;lastAuto=key;
   if(window.__spOK)play(a.getAttribute('href')).catch(()=>{});
