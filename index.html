@@ -581,11 +581,12 @@ else if(b.id==='gRound'){G.r++;G.phase='play';reset();up()}
 else if(b.id==='gNew'){S.G={phase:'setup'};S.teams.forEach(t=>t.p=0);save();teams();nav();stage()}
 snap()});
 document.addEventListener('input',e=>{if(e.target.dataset.i!==undefined&&e.target.tagName==='INPUT'){S.teams[+e.target.dataset.i].n=e.target.value;save();snap()}});
-function start(d){if(d&&d.teams&&d.G){S=Object.assign(S,d);if(S.G.phase!=='setup'&&!S.G.v2){S.G={phase:'setup'};S.teams.forEach(t=>t.p=0)}}else{try{const x=JSON.parse(localStorage.getItem('cantala_state2'));if(x&&Date.now()-x.t<12*3600e3&&x.S&&x.S.G&&x.S.G.v2&&!['setup','end'].includes(x.S.G.phase)){S=Object.assign(S,x.S);S.view='joc';var resumed=true}}catch(e){}}
+function start(d){if(d&&d.teams&&d.G){S=Object.assign(S,d);if(S.G.phase!=='setup'&&!S.G.v2){S.G={phase:'setup'};S.teams.forEach(t=>t.p=0)}}else{try{const x=JSON.parse(localStorage.getItem('cantala_state2'));if(x&&x.S&&Array.isArray(x.S.teams)&&x.S.teams.length){S.teams=x.S.teams.map(t=>({n:String(t.n||'Equip'),p:0}))}}catch(e){}}
  if(S.G&&S.G.phase!=='setup'){const G=S.G;if(G.land!=null&&!(G.land<NS))G.land=null;if(G.g>=GAMES.length)G.g=-1;if(!G.c)G.c={};if(!G.o)G.o={}}
  all();if(typeof resumed!=='undefined'||(d&&d.G&&d.G.phase!=='setup'&&d.view==='joc'))setTimeout(()=>{try{const t=document.getElementById('gShow')||document.getElementById('stage');t.scrollIntoView({block:t.id==='gShow'?'center':'start'})}catch(e){}},150)}
 addEventListener('pagehide',snap);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.G&&(S.G.g===1||S.G.g===4)&&S.G.phase==='play'){stage()}if(!document.hidden&&S.G&&S.G.g===0&&S.G.shown&&!S.G.done){stage();setTimeout(()=>{try{document.querySelector('.sol')?.scrollIntoView({block:'center'})}catch(e){}},100)}if(!document.hidden&&S.G&&S.G.g===3&&S.G.heard&&!S.G.shown){stage();setTimeout(()=>{try{document.getElementById('gShow')?.scrollIntoView({block:'center'})}catch(e){}},100)}});
+window.addEventListener('error',()=>{try{if(window.__errFix)return;window.__errFix=1;localStorage.removeItem('cantala_state2');S.G={phase:'setup'};S.teams.forEach(t=>t.p=0);teams();nav();stage()}catch(e){}finally{setTimeout(()=>window.__errFix=0,2000)}});
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 
 }
