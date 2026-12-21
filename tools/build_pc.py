@@ -28,8 +28,9 @@ s = rep(s, "`https://open.spotify.com/search/${encodeURIComponent(q)}`", "`spoti
 s = rep(s, 'href="https://open.spotify.com/track/${SILENCE}"', 'href="spotify:track:${SILENCE}"')
 
 # Textos de les instruccions
+s = rep(s, "No ensenyeu la pantalla (Spotify hi mostra el títol!). ", "Spotify hi mostra el títol, per això ")
 s = rep(s, "Torneu al joc (amb «◀ Safari»)",
-        "Tots es tapen els ulls mentre s\\'obre Spotify, i qui presenta torna al joc amb Alt+Tab")
+        "tothom es tapa els ulls mentre s\\'obre, i qui presenta torna al joc amb Alt+Tab")
 
 PC_CSS = r"""
 <style id="pc">
