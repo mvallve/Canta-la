@@ -142,7 +142,7 @@ new MutationObserver(deco).observe(stage,{childList:true,subtree:true});deco();
 s = rep(s, "</body>", PC_JS)
 
 # ===== Connexió amb Spotify (Web Playback SDK): la música sona dins del joc =====
-SPOTIFY_CLIENT_ID = ""  # Client ID de l'app creada a developer.spotify.com
+SPOTIFY_CLIENT_ID = "6a0184398fd54156854609c3edbb532e"  # Client ID de l'app creada a developer.spotify.com
 
 SP_JS = r"""
 <style>
