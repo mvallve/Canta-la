@@ -17,6 +17,15 @@ button{font:inherit;cursor:pointer;min-height:44px;border-radius:12px;border:0}
 button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
 .wrap{max-width:1000px;margin:0 auto;padding:0 16px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#intro{position:fixed;inset:0;z-index:100;background:radial-gradient(circle at 50% 40%,#2a1a14,#0d0907 70%);color:#fbf3e4;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4vh 5vw;gap:3vh}
+#intro .it{font-family:"Archivo Black",sans-serif;font-size:clamp(28px,6vw,72px);line-height:1.05;color:#f6c400;text-shadow:0 4px 0 #d52b1e}
+#intro .il{font-family:"Archivo Black",sans-serif;font-size:clamp(22px,4.2vw,54px);line-height:1.15;min-height:2.4em;max-width:22ch;animation:ipop .35s ease-out}
+#intro .il.dog{color:#f6c400}
+#intro .isk{position:absolute;right:3vw;bottom:3vh;background:transparent;border:2px solid #fbf3e4;color:#fbf3e4;border-radius:999px;padding:8px 18px;font:700 16px Archivo,sans-serif;cursor:pointer;min-height:0}
+#intro .ieq{display:flex;gap:8px;height:60px;align-items:flex-end}#intro .ieq i{width:14px;background:#d52b1e;border-radius:4px;animation:ieq .5s ease-in-out infinite alternate}
+#intro .ieq i:nth-child(2n){background:#f6c400;animation-duration:.38s}#intro .ieq i:nth-child(3n){animation-duration:.62s}
+@keyframes ieq{from{height:10px}to{height:60px}}@keyframes ipop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){#intro .il,#intro .ieq i{animation:none}}
 </style>
 
 <style id="pc">
@@ -576,6 +585,35 @@ function ansTxt(G){try{const tx=h=>{const d=document.createElement('div');d.inne
   if(G.g===1){const it=item(G,'qui');return`${tx(it[0])} és ${deA(tx(it[1][it[2]]))}`}
   if(G.g===2){const it=item(G,'trivial');return`La resposta era ${tx(it[1][it[2]])}`}
   if(G.g===3){const it=escItem(G);return`Era ${tx(it[0])}, ${deA(tx(it[1]))}`}}catch(e){}return''}
+// Cançó de benvinguda (lletra i música originals del joc)
+const INTRO=[['Benvinguts a Canta-la!',''],['El gran joc de la música en català!',''],['Jugaran els avis, amb les cançons de tota la vida!',''],['Jugaran els Vallvé Bellés, que no paren de cantar!',''],['Jugaran els Vallvé Rueda, amb ganes de guanyar!',''],['Els fills, els nets… i fins i tot la Nina!','dog'],['Tota la família Vallvé, a cantar! Que comenci el joc!','']];
+function intro(){let A;try{A=AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(A.state==='suspended')A.resume()}catch(e){return}
+  try{bgStop()}catch(e){}
+  const ov=document.createElement('div');ov.id='intro';ov.innerHTML='<div class="it">Canta-la!</div><div class="ieq">'+'<i></i>'.repeat(9)+'</div><div class="il"></div><button class="isk" type="button">Salta ▶</button>';document.body.appendChild(ov);
+  const L=ov.querySelector('.il'),m=A.createGain();m.gain.value=.0001;m.gain.exponentialRampToValueAtTime(.16,A.currentTime+.6);m.connect(A.destination);
+  const nb=A.createBuffer(1,A.sampleRate*.3,A.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2);
+  const hz=n=>440*Math.pow(2,(n-69)/12),T=60/120/4;
+  const tone=(f,t,len,type,v,dst=m)=>{const o=A.createOscillator(),g=A.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g).connect(dst);o.start(t);o.stop(t+len+.02)};
+  const kick=t=>{const o=A.createOscillator(),g=A.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);g.gain.setValueAtTime(.9,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g).connect(m);o.start(t);o.stop(t+.2)};
+  const noise=(t,hp,v,len)=>{const s=A.createBufferSource(),f=A.createBiquadFilter(),g=A.createGain();s.buffer=nb;f.type='highpass';f.frequency.value=hp;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+len);s.connect(f).connect(g).connect(m);s.start(t);s.stop(t+len+.02)};
+  const CH=[[48,64,67,72],[53,65,69,72],[55,62,67,71],[48,64,67,72]],MEL=[72,-1,76,-1,79,-1,76,79,81,-1,79,-1,76,-1,72,-1];
+  let step=0,nt=A.currentTime+.1;const id=setInterval(()=>{while(nt<A.currentTime+.15){const bar=Math.floor(step/16)%4,i=step%16,c=CH[bar];
+    if(i%4===0)kick(nt);if(i===4||i===12)noise(nt,1500,.35,.15);if(i%2===1)noise(nt,8000,.12,.04);
+    if(i%4===0||i===10)tone(hz(c[0]-12),nt,T*2.5,'sawtooth',.18);if(i===2||i===6||i===10||i===14)c.slice(1).forEach(n=>tone(hz(n),nt,T*1.2,'square',.035));
+    if(bar%2===1&&MEL[i]>0)tone(hz(MEL[i]),nt,T*1.8,'triangle',.22);
+    nt+=T;step++}},25);
+  const bark=()=>{const t=A.currentTime;[0,.22].forEach(o=>{const s=A.createOscillator(),g=A.createGain(),f=A.createBiquadFilter();s.type='sawtooth';s.frequency.setValueAtTime(520,t+o);s.frequency.exponentialRampToValueAtTime(260,t+o+.12);f.type='bandpass';f.frequency.value=900;f.Q.value=2;g.gain.setValueAtTime(.0001,t+o);g.gain.exponentialRampToValueAtTime(.5,t+o+.015);g.gain.exponentialRampToValueAtTime(.001,t+o+.14);s.connect(f).connect(g).connect(A.destination);s.start(t+o);s.stop(t+o+.16)})};
+  let k=0,done=false;
+  const fin=()=>{if(done)return;done=true;clearInterval(id);try{speechSynthesis.cancel()}catch(e){}m.gain.cancelScheduledValues(A.currentTime);m.gain.setValueAtTime(m.gain.value,A.currentTime);m.gain.linearRampToValueAtTime(0,A.currentTime+.8);setTimeout(()=>{m.disconnect();ov.remove();try{ambient()}catch(e){}},850);document.removeEventListener('keydown',kd,true)};
+  const kd=e=>{if(e.key==='Escape'||e.key===' '||e.key==='Enter'){e.preventDefault();e.stopPropagation();fin()}};document.addEventListener('keydown',kd,true);
+  ov.querySelector('.isk').addEventListener('click',fin);
+  const line=()=>{if(done)return;if(k>=INTRO.length){try{fanfare()}catch(e){}setTimeout(fin,1500);return}
+    const [txt,cls]=INTRO[k++];L.className='il'+(cls?' '+cls:'');L.textContent=txt;void L.offsetWidth;
+    if(!window.speechSynthesis){setTimeout(line,2600);return}
+    const u=new SpeechSynthesisUtterance(txt.replace('…',','));if(VOX){u.voice=VOX;u.lang=VOX.lang}else u.lang='ca-ES';u.rate=1.15;u.pitch=1.25;
+    let ok=false;const nx=()=>{if(ok)return;ok=true;m.gain.setTargetAtTime(.16,A.currentTime,.1);if(cls==='dog'){bark();setTimeout(line,900)}else setTimeout(line,450)};
+    u.onend=nx;u.onerror=nx;setTimeout(nx,9000);m.gain.setTargetAtTime(.07,A.currentTime,.1);speechSynthesis.cancel();speechSynthesis.speak(u)};
+  setTimeout(line,1300)}
 function winFx(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;[523,659,784,1047,1319,1568].forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;const s=t+i*.07;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.2,s+.015);g.gain.exponentialRampToValueAtTime(.001,s+(i===5?.8:.25));o.connect(g).connect(AC.destination);o.start(s);o.stop(s+.9)})}catch(e){}}
 function failFx(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;[392,370,349,330].forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain(),s=t+i*.24,l=i===3?.7:.22;o.type='sawtooth';o.frequency.setValueAtTime(f,s);if(i===3)o.frequency.linearRampToValueAtTime(f*.94,s+l);g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.09,s+.02);g.gain.exponentialRampToValueAtTime(.001,s+l);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+l+.05)})}catch(e){}}
 // Música de fons a la ruleta (feta pel joc: nadalenca i alegre). Tecla M: silencia
@@ -686,7 +724,7 @@ else if(b.dataset.steal!==undefined&&G.sp==='roba'&&!G.done){const i=+b.dataset.
 else if(b.dataset.rival!==undefined&&G.sp==='duel'){G.rival=+b.dataset.rival;stage()}
 else if(b.dataset.dw!==undefined&&G.sp==='duel'&&!G.done){const w=+b.dataset.dw;if(w<0){G.msg='Empat: cap punt'}else{S.teams[w].p+=1;G.msg=`${TN(w)} guanya el duel i suma 1 punt`}G.done=true;save();teams();stage()}
 else if(b.id==='gAsk'){G.ask=!G.ask;stage()}
-else if(b.id==='heroGo'){S.view='joc';if(S.G.phase!=='setup'&&S.G.phase!=='end'){S.G.ask=true}else{S.G={phase:'setup'};S.teams.forEach(t=>t.p=0);save();teams()}nav();stage();scrollTo({top:$('stage').offsetTop-120,behavior:'smooth'})}
+else if(b.id==='heroGo'){try{if(!sessionStorage.getItem('cantala_intro')){sessionStorage.setItem('cantala_intro','1');intro()}}catch(_){intro()}S.view='joc';if(S.G.phase!=='setup'&&S.G.phase!=='end'){S.G.ask=true}else{S.G={phase:'setup'};S.teams.forEach(t=>t.p=0);save();teams()}nav();stage();scrollTo({top:$('stage').offsetTop-120,behavior:'smooth'})}
 else if(b.id==='gHint'){G.hint=true;stage()}
 else if(b.id==='gShow'){G.shown=true;stage()}
 else if(b.dataset.p!==undefined&&(G.g===3||G.g===0)&&!G.done){score(Math.max(0,+b.dataset.p-(G.g===0&&G.hint?1:0)));teams();stage()}
