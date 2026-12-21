@@ -248,7 +248,7 @@ const HOW=[
 ['Joc 2: Qui la canta?','Surt un títol i quatre grups. L\'equip en tria un i la presentadora el toca: s\'obre la cançó a Spotify i, en tornar al joc, es veu si era el bo. Verd: 1 punt. Vermell: cap punt, i es veu en verd la bona. Només hi ha una oportunitat.','Exemple: «Jenifer». Els Sopa diuen Manel: vermell, 0 punts. La bona era Els Catarres.'],
 ['Joc 3: Trivial','Surt una pregunta amb quatre respostes. L\'equip en tria una: si és la bona, 1 punt. Només hi ha una oportunitat.','Exemple: «De quina ciutat són Sopa de Cabra?» Vic, Girona, Reus o Manresa. Diuen Girona: verd, 1 punt.'],
 ['Joc 4: Escolta i endevina','Quan l\'agulla cau a «Escolta», qui presenta prem «A jugar! Posa la cançó»: s\'obre directament la cançó a Spotify. Spotify hi mostra el títol, per això tothom es tapa els ulls mentre s\'obre, i qui presenta torna al joc amb Alt+Tab: la música continua sonant i el joc ja mostra el botó gran «Resposta». Quan l\'equip ho digui, premeu «Resposta» i marqueu: títol i grup, 2 punts; només el títol o només el grup, 1 punt; res, 0 punts.','Exemple: sona una cançó; Els Sopa diuen «Agost, d\'Els Pets»: 2 punts.'],
-['Joc 5: Repte','Premeu «Treure repte» i l\'equip el fa. En prémer «Treure repte», Spotify posa un silenci per aturar la cançó d\'abans. Si el repte parla d\'una cançó que no coneixen, hi ha un botó opcional per posar-la a Spotify: sense Spotify val 2 punts, i amb Spotify, 1 punt. Si la resta de la taula aplaudeix, 2 punts.','Exemple: Els Sopa canten «Boig per tu» en mode òpera i tothom aplaudeix: 2 punts.'],
+['Joc 5: Repte','En prémer «A jugar!» surt el repte directament i el joc el llegeix en veu alta. Si el repte parla d\'una cançó que no coneixen, hi ha un botó opcional per posar-la a Spotify: sense Spotify val 2 punts, i amb Spotify, 1 punt. Si la resta de la taula aplaudeix, 2 punts.','Exemple: Els Sopa canten «Boig per tu» en mode òpera i tothom aplaudeix: 2 punts.'],
 ['Joc 6: Karaoke','A la tele surt el videoclip oficial d\'una cançó i l\'equip la canta per sobre, de memòria (el vídeo no porta la lletra). Si la resta de la taula aplaudeix, 2 punts.','Exemple: surt «Volcans» de Buhos. Els Pets canten la tornada a tot pulmó i la taula aplaudeix: 2 punts.'],
 ['Caselles especials','⭐ 3 punts de regal: sumeu 3 punts. 🦹 Roba 3 punts: trieu un equip i li preneu 3 punts (o els que tingui, si en té menys). ⚔️ Duel: trieu un equip rival, tots dos fan el mateix repte i la taula decideix qui guanya (1 punt; si hi ha empat, cap punt). Si no se saben la lletra, hi ha un botó per posar la cançó a Spotify. 2× Punts dobles: torneu a girar i el joc que surti val el doble.','Exemple: Les Oques cauen a «Roba 1» i li prenen un punt a Els Pets, que van primers.'],
 ['Qui guanya','Quan un equip arriba als punts triats, s\'acaba la volta perquè tots els equips hagin girat les mateixes vegades. Guanya qui en tingui més. Si hi ha empat, els equips empatats tornen a girar fins que en quedi un. «Nova partida» per tornar-hi.','Exemple: juguem a 30. Els Pets arriben a 31; Les Oques, que giren després, acaben amb 29. Guanyen Els Pets!']];
@@ -547,15 +547,28 @@ function say(t){try{if(!t||!window.speechSynthesis)return;speechSynthesis.cancel
 let lastRead='';const RD=['Atenció!','Som-hi!','Vinga!','Aquí la teniu!'];const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const qx=sel=>[...document.querySelectorAll('#stage '+sel)].map(x=>x.innerText.replace(/\s+/g,' ').trim()).filter(Boolean);
 const orL=a=>a.length>1?a.slice(0,-1).join(', ')+' o '+a[a.length-1]:a.join('');
-function readScreen(){const G=S.G;if(!G||G.phase!=='play'){lastRead='';return}if(G.st!=='game'||G.done||G.g<0||G.g==null)return;let t='';
-  const ch=(qx('.ch')[0]||'').replace(/[«»]/g,'');
-  if(G.g===0&&!G.shown)t='@Endevineu la cançó amb aquests emojis! Títol i grup, dos punts.';
-  else if(G.g===1&&!G.shown){const o=qx('.opts a,.opts button');t='Qui canta '+ch+'? '+orL(o)+'?'}
-  else if(G.g===2){const o=qx('.opts a,.opts button');t='@'+ch+' '+orL(o)+'?'}
-  else if(G.g===3&&!G.heard)t='Escolta i endevina! Pareu bé les orelles!';
-  else if(G.g===4)t=G.drawn&&ch?'El repte és: '+ch:'Repte! Traieu-lo quan estigueu a punt.';
-  else if(G.g===5){const o=[...document.querySelectorAll('#stage .kopts button')].map(b=>(b.firstChild?.textContent||'').replace(/[«»]/g,'')+', de '+(b.querySelector('small')?.textContent||''));t=o.length?'Karaoke! Trieu la cançó. '+o.join('. ')+'.':(document.querySelector('#stage .kspot')?'':'Karaoke! '+ch)}
-  if(!t)return;const k=G.g+'|'+t;if(k===lastRead)return;lastRead=k;if(t[0]==='@')t=rnd(RD)+' '+t.slice(1);setTimeout(()=>say(t),250)}
+function readScreen(){const G=S.G;if(!G||G.phase!=='play'){lastRead='';return}if(G.st!=='game')return;let t='',fx=null;
+  const ch=(qx('.ch')[0]||'').replace(/[«»]/g,''),who=qx('.who')[0]||'',nm=S.teams[cur(G)]?.n||'',nm2=G.rival!=null?(S.teams[G.rival]?.n||''):'';
+  if(G.sp){
+    if(G.sp==='duel'){if(G.rival==null)t='Duel de cançons! Amb quin equip voleu fer el duel? Tots dos equips faran el mateix repte.';
+      else if(!G.done)t=`Duel entre ${nm} i ${nm2}! El repte és: ${ch.replace(/[.!?]+$/,'')}. Primer ho fa ${nm} i després ${nm2}. La resta de la taula decideix qui ho ha fet millor.`;
+      else{t=who;fx=/Empat/.test(who)?'no':'si'}}
+    else if(G.sp==='roba'){if(!G.done)t=`Roba tres punts! ${nm}, a quin equip li preneu els punts?`;else{t=ch;fx=/pren/.test(ch)?'si':'no'}}
+    else if(G.sp==='extra'&&G.done){t=`Tres punts de regal per a ${nm}!`;fx='si'}}
+  else if(G.g>=0&&G.g!=null){
+    if(G.done){const enc=['L\'heu encertat!','Ho heu clavat!','Fantàstic!'],rep=['Repte superat!','Quin crack!','Molt ben fet!'],kar=['Quin aplaudiment!','Bravo, bravíssim!','Sou unes estrelles!'];
+      if(G.win){fx='si';t=`Molt bé, ${nm}! ${rnd(G.g===4?rep:G.g===5?kar:enc)} ${G.pts===1?'Un punt':G.pts+' punts'}!`}
+      else{fx='no';t=rnd([`Oh, ${nm}! Aquesta vegada no.`,`Ai, ${nm}! L'heu fallat.`,`Llàstima, ${nm}! Cap punt.`])}}
+    else if(G.g===0&&!G.shown)t='@Endevineu la cançó amb aquests emojis! Títol i grup, dos punts.';
+    else if(G.g===1&&!G.shown){const o=qx('.opts a,.opts button');t='Qui canta '+ch+'? '+orL(o)+'?'}
+    else if(G.g===2){const o=qx('.opts a,.opts button');t='@'+ch+' '+orL(o)+'?'}
+    else if(G.g===3&&!G.heard)t='Escolta i endevina! Pareu bé les orelles!';
+    else if(G.g===4&&ch)t=`${nm}, el vostre repte és: ${ch}`;
+    else if(G.g===5){const o=[...document.querySelectorAll('#stage .kopts button')].map(b=>(b.firstChild?.textContent||'').replace(/[«»]/g,'')+', de '+(b.querySelector('small')?.textContent||''));t=o.length?'Karaoke! Trieu la cançó. '+o.join('. ')+'.':(document.querySelector('#stage .kspot')?'':'Karaoke! '+ch)}}
+  if(!t)return;const k=G.v+'.'+G.t+'|'+t;if(k===lastRead)return;lastRead=k;if(t[0]==='@')t=rnd(RD)+' '+t.slice(1);
+  if(fx==='si')winFx();else if(fx==='no')failFx();setTimeout(()=>say(t),fx?(fx==='si'?900:1100):250)}
+function winFx(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;[523,659,784,1047,1319,1568].forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;const s=t+i*.07;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.2,s+.015);g.gain.exponentialRampToValueAtTime(.001,s+(i===5?.8:.25));o.connect(g).connect(AC.destination);o.start(s);o.stop(s+.9)})}catch(e){}}
+function failFx(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;[392,370,349,330].forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain(),s=t+i*.24,l=i===3?.7:.22;o.type='sawtooth';o.frequency.setValueAtTime(f,s);if(i===3)o.frequency.linearRampToValueAtTime(f*.94,s+l);g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.09,s+.02);g.gain.exponentialRampToValueAtTime(.001,s+l);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+l+.05)})}catch(e){}}
 // Música de fons a la ruleta (feta pel joc: nadalenca i alegre). Tecla M: silencia
 let BG=null,bgOff=false;try{bgOff=localStorage.getItem('cantala_bgm')==='0'}catch(e){}
 function ambient(){const G=S.G,on=G&&G.phase==='play'&&G.st==='spin'&&G.land==null&&!bgOff;on?bgStart():bgStop()}
@@ -659,7 +672,7 @@ else if(b.id==='gTie'){G.t=0;G.tb=true;G.phase='play';newTurn(G);up()}
 else if(b.id==='gSpin'){spin();return}
 else if(b.id==='gDoble'){G.mult=2;G.land=null;stage()}
 else if(b.id==='gRespin'){G.land=null;stage()}
-else if(b.id==='gPlay'&&G.land!=null){const s=SL[G.land];G.st='game';if(s.g!=null)G.g=s.g;else{G.sp=s.sp;if(s.sp==='extra')score(3);if(s.sp==='roba'&&!S.teams.some((t,i)=>i!==cur(G)&&t.p>0)){G.done=true;G.msg='Cap altre equip té punts: no hi ha res a robar!'}}teams();up()}
+else if(b.id==='gPlay'&&G.land!=null){const s=SL[G.land];G.st='game';if(s.g!=null){G.g=s.g;if(s.g===4)G.drawn=true}else{G.sp=s.sp;if(s.sp==='extra')score(3);if(s.sp==='roba'&&!S.teams.some((t,i)=>i!==cur(G)&&t.p>0)){G.done=true;G.msg='Cap altre equip té punts: no hi ha res a robar!'}}teams();up()}
 else if(b.dataset.steal!==undefined&&G.sp==='roba'&&!G.done){const i=+b.dataset.steal,n=Math.min(3,S.teams[i].p);S.teams[i].p-=n;S.teams[cur(G)].p+=n;G.done=true;G.msg=`${TN(cur(G))} li pren ${n===1?'1 punt':n+' punts'} a ${TN(i)}`;save();teams();stage()}
 else if(b.dataset.rival!==undefined&&G.sp==='duel'){G.rival=+b.dataset.rival;stage()}
 else if(b.dataset.dw!==undefined&&G.sp==='duel'&&!G.done){const w=+b.dataset.dw;if(w<0){G.msg='Empat: cap punt'}else{S.teams[w].p+=1;G.msg=`${TN(w)} guanya el duel i suma 1 punt`}G.done=true;save();teams();stage()}
