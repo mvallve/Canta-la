@@ -66,7 +66,6 @@ kbd.k{display:inline-block;margin-left:12px;padding:2px 9px;border-radius:8px;bo
 #eyes p{font-size:clamp(20px,2vw,32px);max-width:40ch;margin:0;color:#d9c9b8}
 #eyes a,#eyes button{font:800 clamp(24px,2.4vw,36px) Archivo,sans-serif;background:#1f9d55;color:#fff;border-radius:20px;padding:22px 40px;text-decoration:none;border:0;cursor:pointer}
 #eyes button{background:#f6c400;color:#1a1210}
-#fsbtn{position:fixed;right:calc(2.5vw + 190px);top:1.6vh;z-index:40;font:700 15px Archivo,sans-serif;padding:8px 16px;border-radius:999px;background:#1a1210;color:#fbf3e4;border:2px solid #f6c400;min-height:0;cursor:pointer}
 #sptoast{position:fixed;left:50%;bottom:4vh;transform:translateX(-50%);z-index:60;display:none;align-items:center;gap:18px;background:#fbf3e4;color:#1a1210;border:3px solid #1f9d55;border-radius:18px;padding:14px 18px 14px 24px;font:600 clamp(18px,1.4vw,26px) Archivo,sans-serif;box-shadow:0 10px 40px rgba(0,0,0,.45)}
 #sptoast.on{display:flex}
 #sptoast a{background:#1f9d55;color:#fff;border-radius:12px;padding:10px 18px;text-decoration:none;font-weight:800}
@@ -681,15 +680,12 @@ document.addEventListener('click',e=>{
     toast.innerHTML=`<span>No s'ha obert l'app de Spotify?</span><a href="${webUrl(h)}" target="spotify-web" rel="noopener">Obre-la al navegador</a><button type="button" aria-label="Tancar">×</button>`;
     toast.classList.add('on');toast.querySelector('button').onclick=hideToast;setTimeout(()=>{if(id===spPend)hideToast()},20000)},2000);
 },true);
-// Pantalla completa del joc (millor que F11: el joc en pot sortir i tornar-hi sol)
-const fsb=document.createElement('button');fsb.id='fsbtn';fsb.type='button';document.body.appendChild(fsb);
+// Pantalla completa automàtica: el joc s'hi posa sol en començar i en girar la ruleta
 const isFs=()=>!!document.fullscreenElement;
-const fsLabel=()=>{fsb.textContent=isFs()?'⤡ Surt de pantalla completa':'⛶ Pantalla completa'};
-const goFs=()=>{try{const p=document.documentElement.requestFullscreen();p&&p.catch&&p.catch(()=>{})}catch(e){}};
-fsb.addEventListener('click',()=>{if(isFs())document.exitFullscreen().catch(()=>{});else{wantFs=true;goFs()}});
-document.addEventListener('fullscreenchange',fsLabel);fsLabel();
+const goFs=()=>{if(isFs())return;try{const p=document.documentElement.requestFullscreen();p&&p.catch&&p.catch(()=>{})}catch(e){}};
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#gGo,#gSpin,#hub,#gNext,#gTie'))goFs()},true);
 // Karaoke: surt de la pantalla completa (per veure Spotify al costat) i hi torna en puntuar
-let wantFs=false,karaFsOff=false;
+let karaFsOff=false;
 new MutationObserver(()=>{const k=!!document.querySelector('#stage .kspot,#stage .kara,#stage .kopts');
   if(k&&isFs()&&!karaFsOff){karaFsOff=true;document.exitFullscreen().catch(()=>{})}}).observe(document.getElementById('stage'),{childList:true,subtree:true});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#gOk,#gKo');
@@ -733,7 +729,7 @@ const deco=()=>{
   split(stage.querySelector('.big.win'),c=>!c.matches('.rank,#gNew'));
   add('#gSpin','Espai');['#gNext','#gPlay','a[data-play3]','#gDoble','#gRespin','#gGo','#gTie'].forEach(q=>add(q,'Intro'));
   const how=stage.querySelector('.how');
-  if(how&&!stage.querySelector('.pcnote'))how.insertAdjacentHTML('beforebegin','<p class="pcnote">Versió per a ordinador i tele: poseu el joc a pantalla completa amb el botó <b>⛶ Pantalla completa</b> de dalt (millor que F11: al karaoke el joc en surt sol perquè vegeu Spotify al costat, i hi torna en puntuar). <b>Espai</b> gira la ruleta i <b>Intro</b> passa al següent. Millor encara: connecteu Spotify amb el botó de dalt a la dreta i les cançons sonaran dins del joc, sense sortir de la pantalla. Si no el connecteu, el navegador obrirà l\'app de Spotify (marqueu «Permetre sempre»). <b>Karaoke:</b> amb Spotify connectat, la cançó sona per Spotify, sense anuncis. Poseu el joc a la meitat esquerra (Windows + ←) i l\'app de Spotify a la dreta (Windows + →), amb la lletra oberta.</p>');
+  if(how&&!stage.querySelector('.pcnote'))how.insertAdjacentHTML('beforebegin','<p class="pcnote">Versió per a ordinador i tele: el joc es posa sol a pantalla completa en començar (no cal F11). Al karaoke en surt sol perquè vegeu Spotify al costat, i hi torna en puntuar. <b>Espai</b> gira la ruleta i <b>Intro</b> passa al següent. Millor encara: connecteu Spotify amb el botó de dalt a la dreta i les cançons sonaran dins del joc, sense sortir de la pantalla. Si no el connecteu, el navegador obrirà l\'app de Spotify (marqueu «Permetre sempre»). <b>Karaoke:</b> amb Spotify connectat, la cançó sona per Spotify, sense anuncis. Poseu el joc a la meitat esquerra (Windows + ←) i l\'app de Spotify a la dreta (Windows + →), amb la lletra oberta.</p>');
 };
 new MutationObserver(()=>{deco();requestAnimationFrame(fit)}).observe(stage,{childList:true,subtree:true});deco();fit();
 }
