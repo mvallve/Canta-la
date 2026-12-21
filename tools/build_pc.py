@@ -178,7 +178,8 @@ SPOTIFY_CLIENT_ID = "6a0184398fd54156854609c3edbb532e"  # Client ID de l'app cre
 SP_JS = r"""
 <style>
 #sppill{position:fixed;right:2.5vw;top:1.6vh;z-index:40;font:700 15px Archivo,sans-serif;padding:8px 16px;border-radius:999px;background:#1a1210;color:#fbf3e4;border:2px solid #1f9d55;min-height:0;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.3)}
-#sppill.ok{background:#1f9d55;color:#fff}#sppill.wait{opacity:.8}
+#sppill.ok{background:#1f9d55;color:#fff}
+body.spok a[data-tmus]{display:none!important}#sppill.wait{opacity:.8}
 </style>
 <script>
 {
@@ -188,7 +189,7 @@ const SC='streaming user-read-email user-read-private user-modify-playback-state
 const LS={get:k=>{try{return JSON.parse(localStorage.getItem('sp_'+k))}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem('sp_'+k,JSON.stringify(v))}catch(e){}},del:k=>{try{localStorage.removeItem('sp_'+k)}catch(e){}}};
 const pill=document.createElement('button');pill.id='sppill';pill.type='button';document.body.appendChild(pill);
 let tok=LS.get('tok'),dev=null,player=null,ask=false;
-const render=()=>{if(!CID){pill.style.display='none';return}
+const render=()=>{document.body.classList.toggle('spok',!!dev);if(!CID){pill.style.display='none';return}
   if(!tok){pill.textContent='🎵 Connecta Spotify';pill.className=''}
   else if(dev){pill.textContent=ask?'Desconnectar Spotify?':'🎵 Spotify connectat';pill.className='ok'}
   else{pill.textContent='🎵 Connectant Spotify…';pill.className='wait'}};
