@@ -170,6 +170,7 @@ a.ansgo:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .x2{background:var(--r);color:#fff;border-radius:999px;padding:2px 10px;font:800 14px Archivo,sans-serif;vertical-align:middle}
 .big button:disabled{opacity:.6;cursor:default}
 .kart{display:block;font-size:.55em;color:var(--y);margin-top:8px}
+.big button.kskip{background:transparent;color:#d9c9b8;border:1px solid #6b5a50;font-size:15px;min-height:40px;padding:0 14px;margin-top:6px}
 .kspot{background:#1f9d55;color:#fff;border-radius:14px;padding:12px 18px;font-weight:700;max-width:40ch}
 .kara{width:100%;max-width:820px;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;margin:8px auto}
 .kara iframe{width:100%;height:100%;border:0;display:block}
@@ -445,6 +446,7 @@ let S={view:'com',teams:[{n:'Equip 1',p:0}],G:{phase:'setup'}};
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const save=()=>{try{localStorage.setItem('rockcat',JSON.stringify(S.teams))}catch(e){}};
 const TN=i=>esc(S.teams[i]?.n||'');
+const kSkip=()=>{try{return JSON.parse(localStorage.getItem('cantala_kskip'))||[]}catch(e){return[]}};
 const GID=['emojis','qui','trivial','escolta','reptes','karaoke'];
 function newGame(target){S.teams.forEach(t=>t.p=0);const o=shuf(S.teams.length);S.G={v2:1,phase:'order',ord:o,players:o,target,n:S.teams.length,t:0,v:0,ang:0,st:'spin',land:null,mult:1,g:-1,c:{emojis:0,qui:0,trivial:0,escolta:0,reptes:0,karaoke:0},o:{escolta:shuf(LSG().length),emojis:shuf(IT('emojis').length),qui:shuf(IT('qui').length),trivial:shuf(IT('trivial').length),reptes:shuf(IT('reptes').length),karaoke:shuf(IT('karaoke').length)}};reset();save()}
 function reset(){Object.assign(S.G,{helped:false,heard:false,hint:false,shown:false,done:false,win:false,pts:0,pick:null,drawn:false,sp:null,rival:null,msg:''})}
@@ -531,7 +533,7 @@ function play(){const G=S.G;
  if(G.g===4){const it=item(G,'reptes');
   if(!G.drawn){h+=`<div class="turn">Val 2 punts si la taula aplaudeix</div><a class="ansgo" data-draw="1" href="https://open.spotify.com/track/${SILENCE}">Treure repte</a><p class="sub">En treure el repte, Spotify posarà un silenci per aturar la cançó anterior. Després torneu al joc.</p>`}
   else{const q=reptQ(it);h+=`<div class="ch">${esc(it)}</div>`+(q&&!G.done?(G.helped?'<p class="sub">Amb l\'ajuda de Spotify, el repte val 1 punt.</p>':yt(q).replace('class="listen"','class="listen" data-rhelp="1"').replace('Escolta-la a Spotify','Si no la coneixen: posa-la a Spotify')+'<p class="sub">Sense Spotify: 2 punts · Amb Spotify: 1 punt</p>'):'')+`<div class="turn">Jurat: la resta de la taula</div>`;h+=G.done?res(G):`<div class="acts"><button id="gOk" class="ok">Aplaudiment (+${G.helped?1:2})</button><button id="gKo" class="ko">No ha convençut</button></div>`}}
- if(G.g===5&&window.__spOK&&window.__karaSP){const L=LSG();if(!G.o.ksp)G.o.ksp=shuf(L.length);const it=L[G.o.ksp[(G.c.karaoke||0)%L.length]%L.length],u=(yt(sq(it[0],it[1])).match(/href="([^"]*)"/)||[])[1];h+=`<div class="ch">Canteu «${esc(it[0])}»!<span class="kart">${esc(it[1])}</span></div>`+(G.done?'':`<p class="kspot">🎵 Sona a Spotify. La lletra, a l'app de Spotify (a la meitat dreta de la pantalla).</p><a data-karsp="1" href="${u}" hidden></a>`)+'<div class="turn">Jurat: la resta de la taula</div>';h+=G.done?res(G):'<div class="acts"><button id="gOk" class="ok">Aplaudiment (+2)</button><button id="gKo" class="ko">No ha convençut</button></div>'}
+ if(G.g===5&&window.__spOK&&window.__karaSP){const L=LSG(),sk=kSkip();if(!G.o.ksp)G.o.ksp=shuf(L.length);let n=G.c.karaoke||0,it=L[G.o.ksp[n%L.length]%L.length];for(let t=0;t<L.length&&sk.includes(it[0]);t++){n++;it=L[G.o.ksp[n%L.length]%L.length]}G.c.karaoke=n;const u=(yt(sq(it[0],it[1])).match(/href="([^"]*)"/)||[])[1];h+=`<div class="ch">Canteu «${esc(it[0])}»!<span class="kart">${esc(it[1])}</span></div>`+(G.done?'':`<p class="kspot">🎵 Sona a Spotify. La lletra, a l'app de Spotify (a la meitat dreta de la pantalla).</p><a data-karsp="1" href="${u}" hidden></a>`)+'<div class="turn">Jurat: la resta de la taula</div>';h+=G.done?res(G):`<div class="acts"><button id="gOk" class="ok">Aplaudiment (+2)</button><button id="gKo" class="ko">No ha convençut</button></div><button id="gKSkip" class="kskip" data-t="${esc(it[0])}">🔄 No té lletra a Spotify: una altra cançó</button>`}
  else if(G.g===5){const it=item(G,'karaoke');h+=`<div class="ch">Canteu «${esc(it[0])}»!</div><div class="turn">${esc(it[1])} · canteu per sobre del videoclip oficial</div>`+(G.done?'':`<div class="kara"><iframe src="https://www.youtube-nocookie.com/embed/${it[2]}?autoplay=1&rel=0&playsinline=1" title="Videoclip oficial: ${esc(it[0])}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`)+'<div class="turn">Jurat: la resta de la taula</div>';h+=G.done?res(G):'<div class="acts"><button id="gOk" class="ok">Aplaudiment (+2)</button><button id="gKo" class="ko">No ha convençut</button></div>'}
  if(G.done)h+=nextBtn(G);
  return h+'</div>'}
@@ -563,6 +565,7 @@ else if(b.id==='heroGo'){S.view='joc';if(S.G.phase!=='setup'&&S.G.phase!=='end')
 else if(b.id==='gHint'){G.hint=true;stage()}
 else if(b.id==='gShow'){G.shown=true;stage()}
 else if(b.dataset.p!==undefined&&(G.g===3||G.g===0)&&!G.done){score(Math.max(0,+b.dataset.p-(G.g===0&&G.hint?1:0)));teams();stage()}
+else if(b.id==='gKSkip'){const sk=kSkip();sk.push(b.dataset.t);try{localStorage.setItem('cantala_kskip',JSON.stringify(sk))}catch(e){}G.c.karaoke=(G.c.karaoke||0)+1;save();stage()}
 else if(b.id==='gOk'){score(G.g===4&&G.helped?1:2);teams();stage()}
 else if(b.id==='gKo'){score(0);stage()}
 else if(b.id==='gDraw'){G.drawn=true;stage()}
