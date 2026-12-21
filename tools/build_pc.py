@@ -239,6 +239,8 @@ const VOL_HI=0.9,VOL_LO=0.35,VOL_DUCK=0.12;let volBase=VOL_HI,volNow=VOL_HI,volT
 function ramp(to){clearInterval(volTm);const from=volNow,n=8;let k=0;volTm=setInterval(()=>{k++;volNow=from+(to-from)*k/n;try{player&&player.setVolume(Math.max(0.01,volNow))}catch(e){}if(k>=n)clearInterval(volTm)},50)}
 window.__duck=on=>{if(!player)return;ducked=on;ramp(on?Math.min(VOL_DUCK,volBase):volBase)};
 window.__musicLow=()=>{volBase=VOL_LO;if(!ducked)ramp(VOL_LO)};
+window.__spIntro=h=>{play(h).catch(()=>{})};
+window.__spIntroEnd=()=>{volBase=VOL_HI;ducked=false;clearInterval(volTm);const from=volNow;let k=0;volTm=setInterval(()=>{k++;volNow=from*(1-k/12);try{player&&player.setVolume(Math.max(0.01,volNow))}catch(e){}if(k>=12){clearInterval(volTm);pause().then(()=>{volNow=VOL_HI;try{player&&player.setVolume(VOL_HI)}catch(e){}})}},80)};
 async function play(h){try{player&&player.activateElement&&await player.activateElement()}catch(e){}volBase=VOL_HI;ducked=false;ramp(VOL_HI);
   let uri=null;if(h.startsWith('spotify:track:'))uri=h;
   else if(h.startsWith('spotify:search:')){const j=await api('/search?'+new URLSearchParams({q:decodeURIComponent(h.slice(15)),type:'track',limit:'1'}));uri=j&&j.tracks&&j.tracks.items&&j.tracks.items[0]&&j.tracks.items[0].uri}
