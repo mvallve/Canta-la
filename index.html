@@ -484,7 +484,7 @@ function wheel(G){const R0=100,L=G.land;const seg=i=>{const x=SL[i],c=i*ST,p1=XY
  return`<svg class="wheel" viewBox="-112 -112 224 224" role="img" aria-label="Ruleta amb 24 caselles i una agulla"><circle r="110" fill="#2a201c" stroke="#f6c400" stroke-width="2"/>${dots}${order.map(seg).join('')}<g id="needle" transform="rotate(${G.ang||0})"><path d="M2,-90 L9,-12 L2,-4 L-5,-12Z" fill="#000" opacity=".35"/><path d="M0,-93 L7,-14 L0,-6 L-7,-14Z" fill="#fbf3e4" stroke="#120d0b" stroke-width="1.5"/></g><g id="hub" ${L==null?'class="live"':''}><circle r="19" fill="#d52b1e" stroke="#f6c400" stroke-width="3"/><text class="hubt" text-anchor="middle" dominant-baseline="central" fill="#fff">${L==null?'GIRA':'★'}</text></g></svg>`}
 let spinning=false,AC=null;
 let tkN=0;function tick(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=[1320,1568,1760][tkN++%3];g.gain.setValueAtTime(.14,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.04);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+.05)}catch(e){}}
-function spin(){const G=S.G;if(spinning||G.phase!=='play'||G.st!=='spin'||G.land!=null)return;spinning=true;G.note='';const nt0=document.querySelector('#stage .landed');if(nt0)nt0.remove();try{ambient()}catch(e){}const b=$('gSpin');if(b){b.disabled=true;b.textContent='Rodant…'}
+function spin(){const G=S.G;if(spinning||G.phase!=='play'||G.st!=='spin'||G.land!=null)return;spinning=true;G.note='';if(window.__introSong){window.__introSong=false;window.__spIntroEnd&&window.__spIntroEnd()}const nt0=document.querySelector('#stage .landed');if(nt0)nt0.remove();try{ambient()}catch(e){}const b=$('gSpin');if(b){b.disabled=true;b.textContent='Rodant…'}
  const slot=Math.floor(Math.random()*NS),from=G.ang||0,end=from+360*(5+Math.floor(Math.random()*3))+((slot*ST+(Math.random()-.5)*(ST-8)-from)%360+360)%360;
  const red=matchMedia('(prefers-reduced-motion: reduce)').matches,dur=red?1500:5200+Math.random()*1300,t0=performance.now(),ease=x=>1-Math.pow(1-x,4);let last=-1;tick();
  const fr=now=>{const x=Math.min(1,(now-t0)/dur),a=from+(end-from)*ease(x),nd=$('needle');if(nd)nd.setAttribute('transform',`rotate(${a.toFixed(2)})`);const s=Math.floor((((a%360)+ST/2)%360)/ST);if(s!==last){last=s;tick()}
@@ -506,7 +506,12 @@ function say(t){try{if(!t||!window.speechSynthesis)return;speechSynthesis.cancel
 let lastRead='',RK='';const deA=x=>/^[aeiouàèéíòóúhAEIOUÀÈÉÍÒÓÚH]/.test(x)?"d'"+x:'de '+x;const RD=['Atenció!','Som-hi!','Vinga!','Aquí la teniu!'];const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const qx=sel=>[...document.querySelectorAll('#stage '+sel)].map(x=>x.innerText.replace(/\s+/g,' ').trim()).filter(Boolean);
 const orL=a=>a.length>1?a.slice(0,-1).join(', ')+' o '+a[a.length-1]:a.join('');
-function readScreen(){const G=S.G;if(!G||G.phase!=='play'){lastRead='';return}if(G.st==='spin'){if(G.land==null&&!G.tb){const n0=S.teams[cur(G)]?.n||'',t0=(S.teams.length>1?`Ara és el torn ${deA(n0)}. `:'')+(G.mult>1?'Punts dobles! ':'')+rnd(['Gireu la ruleta!','Toca tirar!','Endavant, gireu!']),k0='S'+G.v+'.'+G.t+'.'+G.mult;if(k0!==lastRead){lastRead=k0;setTimeout(()=>say(t0),300)}}return}if(G.st!=='game')return;let t='',fx=null;
+function readScreen(){const G=S.G;if(document.getElementById('intro'))return;
+  if(G&&S.view==='joc'&&(G.phase==='setup'||G.phase==='order')){let t='',k='';
+    if(G.phase==='setup'){k='setup';t=rnd(['Vinga, fem els equips!','Som-hi, a fer equips!'])+' Afegiu-los amb el botó més equip i poseu-los un nom ben xulo. I després, a quants punts voleu jugar?'}
+    else{const o=G.ord.map(i=>S.teams[i]?.n||'');k='ord'+o.join('|')+G.target;t=`Fem fins als ${G.target} punts! `+(o.length>1?`L'atzar ha parlat: comença ${o[0]}, després ${orL(o.slice(1)).replace(' o ',' i ')}. Que guanyi el millor!`:`Endavant, ${o[0]}! Que comenci l'espectacle!`)}
+    if(k!==lastRead){lastRead=k;setTimeout(()=>say(t),300)}return}
+  if(!G||G.phase!=='play'){if(!G||G.phase!=='end')lastRead='';return}if(G.st==='spin'){if(G.land==null&&!G.tb){const n0=S.teams[cur(G)]?.n||'',t0=(S.teams.length>1?`Ara és el torn ${deA(n0)}. `:'')+(G.mult>1?'Punts dobles! ':'')+rnd(['Gireu la ruleta!','Toca tirar!','Endavant, gireu!']),k0='S'+G.v+'.'+G.t+'.'+G.mult;if(k0!==lastRead){lastRead=k0;setTimeout(()=>say(t0),300)}}return}if(G.st!=='game')return;let t='',fx=null;
   const ch=(qx('.ch')[0]||'').replace(/[«»]/g,''),who=qx('.who')[0]||'',nm=S.teams[cur(G)]?.n||'',nm2=G.rival!=null?(S.teams[G.rival]?.n||''):'';
   if(G.sp){
     if(G.sp==='duel'){if(G.rival==null)t='Duel de cançons! Amb quin equip voleu fer el duel? Tots dos equips faran el mateix repte.';
@@ -533,7 +538,7 @@ function ansTxt(G){try{const tx=h=>{const d=document.createElement('div');d.inne
   if(G.g===2){const it=item(G,'trivial');return`La resposta era ${tx(it[1][it[2]])}`}
   if(G.g===3){const it=escItem(G);return`Era ${tx(it[0])}, ${deA(tx(it[1]))}`}}catch(e){}return''}
 // Benvinguda: sona una cançó catalana amb ritme (per Spotify, si està connectat) i la veu presenta el joc
-const INTRO=[['Benvinguts a Canta-la!'],['El gran joc de la música en català!'],['Avis, fills i nets!'],['Vallvé Bellés! Vallvé Rueda!'],['I fins i tot la Nina!','dog'],['Tothom a cantar!','fin']];
+const INTRO=[['Bona nit, família! Benvinguts a Canta-la!'],['El concurs més musical de Nadal!'],['Seixanta anys de cançons en català, de L\'Estaca a les Oques Grasses!'],['Escalfeu les veus, que avui hi haurà estrelles!'],['I la Nina, que també vol guanyar!','dog'],['Llums, micròfon… i a cantar!','fin']];
 const ISONGS=[['Som riu','Txarango'],['Músic de carrer','Txarango'],['Que tot et vagi bé','Txarango'],['La gent que estimo','Oques Grasses'],['Serem ocells','Oques Grasses'],['Sort de tu','Oques Grasses'],['Bon dia','Els Pets'],['Jenifer','Els Catarres'],['Invencibles','Els Catarres'],['Volcans','Buhos'],['La pluja tropical','Buhos'],['Crema la nit','Buhos'],['Caminem lluny','Doctor Prats'],['Massa bé','Doctor Prats'],['Celebrem','Miki Núñez'],['Coti x coti','The Tyets'],['Tàndem','The Tyets'],['Mussegu','Figa Flawas']];
 function intro(){let A=null;try{A=AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(A.state==='suspended')A.resume()}catch(e){}
   try{bgStop()}catch(e){}
@@ -544,10 +549,10 @@ function intro(){let A=null;try{A=AC=AC||new (window.AudioContext||window.webkit
   if(sp){const h=(yt(sq(song[0],song[1])).match(/href="([^"]*)"/)||[])[1];if(h)window.__spIntro(h)}
   const EM=['🎶','🎤','🎄','⭐','🎺','🥁','🐶'];let bt=0;const beat=setInterval(()=>{ov.classList.toggle('bt');if(bt++%2===0){const e=document.createElement('span');e.className='iem';e.textContent=EM[bt%EM.length];e.style.left=(8+Math.random()*84)+'vw';ov.appendChild(e);setTimeout(()=>e.remove(),1800)}},420);
   const bark=()=>{if(!A)return;const t=A.currentTime;[0,.2].forEach(o=>{const s=A.createOscillator(),g=A.createGain(),f=A.createBiquadFilter(),tt=t+o;s.type='sawtooth';s.frequency.setValueAtTime(560,tt);s.frequency.exponentialRampToValueAtTime(270,tt+.12);f.type='bandpass';f.frequency.value=950;f.Q.value=2.5;g.gain.setValueAtTime(.0001,tt);g.gain.exponentialRampToValueAtTime(.6,tt+.015);g.gain.exponentialRampToValueAtTime(.001,tt+.14);s.connect(f).connect(g).connect(A.destination);s.start(tt);s.stop(tt+.16)})};
-  const fin=()=>{if(done)return;done=true;tm.forEach(clearTimeout);clearInterval(beat);try{speechSynthesis.cancel()}catch(e){}if(sp&&window.__spIntroEnd)window.__spIntroEnd();ov.style.transition='opacity .5s';ov.style.opacity='0';setTimeout(()=>{ov.remove();try{ambient()}catch(e){}},550);document.removeEventListener('keydown',kd,true)};
+  const fin=()=>{if(done)return;done=true;tm.forEach(clearTimeout);clearInterval(beat);try{speechSynthesis.cancel()}catch(e){}if(sp){window.__introSong=true;window.__musicLow&&window.__musicLow()}ov.style.transition='opacity .5s';ov.style.opacity='0';setTimeout(()=>{ov.remove();try{ambient();readScreen()}catch(e){}},550);document.removeEventListener('keydown',kd,true)};
   const kd=e=>{if(e.key==='Escape'||e.key===' '||e.key==='Enter'){e.preventDefault();e.stopPropagation();fin()}};document.addEventListener('keydown',kd,true);
   ov.querySelector('.isk').addEventListener('click',fin);
-  const line=()=>{if(done)return;if(k>=INTRO.length){window.__duck&&window.__duck(false);later(()=>{try{fanfare()}catch(e){}},sp?2500:0);later(fin,sp?4200:1700);return}
+  const line=()=>{if(done)return;if(k>=INTRO.length){window.__duck&&window.__duck(false);later(()=>{try{fanfare()}catch(e){}},sp?1200:0);later(fin,sp?2600:1700);return}
     const [txt,cls]=INTRO[k++];L.className='il'+(cls?' '+cls:'');L.textContent=txt;void L.offsetWidth;
     let ok=false;const nx=()=>{if(ok)return;ok=true;if(cls==='dog'){bark();later(line,800)}else later(line,350)};
     if(!window.speechSynthesis){later(nx,1800);return}
@@ -558,7 +563,7 @@ function winFx(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)
 function failFx(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;[392,370,349,330].forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain(),s=t+i*.24,l=i===3?.7:.22;o.type='sawtooth';o.frequency.setValueAtTime(f,s);if(i===3)o.frequency.linearRampToValueAtTime(f*.94,s+l);g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.09,s+.02);g.gain.exponentialRampToValueAtTime(.001,s+l);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+l+.05)})}catch(e){}}
 // Música de fons a la ruleta (feta pel joc: nadalenca i alegre). Tecla M: silencia
 let BG=null,bgOff=false;try{bgOff=localStorage.getItem('cantala_bgm')==='0'}catch(e){}
-function ambient(){const G=S.G,on=G&&G.phase==='play'&&G.st==='spin'&&G.land==null&&!G.note&&!bgOff;on?bgStart():bgStop()}
+function ambient(){const G=S.G,on=G&&G.phase==='play'&&G.st==='spin'&&G.land==null&&!G.note&&!bgOff&&!window.__introSong;on?bgStart():bgStop()}
 function bgStart(){if(BG)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){return}
   const A=AC,m=A.createGain();m.gain.value=0;m.gain.linearRampToValueAtTime(.09,A.currentTime+1.2);m.connect(A.destination);
   const nb=A.createBuffer(1,A.sampleRate*.2,A.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);
