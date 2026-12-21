@@ -66,6 +66,7 @@ kbd.k{display:inline-block;margin-left:12px;padding:2px 9px;border-radius:8px;bo
 #eyes p{font-size:clamp(20px,2vw,32px);max-width:40ch;margin:0;color:#d9c9b8}
 #eyes a,#eyes button{font:800 clamp(24px,2.4vw,36px) Archivo,sans-serif;background:#1f9d55;color:#fff;border-radius:20px;padding:22px 40px;text-decoration:none;border:0;cursor:pointer}
 #eyes button{background:#f6c400;color:#1a1210}
+#fsbtn{position:fixed;right:calc(2.5vw + 190px);top:1.6vh;z-index:40;font:700 15px Archivo,sans-serif;padding:8px 16px;border-radius:999px;background:#1a1210;color:#fbf3e4;border:2px solid #f6c400;min-height:0;cursor:pointer}
 #sptoast{position:fixed;left:50%;bottom:4vh;transform:translateX(-50%);z-index:60;display:none;align-items:center;gap:18px;background:#fbf3e4;color:#1a1210;border:3px solid #1f9d55;border-radius:18px;padding:14px 18px 14px 24px;font:600 clamp(18px,1.4vw,26px) Archivo,sans-serif;box-shadow:0 10px 40px rgba(0,0,0,.45)}
 #sptoast.on{display:flex}
 #sptoast a{background:#1f9d55;color:#fff;border-radius:12px;padding:10px 18px;text-decoration:none;font-weight:800}
@@ -225,6 +226,9 @@ a.ansgo:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .big button:disabled{opacity:.6;cursor:default}
 .kart{display:block;font-size:.55em;color:var(--y);margin-top:8px}
 .big button.kskip{background:transparent;color:#d9c9b8;border:1px solid #6b5a50;font-size:15px;min-height:40px;padding:0 14px;margin-top:6px}
+.kopts{display:grid;gap:10px;width:100%}
+.big .kopts button{background:#2b211d;color:#fbf3e4;border:2px solid #e0457b;border-radius:14px;padding:12px 18px;font-weight:800;font-size:20px;text-align:left;display:flex;flex-direction:column;align-items:flex-start}
+.big .kopts button small{font-weight:600;font-size:15px;color:var(--y)}
 .kspot{background:#1f9d55;color:#fff;border-radius:14px;padding:12px 18px;font-weight:700;max-width:40ch}
 .kara{width:100%;max-width:820px;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;margin:8px auto}
 .kara iframe{width:100%;height:100%;border:0;display:block}
@@ -503,7 +507,7 @@ const TN=i=>esc(S.teams[i]?.n||'');
 const kSkip=()=>{try{return JSON.parse(localStorage.getItem('cantala_kskip'))||[]}catch(e){return[]}};
 const GID=['emojis','qui','trivial','escolta','reptes','karaoke'];
 function newGame(target){S.teams.forEach(t=>t.p=0);const o=shuf(S.teams.length);S.G={v2:1,phase:'order',ord:o,players:o,target,n:S.teams.length,t:0,v:0,ang:0,st:'spin',land:null,mult:1,g:-1,c:{emojis:0,qui:0,trivial:0,escolta:0,reptes:0,karaoke:0},o:{escolta:shuf(LSG().length),emojis:shuf(IT('emojis').length),qui:shuf(IT('qui').length),trivial:shuf(IT('trivial').length),reptes:shuf(IT('reptes').length),karaoke:shuf(IT('karaoke').length)}};reset();save()}
-function reset(){Object.assign(S.G,{helped:false,heard:false,hint:false,shown:false,done:false,win:false,pts:0,pick:null,drawn:false,sp:null,rival:null,msg:''})}
+function reset(){Object.assign(S.G,{kpick:null,helped:false,heard:false,hint:false,shown:false,done:false,win:false,pts:0,pick:null,drawn:false,sp:null,rival:null,msg:''})}
 const cur=G=>G.players[G.t];
 const item=(G,id)=>{if(!G.o[id])G.o[id]=shuf(IT(id).length);if(G.c[id]==null)G.c[id]=0;return IT(id)[G.o[id][G.c[id]%IT(id).length]%IT(id).length]};
 const escItem=G=>{const L=LSG();return L[G.o.escolta[G.c.escolta%L.length]%L.length]};
@@ -587,7 +591,9 @@ function play(){const G=S.G;
  if(G.g===4){const it=item(G,'reptes');
   if(!G.drawn){h+=`<div class="turn">Val 2 punts si la taula aplaudeix</div><a class="ansgo" data-draw="1" href="spotify:track:${SILENCE}">Treure repte</a><p class="sub">En treure el repte, Spotify posarà un silenci per aturar la cançó anterior. Després torneu al joc.</p>`}
   else{const q=reptQ(it);h+=`<div class="ch">${esc(it)}</div>`+(q&&!G.done?(G.helped?'<p class="sub">Amb l\'ajuda de Spotify, el repte val 1 punt.</p>':yt(q).replace('class="listen"','class="listen" data-rhelp="1"').replace('Escolta-la a Spotify','Si no la coneixen: posa-la a Spotify')+'<p class="sub">Sense Spotify: 2 punts · Amb Spotify: 1 punt</p>'):'')+`<div class="turn">Jurat: la resta de la taula</div>`;h+=G.done?res(G):`<div class="acts"><button id="gOk" class="ok">Aplaudiment (+${G.helped?1:2})</button><button id="gKo" class="ko">No ha convençut</button></div>`}}
- if(G.g===5&&window.__spOK&&window.__karaSP){const L=LSG(),sk=kSkip();if(!G.o.ksp)G.o.ksp=shuf(L.length);let n=G.c.karaoke||0,it=L[G.o.ksp[n%L.length]%L.length];for(let t=0;t<L.length&&sk.includes(it[0]);t++){n++;it=L[G.o.ksp[n%L.length]%L.length]}G.c.karaoke=n;const u=(yt(sq(it[0],it[1])).match(/href="([^"]*)"/)||[])[1];h+=`<div class="ch">Canteu «${esc(it[0])}»!<span class="kart">${esc(it[1])}</span></div>`+(G.done?'':`<p class="kspot">🎵 Sona a Spotify. La lletra, a l'app de Spotify (a la meitat dreta de la pantalla).</p><a data-karsp="1" href="${u}" hidden></a>`)+'<div class="turn">Jurat: la resta de la taula</div>';h+=G.done?res(G):`<div class="acts"><button id="gOk" class="ok">Aplaudiment (+2)</button><button id="gKo" class="ko">No ha convençut</button></div><button id="gKSkip" class="kskip" data-t="${esc(it[0])}">🔄 No té lletra a Spotify: una altra cançó</button>`}
+ if(G.g===5&&window.__spOK&&window.__karaSP){const L=LSG();if(!G.o.ksp)G.o.ksp=shuf(L.length);const base=G.c.karaoke||0,opt=[0,1,2].map(k=>G.o.ksp[(base+k)%L.length]%L.length);
+  if(G.kpick==null){h+=`<div class="ch">Trieu la cançó que voleu cantar</div><div class="turn">${TN(cur(G))}, escolliu-ne una de les tres</div><div class="opts kopts">${opt.map((x,k)=>`<button data-kp="${x}">Cançó ${k+1}: «${esc(L[x][0])}»<small>${esc(L[x][1])}</small></button>`).join('')}</div>`}
+  else{const it=L[G.kpick]||L[opt[0]],u=(yt(sq(it[0],it[1])).match(/href="([^"]*)"/)||[])[1];h+=`<div class="ch">Canteu «${esc(it[0])}»!<span class="kart">${esc(it[1])}</span></div>`+(G.done?'':`<p class="kspot">🎵 Sona a Spotify. La lletra, a l'app de Spotify (a la meitat dreta de la pantalla).</p><a data-karsp="1" href="${u}" hidden></a>`)+'<div class="turn">Jurat: la resta de la taula</div>';h+=G.done?res(G):`<div class="acts"><button id="gOk" class="ok">Aplaudiment (+2)</button><button id="gKo" class="ko">No ha convençut</button></div>`}}
  else if(G.g===5){const it=item(G,'karaoke');h+=`<div class="ch">Canteu «${esc(it[0])}»!</div><div class="turn">${esc(it[1])} · canteu per sobre del videoclip oficial</div>`+(G.done?'':`<div class="kara"><iframe src="https://www.youtube-nocookie.com/embed/${it[2]}?autoplay=1&rel=0&playsinline=1" title="Videoclip oficial: ${esc(it[0])}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`)+'<div class="turn">Jurat: la resta de la taula</div>';h+=G.done?res(G):'<div class="acts"><button id="gOk" class="ok">Aplaudiment (+2)</button><button id="gKo" class="ko">No ha convençut</button></div>'}
  if(G.done)h+=nextBtn(G);
  return h+'</div>'}
@@ -619,6 +625,7 @@ else if(b.id==='heroGo'){S.view='joc';if(S.G.phase!=='setup'&&S.G.phase!=='end')
 else if(b.id==='gHint'){G.hint=true;stage()}
 else if(b.id==='gShow'){G.shown=true;stage()}
 else if(b.dataset.p!==undefined&&(G.g===3||G.g===0)&&!G.done){score(Math.max(0,+b.dataset.p-(G.g===0&&G.hint?1:0)));teams();stage()}
+else if(b.dataset.kp!==undefined&&G.g===5&&G.kpick==null){G.kpick=+b.dataset.kp;G.c.karaoke=(G.c.karaoke||0)+2;save();stage()}
 else if(b.id==='gKSkip'){const sk=kSkip();sk.push(b.dataset.t);try{localStorage.setItem('cantala_kskip',JSON.stringify(sk))}catch(e){}G.c.karaoke=(G.c.karaoke||0)+1;save();stage()}
 else if(b.id==='gOk'){score(G.g===4&&G.helped?1:2);teams();stage()}
 else if(b.id==='gKo'){score(0);stage()}
@@ -674,6 +681,19 @@ document.addEventListener('click',e=>{
     toast.innerHTML=`<span>No s'ha obert l'app de Spotify?</span><a href="${webUrl(h)}" target="spotify-web" rel="noopener">Obre-la al navegador</a><button type="button" aria-label="Tancar">×</button>`;
     toast.classList.add('on');toast.querySelector('button').onclick=hideToast;setTimeout(()=>{if(id===spPend)hideToast()},20000)},2000);
 },true);
+// Pantalla completa del joc (millor que F11: el joc en pot sortir i tornar-hi sol)
+const fsb=document.createElement('button');fsb.id='fsbtn';fsb.type='button';document.body.appendChild(fsb);
+const isFs=()=>!!document.fullscreenElement;
+const fsLabel=()=>{fsb.textContent=isFs()?'⤡ Surt de pantalla completa':'⛶ Pantalla completa'};
+const goFs=()=>{try{const p=document.documentElement.requestFullscreen();p&&p.catch&&p.catch(()=>{})}catch(e){}};
+fsb.addEventListener('click',()=>{if(isFs())document.exitFullscreen().catch(()=>{});else{wantFs=true;goFs()}});
+document.addEventListener('fullscreenchange',fsLabel);fsLabel();
+// Karaoke: surt de la pantalla completa (per veure Spotify al costat) i hi torna en puntuar
+let wantFs=false,karaFsOff=false;
+new MutationObserver(()=>{const k=!!document.querySelector('#stage .kspot,#stage .kara,#stage .kopts');
+  if(k&&isFs()&&!karaFsOff){karaFsOff=true;document.exitFullscreen().catch(()=>{})}}).observe(document.getElementById('stage'),{childList:true,subtree:true});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#gOk,#gKo');
+  if(b&&karaFsOff&&document.querySelector('#stage .kspot,#stage .kara')){karaFsOff=false;goFs()}},true);
 // Dreceres de teclat
 const vis=el=>el&&el.offsetParent!==null;
 const first=sels=>{for(const q of sels){const el=document.querySelector(q);if(vis(el)&&!el.disabled)return el}return null};
@@ -713,7 +733,7 @@ const deco=()=>{
   split(stage.querySelector('.big.win'),c=>!c.matches('.rank,#gNew'));
   add('#gSpin','Espai');['#gNext','#gPlay','a[data-play3]','#gDoble','#gRespin','#gGo','#gTie'].forEach(q=>add(q,'Intro'));
   const how=stage.querySelector('.how');
-  if(how&&!stage.querySelector('.pcnote'))how.insertAdjacentHTML('beforebegin','<p class="pcnote">Versió per a ordinador i tele: poseu el navegador a pantalla completa amb <b>F11</b>. <b>Espai</b> gira la ruleta i <b>Intro</b> passa al següent. Millor encara: connecteu Spotify amb el botó de dalt a la dreta i les cançons sonaran dins del joc, sense sortir de la pantalla. Si no el connecteu, el navegador obrirà l\'app de Spotify (marqueu «Permetre sempre»). <b>Karaoke:</b> amb Spotify connectat, la cançó sona per Spotify, sense anuncis. Poseu el joc a la meitat esquerra (Windows + ←) i l\'app de Spotify a la dreta (Windows + →), amb la lletra oberta.</p>');
+  if(how&&!stage.querySelector('.pcnote'))how.insertAdjacentHTML('beforebegin','<p class="pcnote">Versió per a ordinador i tele: poseu el joc a pantalla completa amb el botó <b>⛶ Pantalla completa</b> de dalt (millor que F11: al karaoke el joc en surt sol perquè vegeu Spotify al costat, i hi torna en puntuar). <b>Espai</b> gira la ruleta i <b>Intro</b> passa al següent. Millor encara: connecteu Spotify amb el botó de dalt a la dreta i les cançons sonaran dins del joc, sense sortir de la pantalla. Si no el connecteu, el navegador obrirà l\'app de Spotify (marqueu «Permetre sempre»). <b>Karaoke:</b> amb Spotify connectat, la cançó sona per Spotify, sense anuncis. Poseu el joc a la meitat esquerra (Windows + ←) i l\'app de Spotify a la dreta (Windows + →), amb la lletra oberta.</p>');
 };
 new MutationObserver(()=>{deco();requestAnimationFrame(fit)}).observe(stage,{childList:true,subtree:true});deco();fit();
 }
