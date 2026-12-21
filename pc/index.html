@@ -17,10 +17,12 @@ button{font:inherit;cursor:pointer;min-height:44px;border-radius:12px;border:0}
 button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
 .wrap{max-width:1000px;margin:0 auto;padding:0 16px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-#intro{position:fixed;inset:0;z-index:100;background:radial-gradient(circle at 50% 40%,#2a1a14,#0d0907 70%);color:#fbf3e4;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4vh 5vw;gap:3vh}
+#intro{position:fixed;inset:0;z-index:100;overflow:hidden;background:#140c0a;background-image:radial-gradient(circle at 50% 40%,rgba(213,43,30,.35),transparent 65%);color:#fbf3e4;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4vh 5vw;gap:3vh}
 #intro .it{font-family:"Archivo Black",sans-serif;font-size:clamp(28px,6vw,72px);line-height:1.05;color:#f6c400;text-shadow:0 4px 0 #d52b1e}
 #intro .il{font-family:"Archivo Black",sans-serif;font-size:clamp(22px,4.2vw,54px);line-height:1.15;min-height:2.4em;max-width:22ch;animation:ipop .35s ease-out}
-#intro .il.dog{color:#f6c400}
+#intro .il.dog{color:#f6c400}#intro .il.fin{color:#f6c400;font-size:clamp(30px,6.5vw,84px)}
+#intro{transition:background-color .08s}#intro.bt{background-color:#3a1712}#intro .it{transition:transform .08s}#intro.bt .it{transform:scale(1.07) rotate(-2deg)}
+#intro .iem{position:absolute;bottom:-10vh;font-size:clamp(30px,5vw,64px);animation:iup 1.8s ease-out forwards;pointer-events:none}@keyframes iup{to{transform:translateY(-105vh) rotate(25deg);opacity:.2}}
 #intro .isk{position:absolute;right:3vw;bottom:3vh;background:transparent;border:2px solid #fbf3e4;color:#fbf3e4;border-radius:999px;padding:8px 18px;font:700 16px Archivo,sans-serif;cursor:pointer;min-height:0}
 #intro .ieq{display:flex;gap:8px;height:60px;align-items:flex-end}#intro .ieq i{width:14px;background:#d52b1e;border-radius:4px;animation:ieq .5s ease-in-out infinite alternate}
 #intro .ieq i:nth-child(2n){background:#f6c400;animation-duration:.38s}#intro .ieq i:nth-child(3n){animation-duration:.62s}
@@ -259,7 +261,7 @@ const HOW=[
 ['Joc 4: Escolta i endevina','Quan l\'agulla cau a «Escolta», qui presenta prem «A jugar! Posa la cançó»: s\'obre directament la cançó a Spotify. Spotify hi mostra el títol, per això tothom es tapa els ulls mentre s\'obre, i qui presenta torna al joc amb Alt+Tab: la música continua sonant i el joc ja mostra el botó gran «Resposta». Quan l\'equip ho digui, premeu «Resposta» i marqueu: títol i grup, 2 punts; només el títol o només el grup, 1 punt; res, 0 punts.','Exemple: sona una cançó; Els Sopa diuen «Agost, d\'Els Pets»: 2 punts.'],
 ['Joc 5: Repte','En prémer «A jugar!» surt el repte directament i el joc el llegeix en veu alta. Si el repte parla d\'una cançó que no coneixen, hi ha un botó opcional per posar-la a Spotify: sense Spotify val 2 punts, i amb Spotify, 1 punt. Si la resta de la taula aplaudeix, 2 punts.','Exemple: Els Sopa canten «Boig per tu» en mode òpera i tothom aplaudeix: 2 punts.'],
 ['Joc 6: Karaoke','A la tele surt el videoclip oficial d\'una cançó i l\'equip la canta per sobre, de memòria (el vídeo no porta la lletra). Si la resta de la taula aplaudeix, 2 punts.','Exemple: surt «Volcans» de Buhos. Els Pets canten la tornada a tot pulmó i la taula aplaudeix: 2 punts.'],
-['Caselles especials','⭐ 3 punts de regal: se sumen sols i el mateix equip torna a girar. 🦹 Roba 3 punts: trieu un equip i li preneu 3 punts (o els que tingui, si en té menys). ⚔️ Duel: trieu un equip rival, tots dos fan el mateix repte i la taula decideix qui guanya (1 punt; si hi ha empat, cap punt). Si no se saben la lletra, hi ha un botó per posar la cançó a Spotify. 2× Punts dobles: el mateix equip torna a girar directament i el joc que surti val el doble.','Exemple: Les Oques cauen a «Roba 3 punts» i li prenen 3 punts a Els Pets, que van primers.'],
+['Caselles especials','⭐ 3 punts de regal: se sumen sols i el mateix equip torna a girar. 🦹 Roba 3 punts: trieu un equip i li preneu 3 punts (o els que tingui, si en té menys); després el mateix equip torna a girar. ⚔️ Duel: trieu un equip rival, tots dos fan el mateix repte i la taula decideix qui guanya (1 punt; si hi ha empat, cap punt). Si no se saben la lletra, hi ha un botó per posar la cançó a Spotify. 2× Punts dobles: el mateix equip torna a girar directament i el joc que surti val el doble.','Exemple: Les Oques cauen a «Roba 3 punts» i li prenen 3 punts a Els Pets, que van primers.'],
 ['Qui guanya','Quan un equip arriba als punts triats, s\'acaba la volta perquè tots els equips hagin girat les mateixes vegades. Guanya qui en tingui més. Si hi ha empat, els equips empatats tornen a girar fins que en quedi un. «Nova partida» per tornar-hi.','Exemple: juguem a 30. Els Pets arriben a 31; Les Oques, que giren després, acaben amb 29. Guanyen Els Pets!']];
 const R=[
 {id:'emojis',t:'1. Endevina la cançó',d:'Títol i grup: 2 punts. Títol o grup: 1 punt. Amb pista, 1 punt menys.',items:[
@@ -585,35 +587,43 @@ function ansTxt(G){try{const tx=h=>{const d=document.createElement('div');d.inne
   if(G.g===1){const it=item(G,'qui');return`${tx(it[0])} és ${deA(tx(it[1][it[2]]))}`}
   if(G.g===2){const it=item(G,'trivial');return`La resposta era ${tx(it[1][it[2]])}`}
   if(G.g===3){const it=escItem(G);return`Era ${tx(it[0])}, ${deA(tx(it[1]))}`}}catch(e){}return''}
-// Cançó de benvinguda (lletra i música originals del joc)
-const INTRO=[['Benvinguts a Canta-la!',''],['El gran joc de la música en català!',''],['Jugaran els avis, amb les cançons de tota la vida!',''],['Jugaran els Vallvé Bellés, que no paren de cantar!',''],['Jugaran els Vallvé Rueda, amb ganes de guanyar!',''],['Els fills, els nets… i fins i tot la Nina!','dog'],['Tota la família Vallvé, a cantar! Que comenci el joc!','']];
+// Cançó de benvinguda: curta i amb ritme (lletra i música originals del joc)
+const INTRO=[[1,'Benvinguts a Canta-la!'],[2,'Avis, fills i nets!'],[3,'Vallvé Bellés! Vallvé Rueda!'],[4,'I la Nina!','dog'],[5,'Tothom a cantar!','fin']];
 function intro(){let A;try{A=AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(A.state==='suspended')A.resume()}catch(e){return}
   try{bgStop()}catch(e){}
-  const ov=document.createElement('div');ov.id='intro';ov.innerHTML='<div class="it">Canta-la!</div><div class="ieq">'+'<i></i>'.repeat(9)+'</div><div class="il"></div><button class="isk" type="button">Salta ▶</button>';document.body.appendChild(ov);
-  const L=ov.querySelector('.il'),m=A.createGain();m.gain.value=.0001;m.gain.exponentialRampToValueAtTime(.16,A.currentTime+.6);m.connect(A.destination);
+  const ov=document.createElement('div');ov.id='intro';ov.innerHTML='<div class="it">Canta-la!</div><div class="il"></div><div class="ieq">'+'<i></i>'.repeat(11)+'</div><button class="isk" type="button">Salta ▶</button>';document.body.appendChild(ov);
+  const L=ov.querySelector('.il'),m=A.createGain();m.gain.value=.2;const comp=A.createDynamicsCompressor();m.connect(comp).connect(A.destination);
   const nb=A.createBuffer(1,A.sampleRate*.3,A.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2);
-  const hz=n=>440*Math.pow(2,(n-69)/12),T=60/120/4;
-  const tone=(f,t,len,type,v,dst=m)=>{const o=A.createOscillator(),g=A.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g).connect(dst);o.start(t);o.stop(t+len+.02)};
-  const kick=t=>{const o=A.createOscillator(),g=A.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);g.gain.setValueAtTime(.9,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g).connect(m);o.start(t);o.stop(t+.2)};
+  const hz=n=>440*Math.pow(2,(n-69)/12),B=60/150,S16=B/4,t0=A.currentTime+.15,BAR=B*4,NB=7;
+  const tone=(f,t,len,type,v,cut)=>{const o=A.createOscillator(),g=A.createGain();o.type=type;o.frequency.value=f;let n=o;if(cut){const fl=A.createBiquadFilter();fl.type='lowpass';fl.frequency.value=cut;o.connect(fl);n=fl}g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.012);g.gain.setValueAtTime(v,t+len*.6);g.gain.exponentialRampToValueAtTime(.0001,t+len);n.connect(g).connect(m);o.start(t);o.stop(t+len+.02)};
+  const brass=(n,t,len,v=.13)=>{[-6,6].forEach(dt=>{const o=A.createOscillator(),fl=A.createBiquadFilter(),g=A.createGain();o.type='sawtooth';o.frequency.value=hz(n);o.detune.value=dt;fl.type='lowpass';fl.frequency.setValueAtTime(700,t);fl.frequency.linearRampToValueAtTime(2600,t+.05);fl.frequency.linearRampToValueAtTime(1400,t+len);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.02);g.gain.setValueAtTime(v*.8,t+len*.7);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(fl).connect(g).connect(m);o.start(t);o.stop(t+len+.03)})};
+  const kick=t=>{const o=A.createOscillator(),g=A.createGain();o.frequency.setValueAtTime(160,t);o.frequency.exponentialRampToValueAtTime(42,t+.11);g.gain.setValueAtTime(1,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g).connect(m);o.start(t);o.stop(t+.22)};
   const noise=(t,hp,v,len)=>{const s=A.createBufferSource(),f=A.createBiquadFilter(),g=A.createGain();s.buffer=nb;f.type='highpass';f.frequency.value=hp;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+len);s.connect(f).connect(g).connect(m);s.start(t);s.stop(t+len+.02)};
-  const CH=[[48,64,67,72],[53,65,69,72],[55,62,67,71],[48,64,67,72]],MEL=[72,-1,76,-1,79,-1,76,79,81,-1,79,-1,76,-1,72,-1];
-  let step=0,nt=A.currentTime+.1;const id=setInterval(()=>{while(nt<A.currentTime+.15){const bar=Math.floor(step/16)%4,i=step%16,c=CH[bar];
-    if(i%4===0)kick(nt);if(i===4||i===12)noise(nt,1500,.35,.15);if(i%2===1)noise(nt,8000,.12,.04);
-    if(i%4===0||i===10)tone(hz(c[0]-12),nt,T*2.5,'sawtooth',.18);if(i===2||i===6||i===10||i===14)c.slice(1).forEach(n=>tone(hz(n),nt,T*1.2,'square',.035));
-    if(bar%2===1&&MEL[i]>0)tone(hz(MEL[i]),nt,T*1.8,'triangle',.22);
-    nt+=T;step++}},25);
-  const bark=()=>{const t=A.currentTime;[0,.22].forEach(o=>{const s=A.createOscillator(),g=A.createGain(),f=A.createBiquadFilter();s.type='sawtooth';s.frequency.setValueAtTime(520,t+o);s.frequency.exponentialRampToValueAtTime(260,t+o+.12);f.type='bandpass';f.frequency.value=900;f.Q.value=2;g.gain.setValueAtTime(.0001,t+o);g.gain.exponentialRampToValueAtTime(.5,t+o+.015);g.gain.exponentialRampToValueAtTime(.001,t+o+.14);s.connect(f).connect(g).connect(A.destination);s.start(t+o);s.stop(t+o+.16)})};
-  let k=0,done=false;
-  const fin=()=>{if(done)return;done=true;clearInterval(id);try{speechSynthesis.cancel()}catch(e){}m.gain.cancelScheduledValues(A.currentTime);m.gain.setValueAtTime(m.gain.value,A.currentTime);m.gain.linearRampToValueAtTime(0,A.currentTime+.8);setTimeout(()=>{m.disconnect();ov.remove();try{ambient()}catch(e){}},850);document.removeEventListener('keydown',kd,true)};
+  const clap=t=>[0,.012,.024].forEach(o=>noise(t+o,1200,.4,.09));
+  const R=[43,38,40,36],CH=[[67,71,74],[66,69,74],[67,71,76],[67,72,76]];
+  const BASS=[0,-1,-1,12,-1,-1,0,-1,0,-1,-1,12,-1,7,-1,-1];
+  const HOOK=[[0,0,0,0,0,0,0,0,79,0,79,81,0,83,0,0],[0,0,0,0,0,0,0,0,81,0,81,79,0,78,0,0],[0,0,0,0,0,0,0,0,79,0,79,81,0,83,0,86],[0,0,0,0,0,0,0,0,84,0,83,0,81,0,79,0]];
+  for(let b=0;b<NB;b++){const c=b%4,bt=t0+b*BAR,last=b===NB-1;
+    for(let i=0;i<16;i++){const t=bt+i*S16;
+      if(last&&i>0)break;
+      if(i%4===0)kick(t);if((i===4||i===12)&&b>0)clap(t);if(i%2===1)noise(t,9000,.13,.035);
+      if(BASS[i]>=0&&b>0)tone(hz(R[c]+BASS[i]),t,S16*1.7,'square',.22,600);
+      if(i%4===2&&b>0)CH[c].forEach(n=>tone(hz(n),t,S16*.8,'square',.035,2500));
+      const h=(b===0?[79,0,79,0,81,0,83,0,86,0,0,0,83,0,86,0]:HOOK[c])[i];if(h&&(b===0||b>=1))brass(h,t,S16*1.6)}
+    if(b===0)for(let i=12;i<16;i++)noise(bt+i*S16,1500,.3,.08)}
+  const tEnd=t0+(NB-1)*BAR;[[67,71,74,79]].forEach(ch=>ch.forEach(n=>brass(n,tEnd,1.2,.1)));noise(tEnd,3000,.5,1.2);
+  const bark=t=>{[0,.2].forEach(o=>{const s=A.createOscillator(),g=A.createGain(),f=A.createBiquadFilter(),tt=t+o;s.type='sawtooth';s.frequency.setValueAtTime(560,tt);s.frequency.exponentialRampToValueAtTime(270,tt+.12);f.type='bandpass';f.frequency.value=950;f.Q.value=2.5;g.gain.setValueAtTime(.0001,tt);g.gain.exponentialRampToValueAtTime(.6,tt+.015);g.gain.exponentialRampToValueAtTime(.001,tt+.14);s.connect(f).connect(g).connect(m);s.start(tt);s.stop(tt+.16)})};
+  INTRO.forEach(x=>{if(x[2]==='dog')bark(t0+x[0]*BAR+B*2)});
+  const EM=['🎶','🎤','🎄','⭐','🎺','🥁','🐶'];let tm=[],done=false,lastBeat=-1;
+  const sched=(t,f)=>tm.push(setTimeout(f,Math.max(0,(t-A.currentTime)*1000)));
+  INTRO.forEach(([bar,txt,cls])=>sched(t0+bar*BAR-.05,()=>{if(done)return;L.className='il'+(cls?' '+cls:'');L.textContent=txt;void L.offsetWidth;
+    if(window.speechSynthesis){const u=new SpeechSynthesisUtterance(txt);if(VOX){u.voice=VOX;u.lang=VOX.lang}else u.lang='ca-ES';u.rate=1.35;u.pitch=1.3;speechSynthesis.cancel();speechSynthesis.speak(u)}}));
+  const loop=()=>{if(done)return;const bt=Math.floor((A.currentTime-t0)/B);if(bt!==lastBeat&&bt>=0){lastBeat=bt;ov.classList.toggle('bt');
+      if(bt%2===0){const e=document.createElement('span');e.className='iem';e.textContent=EM[bt%EM.length];e.style.left=(8+Math.random()*84)+'vw';ov.appendChild(e);setTimeout(()=>e.remove(),1800)}}
+    requestAnimationFrame(loop)};requestAnimationFrame(loop);
+  const fin=()=>{if(done)return;done=true;tm.forEach(clearTimeout);try{speechSynthesis.cancel()}catch(e){}m.gain.cancelScheduledValues(A.currentTime);m.gain.setValueAtTime(m.gain.value,A.currentTime);m.gain.linearRampToValueAtTime(0,A.currentTime+.4);ov.style.transition='opacity .4s';ov.style.opacity='0';setTimeout(()=>{m.disconnect();ov.remove();try{ambient()}catch(e){}},450);document.removeEventListener('keydown',kd,true)};
   const kd=e=>{if(e.key==='Escape'||e.key===' '||e.key==='Enter'){e.preventDefault();e.stopPropagation();fin()}};document.addEventListener('keydown',kd,true);
-  ov.querySelector('.isk').addEventListener('click',fin);
-  const line=()=>{if(done)return;if(k>=INTRO.length){try{fanfare()}catch(e){}setTimeout(fin,1500);return}
-    const [txt,cls]=INTRO[k++];L.className='il'+(cls?' '+cls:'');L.textContent=txt;void L.offsetWidth;
-    if(!window.speechSynthesis){setTimeout(line,2600);return}
-    const u=new SpeechSynthesisUtterance(txt.replace('…',','));if(VOX){u.voice=VOX;u.lang=VOX.lang}else u.lang='ca-ES';u.rate=1.15;u.pitch=1.25;
-    let ok=false;const nx=()=>{if(ok)return;ok=true;m.gain.setTargetAtTime(.16,A.currentTime,.1);if(cls==='dog'){bark();setTimeout(line,900)}else setTimeout(line,450)};
-    u.onend=nx;u.onerror=nx;setTimeout(nx,9000);m.gain.setTargetAtTime(.07,A.currentTime,.1);speechSynthesis.cancel();speechSynthesis.speak(u)};
-  setTimeout(line,1300)}
+  ov.querySelector('.isk').addEventListener('click',fin);sched(tEnd+1.3,fin)}
 function winFx(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;[523,659,784,1047,1319,1568].forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;const s=t+i*.07;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.2,s+.015);g.gain.exponentialRampToValueAtTime(.001,s+(i===5?.8:.25));o.connect(g).connect(AC.destination);o.start(s);o.stop(s+.9)})}catch(e){}}
 function failFx(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;[392,370,349,330].forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain(),s=t+i*.24,l=i===3?.7:.22;o.type='sawtooth';o.frequency.setValueAtTime(f,s);if(i===3)o.frequency.linearRampToValueAtTime(f*.94,s+l);g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.09,s+.02);g.gain.exponentialRampToValueAtTime(.001,s+l);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+l+.05)})}catch(e){}}
 // Música de fons a la ruleta (feta pel joc: nadalenca i alegre). Tecla M: silencia
@@ -719,8 +729,8 @@ else if(b.id==='gTie'){G.t=0;G.tb=true;G.phase='play';newTurn(G);up()}
 else if(b.id==='gSpin'){spin();return}
 else if(b.id==='gDoble'){G.mult=2;G.land=null;stage()}
 else if(b.id==='gRespin'){G.land=null;stage()}
-else if(b.id==='gPlay'&&G.land!=null){const s=SL[G.land];G.st='game';if(s.g!=null){G.g=s.g;if(s.g===4)G.drawn=true}else{G.sp=s.sp;if(s.sp==='extra')score(3);if(s.sp==='roba'&&!S.teams.some((t,i)=>i!==cur(G)&&t.p>0)){G.done=true;G.msg='Cap altre equip té punts: no hi ha res a robar!'}}teams();up()}
-else if(b.dataset.steal!==undefined&&G.sp==='roba'&&!G.done){const i=+b.dataset.steal,n=Math.min(3,S.teams[i].p);S.teams[i].p-=n;S.teams[cur(G)].p+=n;G.done=true;G.msg=`${TN(cur(G))} li pren ${n===1?'1 punt':n+' punts'} a ${TN(i)}`;save();teams();stage()}
+else if(b.id==='gPlay'&&G.land!=null){const s=SL[G.land];G.st='game';if(s.g!=null){G.g=s.g;if(s.g===4)G.drawn=true}else{G.sp=s.sp;if(s.sp==='extra')score(3);if(s.sp==='roba'&&!S.teams.some((t,i)=>i!==cur(G)&&t.p>0)){const mult=G.mult;reset();Object.assign(G,{st:'spin',land:null,g:-1,mult,note:'🦹 Ningú té punts per robar. Torna a girar'});lastRead='S'+G.v+'.'+G.t+'.'+G.mult;setTimeout(()=>say('Ningú té punts per robar! Torneu a girar!'),300)}}teams();up()}
+else if(b.dataset.steal!==undefined&&G.sp==='roba'&&!G.done){const i=+b.dataset.steal,n=Math.min(3,S.teams[i].p),me=cur(G);S.teams[i].p-=n;S.teams[me].p+=n;const mult=G.mult;reset();Object.assign(G,{st:'spin',land:null,g:-1,mult,note:`🦹 ${n===1?'+1 punt robat':'+'+n+' punts robats'}! Torna a girar`});lastRead='S'+G.v+'.'+G.t+'.'+G.mult;save();teams();stage();winFx();setTimeout(()=>say(`${S.teams[me].n} li pren ${n===1?'un punt':n+' punts'} a ${S.teams[i].n}! Torneu a girar!`),700)}
 else if(b.dataset.rival!==undefined&&G.sp==='duel'){G.rival=+b.dataset.rival;stage()}
 else if(b.dataset.dw!==undefined&&G.sp==='duel'&&!G.done){const w=+b.dataset.dw;if(w<0){G.msg='Empat: cap punt'}else{S.teams[w].p+=1;G.msg=`${TN(w)} guanya el duel i suma 1 punt`}G.done=true;save();teams();stage()}
 else if(b.id==='gAsk'){G.ask=!G.ask;stage()}
