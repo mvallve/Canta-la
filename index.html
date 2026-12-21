@@ -487,12 +487,12 @@ function landTxt(slot){const s=SL[slot],n=S.teams[cur(S.G)]?.n||'',tm=S.teams.le
   return tm+({extra:'Tres punts de regal!',roba:'Roba tres punts!',duel:'Duel de cançons!',doble:'Punts dobles!'})[s.sp]}
 let VOX=null;function pickVox(){try{const v=speechSynthesis.getVoices();VOX=v.find(x=>/^ca/i.test(x.lang)&&/natural|online/i.test(x.name))||v.find(x=>/^ca/i.test(x.lang))||v.find(x=>/^es-ES/i.test(x.lang)&&/natural|online/i.test(x.name))||v.find(x=>/^es/i.test(x.lang))||null}catch(e){}}
 try{pickVox();speechSynthesis.addEventListener('voiceschanged',pickVox)}catch(e){}
-function say(t){try{if(!t||!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);if(VOX){u.voice=VOX;u.lang=VOX.lang}else u.lang='ca-ES';u.rate=1.02;u.pitch=1.1;const end=()=>setTimeout(()=>{if(!speechSynthesis.speaking)window.__duck&&window.__duck(false)},300);u.onend=end;u.onerror=end;window.__duck&&window.__duck(true);speechSynthesis.speak(u)}catch(e){}}
+function say(t){try{if(!t||!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);if(VOX){u.voice=VOX;u.lang=VOX.lang}else u.lang='ca-ES';u.rate=1.25;u.pitch=1.1;const bgd=on=>{try{if(BG)BG.m.gain.setTargetAtTime(on?.025:.09,AC.currentTime,.15)}catch(e){}};const end=()=>setTimeout(()=>{if(!speechSynthesis.speaking){window.__duck&&window.__duck(false);bgd(false)}},300);u.onend=end;u.onerror=end;window.__duck&&window.__duck(true);bgd(true);speechSynthesis.speak(u)}catch(e){}}
 // Lectura en veu alta de cada joc (mai les respostes)
-let lastRead='';const RD=['Atenció!','Som-hi!','Vinga!','Aquí la teniu!'];const rnd=a=>a[Math.floor(Math.random()*a.length)];
+let lastRead='',RK='';const deA=x=>/^[aeiouàèéíòóúhAEIOUÀÈÉÍÒÓÚH]/.test(x)?"d'"+x:'de '+x;const RD=['Atenció!','Som-hi!','Vinga!','Aquí la teniu!'];const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const qx=sel=>[...document.querySelectorAll('#stage '+sel)].map(x=>x.innerText.replace(/\s+/g,' ').trim()).filter(Boolean);
 const orL=a=>a.length>1?a.slice(0,-1).join(', ')+' o '+a[a.length-1]:a.join('');
-function readScreen(){const G=S.G;if(!G||G.phase!=='play'){lastRead='';return}if(G.st!=='game')return;let t='',fx=null;
+function readScreen(){const G=S.G;if(!G||G.phase!=='play'){lastRead='';return}if(G.st==='spin'){if(G.land==null&&!G.tb){const n0=S.teams[cur(G)]?.n||'',t0=(S.teams.length>1?`Ara és el torn ${deA(n0)}. `:'')+(G.mult>1?'Punts dobles! ':'')+rnd(['Gireu la ruleta!','Toca tirar!','Endavant, gireu!']),k0='S'+G.v+'.'+G.t+'.'+G.mult;if(k0!==lastRead){lastRead=k0;setTimeout(()=>say(t0),300)}}return}if(G.st!=='game')return;let t='',fx=null;
   const ch=(qx('.ch')[0]||'').replace(/[«»]/g,''),who=qx('.who')[0]||'',nm=S.teams[cur(G)]?.n||'',nm2=G.rival!=null?(S.teams[G.rival]?.n||''):'';
   if(G.sp){
     if(G.sp==='duel'){if(G.rival==null)t='Duel de cançons! Amb quin equip voleu fer el duel? Tots dos equips faran el mateix repte.';
@@ -501,17 +501,23 @@ function readScreen(){const G=S.G;if(!G||G.phase!=='play'){lastRead='';return}if
     else if(G.sp==='roba'){if(!G.done)t=`Roba tres punts! ${nm}, a quin equip li preneu els punts?`;else{t=ch;fx=/pren/.test(ch)?'si':'no'}}
     else if(G.sp==='extra'&&G.done){t=`Tres punts de regal per a ${nm}!`;fx='si'}}
   else if(G.g>=0&&G.g!=null){
-    if(G.done){const enc=['L\'heu encertat!','Ho heu clavat!','Fantàstic!'],rep=['Repte superat!','Quin crack!','Molt ben fet!'],kar=['Quin aplaudiment!','Bravo, bravíssim!','Sou unes estrelles!'];
-      if(G.win){fx='si';t=`Molt bé, ${nm}! ${rnd(G.g===4?rep:G.g===5?kar:enc)} ${G.pts===1?'Un punt':G.pts+' punts'}!`}
-      else{fx='no';t=rnd([`Oh, ${nm}! Aquesta vegada no.`,`Ai, ${nm}! L'heu fallat.`,`Llàstima, ${nm}! Cap punt.`])}}
+    if(G.done){RK='R'+G.v+'.'+G.t+'.'+G.g;const enc=['L\'heu encertat!','Ho heu clavat!','Fantàstic!'],rep=['Repte superat!','Quin crack!','Molt ben fet!'],kar=['Quin aplaudiment!','Bravo, bravíssim!','Sou unes estrelles!'];
+      const an=ansTxt(G),pp=(G.pts===1?'Un punt':G.pts+' punts')+'!';
+      if(G.win){fx='si';t=an?`Molt bé, ${nm}! ${an}. ${pp}`:`Molt bé, ${nm}! ${rnd(G.g===4?rep:G.g===5?kar:enc)} ${pp}`}
+      else{fx='no';t=rnd([`Oh, ${nm}! Aquesta vegada no.`,`Ai, ${nm}! L'heu fallat.`,`Llàstima, ${nm}! Cap punt.`])+(an?' '+an+'.':'')}}
     else if(G.g===0&&!G.shown)t='@Endevineu la cançó amb aquests emojis! Títol i grup, dos punts.';
     else if(G.g===1&&!G.shown){const o=qx('.opts a,.opts button');t='Qui canta '+ch+'? '+orL(o)+'?'}
     else if(G.g===2){const o=qx('.opts a,.opts button');t='@'+ch+' '+orL(o)+'?'}
     else if(G.g===3&&!G.heard)t='Escolta i endevina! Pareu bé les orelles!';
     else if(G.g===4&&ch)t=`${nm}, el vostre repte és: ${ch}`;
     else if(G.g===5){const o=[...document.querySelectorAll('#stage .kopts button')].map(b=>(b.firstChild?.textContent||'').replace(/[«»]/g,'')+', de '+(b.querySelector('small')?.textContent||''));t=o.length?'Karaoke! Trieu la cançó. '+o.join('. ')+'.':(document.querySelector('#stage .kspot')?'':'Karaoke! '+ch)}}
-  if(!t)return;const k=G.v+'.'+G.t+'|'+t;if(k===lastRead)return;lastRead=k;if(t[0]==='@')t=rnd(RD)+' '+t.slice(1);
+  if(!t)return;const k=RK||(G.v+'.'+G.t+'|'+t);RK='';if(k===lastRead)return;lastRead=k;if(t[0]==='@')t=rnd(RD)+' '+t.slice(1);
   if(fx){window.__musicLow&&window.__musicLow();if(fx==='si')winFx();else failFx()}setTimeout(()=>say(t),fx?(fx==='si'?900:1100):250)}
+function ansTxt(G){try{const tx=h=>{const d=document.createElement('div');d.innerHTML=String(h||'');return d.textContent.replace(/\s*\(.*?\)\s*/g,' ').replace(/[«»]/g,'').trim()};
+  if(G.g===0){const it=item(G,'emojis');return`Era ${tx(it[2])}, ${deA(tx(it[3]))}`}
+  if(G.g===1){const it=item(G,'qui');return`${tx(it[0])} és ${deA(tx(it[1][it[2]]))}`}
+  if(G.g===2){const it=item(G,'trivial');return`La resposta era ${tx(it[1][it[2]])}`}
+  if(G.g===3){const it=escItem(G);return`Era ${tx(it[0])}, ${deA(tx(it[1]))}`}}catch(e){}return''}
 function winFx(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;[523,659,784,1047,1319,1568].forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;const s=t+i*.07;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.2,s+.015);g.gain.exponentialRampToValueAtTime(.001,s+(i===5?.8:.25));o.connect(g).connect(AC.destination);o.start(s);o.stop(s+.9)})}catch(e){}}
 function failFx(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;[392,370,349,330].forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain(),s=t+i*.24,l=i===3?.7:.22;o.type='sawtooth';o.frequency.setValueAtTime(f,s);if(i===3)o.frequency.linearRampToValueAtTime(f*.94,s+l);g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.09,s+.02);g.gain.exponentialRampToValueAtTime(.001,s+l);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+l+.05)})}catch(e){}}
 // Música de fons a la ruleta (feta pel joc: nadalenca i alegre). Tecla M: silencia
