@@ -72,6 +72,7 @@ kbd.k{display:inline-block;margin-left:12px;padding:2px 9px;border-radius:8px;bo
 #sptoast button{background:transparent;color:#1a1210;font-size:1.4em;min-height:0;padding:0 6px}
 .pcnote{background:#f6c400;color:#1a1210;border-radius:14px;padding:12px 18px;font-weight:600;margin:16px 0}
 </style>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#f6c400">
 </head>
 <body>
 
@@ -684,7 +685,8 @@ document.addEventListener('click',e=>{
 // Pantalla completa automàtica: el joc s'hi posa sol en començar i en girar la ruleta
 const isFs=()=>!!document.fullscreenElement;
 const goFs=()=>{if(isFs())return;try{const p=document.documentElement.requestFullscreen();p&&p.catch&&p.catch(()=>{})}catch(e){}};
-document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#gGo,#gSpin,#hub,#gNext,#gTie'))goFs()},true);
+document.addEventListener('click',e=>{if(!e.target.closest)return;if(e.target.closest('#sppill,a,#gAsk,#gNew'))return;if(document.querySelector('#stage .kspot,#stage .kara,#stage .kopts'))return;goFs()},true);
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 // Karaoke: surt de la pantalla completa (per veure Spotify al costat) i hi torna en puntuar
 let karaFsOff=false;
 new MutationObserver(()=>{const k=!!document.querySelector('#stage .kspot,#stage .kara,#stage .kopts');
