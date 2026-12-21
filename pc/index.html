@@ -563,7 +563,7 @@ const qx=sel=>[...document.querySelectorAll('#stage '+sel)].map(x=>x.innerText.r
 const orL=a=>a.length>1?a.slice(0,-1).join(', ')+' o '+a[a.length-1]:a.join('');
 function readScreen(){const G=S.G;if(document.getElementById('intro'))return;
   if(G&&S.view==='joc'&&(G.phase==='setup'||G.phase==='order')){let t='',k='';
-    if(G.phase==='setup'){k='setup';t=rnd(['Vinga, fem els equips!','Som-hi, a fer equips!'])+' Afegiu-los amb el botó més equip i poseu-los un nom ben xulo. I després, a quants punts voleu jugar?'}
+    if(G.phase==='setup'){k='setup';const ns=S.teams.map(t=>t.n);t=(ns.length>1?`Benvinguts, ${orL(ns).replace(/ o ([^ ]+)$/,' i $1')}! `:'Benvinguts, concursants! ')+rnd(['Quina pinta de campions que feu!','Ja s\'escalfen les veus!','Això promet!'])+' Si falten equips, afegiu-los amb el botó més equip, i poseu-los un nom ben xulo. I ara, la gran pregunta: a quants punts voleu jugar? Deu, vint, trenta, cinquanta… o cent, només per als valents!'}
     else{const o=G.ord.map(i=>S.teams[i]?.n||'');k='ord'+o.join('|')+G.target;t=`Fem fins als ${G.target} punts! `+(o.length>1?`L'atzar ha parlat: comença ${o[0]}, després ${orL(o.slice(1)).replace(' o ',' i ')}. Que guanyi el millor!`:`Endavant, ${o[0]}! Que comenci l'espectacle!`)}
     if(k!==lastRead){lastRead=k;setTimeout(()=>say(t),300)}return}
   if(!G||G.phase!=='play'){if(!G||G.phase!=='end')lastRead='';return}if(G.st==='spin'){if(G.land==null&&!G.tb){const n0=S.teams[cur(G)]?.n||'',t0=(S.teams.length>1?`Ara és el torn ${deA(n0)}. `:'')+(G.mult>1?'Punts dobles! ':'')+rnd(['Gireu la ruleta!','Toca tirar!','Endavant, gireu!']),k0='S'+G.v+'.'+G.t+'.'+G.mult;if(k0!==lastRead){lastRead=k0;setTimeout(()=>say(t0),300)}}return}if(G.st!=='game')return;let t='',fx=null;
@@ -601,10 +601,10 @@ function intro(){let A=null;try{A=AC=AC||new (window.AudioContext||window.webkit
   const song=ISONGS[k0],sp=!!(window.__spOK&&window.__spIntro);
   const ov=document.createElement('div');ov.id='intro';ov.innerHTML='<div class="it">Canta-la!</div><div class="il"></div><div class="ieq">'+'<i></i>'.repeat(11)+'</div>'+(sp?`<div class="isong">🎵 ${esc(song[0])} · ${esc(song[1])}</div>`:'')+'<button class="isk" type="button">Salta ▶</button>';document.body.appendChild(ov);
   const L=ov.querySelector('.il');let done=false,k=0,tm=[];const later=(f,ms)=>tm.push(setTimeout(f,ms));
-  if(sp){const h=(yt(sq(song[0],song[1])).match(/href="([^"]*)"/)||[])[1];if(h)window.__spIntro(h)}
+  if(sp){const hs=[song,...ISONGS.filter(x=>x!==song).sort(()=>Math.random()-.5).slice(0,4)].map(x=>(yt(sq(x[0],x[1])).match(/href="([^"]*)"/)||[])[1]);window.__introSong=true;window.__spIntro(hs)}
   const EM=['🎶','🎤','🎄','⭐','🎺','🥁','🐶'];let bt=0;const beat=setInterval(()=>{ov.classList.toggle('bt');if(bt++%2===0){const e=document.createElement('span');e.className='iem';e.textContent=EM[bt%EM.length];e.style.left=(8+Math.random()*84)+'vw';ov.appendChild(e);setTimeout(()=>e.remove(),1800)}},420);
   const bark=()=>{if(!A)return;const t=A.currentTime;[0,.2].forEach(o=>{const s=A.createOscillator(),g=A.createGain(),f=A.createBiquadFilter(),tt=t+o;s.type='sawtooth';s.frequency.setValueAtTime(560,tt);s.frequency.exponentialRampToValueAtTime(270,tt+.12);f.type='bandpass';f.frequency.value=950;f.Q.value=2.5;g.gain.setValueAtTime(.0001,tt);g.gain.exponentialRampToValueAtTime(.6,tt+.015);g.gain.exponentialRampToValueAtTime(.001,tt+.14);s.connect(f).connect(g).connect(A.destination);s.start(tt);s.stop(tt+.16)})};
-  const fin=()=>{if(done)return;done=true;tm.forEach(clearTimeout);clearInterval(beat);try{speechSynthesis.cancel()}catch(e){}if(sp){window.__introSong=true;window.__musicLow&&window.__musicLow()}ov.style.transition='opacity .5s';ov.style.opacity='0';setTimeout(()=>{ov.remove();try{ambient();readScreen()}catch(e){}},550);document.removeEventListener('keydown',kd,true)};
+  const fin=()=>{if(done)return;done=true;tm.forEach(clearTimeout);clearInterval(beat);try{speechSynthesis.cancel()}catch(e){}if(sp){window.__introSong=true;(window.__musicMid||window.__musicLow||(()=>{}))()}ov.style.transition='opacity .5s';ov.style.opacity='0';setTimeout(()=>{ov.remove();try{ambient();readScreen()}catch(e){}},550);document.removeEventListener('keydown',kd,true)};
   const kd=e=>{if(e.key==='Escape'||e.key===' '||e.key==='Enter'){e.preventDefault();e.stopPropagation();fin()}};document.addEventListener('keydown',kd,true);
   ov.querySelector('.isk').addEventListener('click',fin);
   const line=()=>{if(done)return;if(k>=INTRO.length){window.__duck&&window.__duck(false);later(()=>{try{fanfare()}catch(e){}},sp?1200:0);later(fin,sp?2600:1700);return}
@@ -708,7 +708,7 @@ const up=()=>{stage();scrollTo({top:$('stage').offsetTop-120,behavior:'smooth'})
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#hub')){spin();return}const p3=e.target.closest&&e.target.closest('a[data-play3]');if(p3&&S.G.st==='spin'&&S.G.land!=null){Object.assign(S.G,{st:'game',g:3,heard:true});snap();setTimeout(up,300);return}const o2=e.target.closest&&e.target.closest('a[data-o2]');if(o2&&S.G.g===1&&!S.G.done){const it=item(S.G,'qui'),j=+o2.dataset.o2;S.G.pick=j;score(j===it[2]?1:0);teams();snap();setTimeout(stage,300);return}const rh=e.target.closest&&e.target.closest('a[data-rhelp]');if(rh&&S.G.g===4&&!S.G.done){S.G.helped=true;snap();setTimeout(stage,300);return}const dr=e.target.closest&&e.target.closest('a[data-draw]');if(dr&&S.G.g===4&&!S.G.drawn){S.G.drawn=true;snap();setTimeout(stage,300);return}const g3=e.target.closest&&e.target.closest('a[data-go3]');if(g3&&S.G.g===2&&S.G.done){next();S.G.heard=true;teams();snap();setTimeout(stage,300);return}const an=e.target.closest&&e.target.closest('a[data-ans]');if(an&&S.G.g===0){S.G.shown=true;snap();setTimeout(stage,300);return}const a=e.target.closest&&e.target.closest('a[data-heard]');if(a&&S.G.g===3){S.G.heard=true;snap();setTimeout(stage,300);return}const b=e.target.closest('button');if(!b)return;const G=S.G;
 if(b.dataset.d){const t=S.teams[+b.dataset.i];t.p=Math.max(0,t.p+ +b.dataset.d);save();teams()}
 else if(b.dataset.x!==undefined){S.teams.splice(+b.dataset.x,1);S.teams.forEach((t,i)=>{if(/^Equip \d+$/.test(t.n))t.n='Equip '+(i+1)});save();teams();stage()}
-else if(b.id==='addT'){S.teams.push({n:'Equip '+(S.teams.length+1),p:0});save();teams();stage()}
+else if(b.id==='addT'){S.teams.push({n:'Equip '+(S.teams.length+1),p:0});save();teams();stage();say(rnd(['Un equip més! Com més serem, més riurem!','Nou equip a la pista!','Benvingut, equip '+S.teams.length+'! Poseu-vos un nom!']))}
 else if(b.id==='rst'){S.teams.forEach(t=>t.p=0);save();teams()}
 else if(b.dataset.v){S.view=b.dataset.v;nav();stage()}
 else if(b.id==='goPlay'){S.view='joc';nav();stage();scrollTo({top:0,behavior:'smooth'})}
@@ -738,6 +738,7 @@ else if(b.id==='gNext'){next();if(S.G.phase==='end')fanfare();teams();up()}
 else if(b.id==='gRound'){G.r++;G.phase='play';reset();up()}
 else if(b.id==='gNew'){S.G={phase:'setup'};S.teams.forEach(t=>t.p=0);save();teams();nav();stage()}
 snap()});
+document.addEventListener('change',e=>{const x=e.target;if(x.dataset&&x.dataset.i!==undefined&&x.tagName==='INPUT'&&S.G.phase==='setup'){const n=x.value.trim();if(n&&!/^Equip \d+$/.test(n))say(`Benvinguts, ${n}! `+rnd(['Quin nom més xulo!','Ja tremolen els rivals!','Aquests venen a guanyar!','Ui, quin nivell!']))}});
 document.addEventListener('input',e=>{if(e.target.dataset.i!==undefined&&e.target.tagName==='INPUT'){S.teams[+e.target.dataset.i].n=e.target.value;save();snap()}});
 function start(d){if(d&&d.teams&&d.G){S=Object.assign(S,d);if(S.G.phase!=='setup'&&!S.G.v2){S.G={phase:'setup'};S.teams.forEach(t=>t.p=0)}}else{try{const x=JSON.parse(localStorage.getItem('cantala_state2'));if(x&&x.S&&Array.isArray(x.S.teams)&&x.S.teams.length){S.teams=x.S.teams.map(t=>({n:String(t.n||'Equip'),p:0}))}}catch(e){}}
  if(S.G&&S.G.phase!=='setup'){const G=S.G;if(G.land!=null&&!(G.land<NS))G.land=null;if(G.g>=GAMES.length)G.g=-1;if(!G.c)G.c={};if(!G.o)G.o={}}
@@ -890,9 +891,11 @@ function loadSDK(){if(player||!tok)return;
 // Volum: alt mentre sona la cançó; més baix després del resultat; molt baix mentre parla la veu
 const VOL_HI=0.9,VOL_LO=0.35,VOL_DUCK=0.12;let volBase=VOL_HI,volNow=VOL_HI,volTm=null,ducked=false;
 function ramp(to){clearInterval(volTm);const from=volNow,n=8;let k=0;volTm=setInterval(()=>{k++;volNow=from+(to-from)*k/n;try{player&&player.setVolume(Math.max(0.01,volNow))}catch(e){}if(k>=n)clearInterval(volTm)},50)}
-window.__duck=on=>{if(!player)return;ducked=on;ramp(on?Math.min(VOL_DUCK,volBase):volBase)};
+window.__duck=on=>{if(!player)return;ducked=on;ramp(on?Math.min(volBase>=0.5&&window.__introSong?0.2:VOL_DUCK,volBase):volBase)};
 window.__musicLow=()=>{volBase=VOL_LO;if(!ducked)ramp(VOL_LO)};
-window.__spIntro=h=>{play(h).catch(()=>{})};
+window.__spIntro=async hs=>{try{player&&player.activateElement&&await player.activateElement()}catch(e){}const uris=[].concat(hs).filter(h=>h&&h.startsWith('spotify:track:'));if(!uris.length)return;volBase=VOL_HI;ducked=false;ramp(VOL_HI);
+  try{await api('/me/player/play?device_id='+encodeURIComponent(dev),{method:'PUT',body:JSON.stringify({uris})})}catch(e){}};
+window.__musicMid=()=>{volBase=0.55;if(!ducked)ramp(0.55)};
 window.__spIntroEnd=()=>{volBase=VOL_HI;ducked=false;clearInterval(volTm);const from=volNow;let k=0;volTm=setInterval(()=>{k++;volNow=from*(1-k/12);try{player&&player.setVolume(Math.max(0.01,volNow))}catch(e){}if(k>=12){clearInterval(volTm);pause().then(()=>{volNow=VOL_HI;try{player&&player.setVolume(VOL_HI)}catch(e){}})}},80)};
 async function play(h){try{player&&player.activateElement&&await player.activateElement()}catch(e){}volBase=VOL_HI;ducked=false;ramp(VOL_HI);
   let uri=null;if(h.startsWith('spotify:track:'))uri=h;
