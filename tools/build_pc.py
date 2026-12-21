@@ -164,7 +164,7 @@ const deco=()=>{
   split(stage.querySelector('.big.win'),c=>!c.matches('.rank,#gNew'));
   add('#gSpin','Espai');['#gNext','#gPlay','a[data-play3]','#gDoble','#gRespin','#gGo','#gTie'].forEach(q=>add(q,'Intro'));
   const how=stage.querySelector('.how');
-  if(how&&!stage.querySelector('.pcnote'))how.insertAdjacentHTML('beforebegin','<p class="pcnote">Versió per a ordinador i tele: poseu el navegador a pantalla completa amb <b>F11</b>. <b>Espai</b> gira la ruleta i <b>Intro</b> passa al següent. Millor encara: connecteu Spotify amb el botó de dalt a la dreta i les cançons sonaran dins del joc, sense sortir de la pantalla. Si no el connecteu, el navegador obrirà l\'app de Spotify (marqueu «Permetre sempre»).</p>');
+  if(how&&!stage.querySelector('.pcnote'))how.insertAdjacentHTML('beforebegin','<p class="pcnote">Versió per a ordinador i tele: poseu el navegador a pantalla completa amb <b>F11</b>. <b>Espai</b> gira la ruleta i <b>Intro</b> passa al següent. Millor encara: connecteu Spotify amb el botó de dalt a la dreta i les cançons sonaran dins del joc, sense sortir de la pantalla. Si no el connecteu, el navegador obrirà l\'app de Spotify (marqueu «Permetre sempre»). <b>Karaoke:</b> amb Spotify connectat, la cançó sona per Spotify, sense anuncis. Poseu el joc a la meitat esquerra (Windows + ←) i l\'app de Spotify a la dreta (Windows + →), amb la lletra oberta.</p>');
 };
 new MutationObserver(()=>{deco();requestAnimationFrame(fit)}).observe(stage,{childList:true,subtree:true});deco();fit();
 }
@@ -236,8 +236,10 @@ document.addEventListener('click',e=>{if(!window.__spOK)return;
 // En girar la ruleta, la música s'atura
 document.addEventListener('click',e=>{if(window.__spOK&&e.target.closest&&e.target.closest('#gSpin,#hub'))pause()},true);
 // Trivial: si la pregunta parla d'un grup o d'una cançó, la música comença sola
-let lastAuto=null,karaSeen=false;
+window.__karaSP=true; // amb Spotify connectat, el karaoke sona per Spotify (sense anuncis)
+let lastAuto=null,karaSeen=false,lastKar=null;
 new MutationObserver(()=>{const k=!!document.querySelector('#stage .kara iframe');if(k&&!karaSeen&&window.__spOK)pause();karaSeen=k;
+  const ka=document.querySelector('#stage a[data-karsp]');if(!ka)lastKar=null;else if(window.__spOK&&ka.getAttribute('href')!==lastKar){lastKar=ka.getAttribute('href');play(lastKar).catch(()=>{})}
   const a=document.querySelector('#stage a[data-tmus]'),q=document.querySelector('#stage .q3');
   if(!a||!q){lastAuto=null;return}
   const key=q.textContent;if(key===lastAuto)return;lastAuto=key;
