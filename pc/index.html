@@ -29,6 +29,7 @@ body{padding:0 2vw 2vh}
 .wrap{max-width:1500px}
 .score,main,nav.rounds{zoom:var(--z)}
 body.playing .hero,body.playing nav.rounds,body.playing .note{display:none}
+body.playing,body.playing main{padding-bottom:0;margin-bottom:0}
 body.playing .score{position:sticky;top:0;z-index:5}
 .score .team{font-size:20px}
 .score .team b{font-size:30px}
@@ -47,6 +48,12 @@ body.playing .emoplay{padding-top:20px;padding-bottom:20px}
 .emoplay .sub,.emoplay .turn{font-size:22px}
 .emoplay .gname{font-size:22px}
 @media (max-width:900px){.emoplay:has(> .wheel){grid-template-columns:1fr}.emoplay:has(> .wheel) > *{grid-column:1!important;grid-row:auto!important}}
+/* Pantalles sense ruleta: dues columnes (pregunta a l'esquerra, opcions i botons a la dreta) */
+.splitbox{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:48px;align-items:center}
+.splitbox > .colL,.splitbox > .colR{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;min-width:0}
+.splitbox > .colR .qopts,.splitbox > .colR .rank{width:100%}
+.big.win .trophy{max-height:24vh}
+@media (max-width:900px){.splitbox{grid-template-columns:1fr}}
 kbd.k{display:inline-block;margin-left:12px;padding:2px 9px;border-radius:8px;border:2px solid currentColor;font:800 .55em Archivo,sans-serif;opacity:.65;vertical-align:middle}
 /* Pantalla de "tapeu-vos els ulls" */
 #eyes{position:fixed;inset:0;z-index:50;background:#120d0b;color:#fbf3e4;display:none;flex-direction:column;align-items:center;justify-content:center;gap:28px;text-align:center;padding:5vh 5vw}
@@ -213,8 +220,6 @@ a.ansgo:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .goal{color:var(--mut);font-weight:600;font-size:14px}
 .x2{background:var(--r);color:#fff;border-radius:999px;padding:2px 10px;font:800 14px Archivo,sans-serif;vertical-align:middle}
 .big button:disabled{opacity:.6;cursor:default}
-.acts a.lh{background:#1f9d55;color:#fff}
-.acts button.rsp{background:var(--y);color:#1a1210;font-weight:800;padding:0 22px}
 .how b{font-size:18px}.how em{font-style:normal;background:var(--bg);border-left:0;border-radius:10px;padding:8px 12px;font-size:15px;color:var(--mut)}
 </style>
 <nav class="rounds"><div class="wrap" id="nav"></div></nav>
@@ -227,7 +232,7 @@ a.ansgo:focus-visible{outline:3px solid #fff;outline-offset:2px}
 const HOW=[
 ['Prepareu la partida','Una persona fa de presentadora: té el mòbil, llegeix en veu alta i prem els botons. Premeu «Començar a jugar». El joc comença amb un sol equip: al requadre groc, «+ Equip» n\'afegeix un altre i la × el treu. Tocant el nom el canvieu. Després trieu a quants punts voleu jugar: 10, 20, 30, 50 o 100.','Exemple: la tieta presenta. Tres equips: «Els Sopa», «Els Pets» i «Les Oques». Juguem a 30 punts.'],
 ['La ruleta','Un sorteig decideix l\'ordre dels equips. Per torns, cada equip prem «Gira l\'agulla!»: l\'agulla roda ràpid, es va alentint i s\'atura en una casella. L\'equip juga al joc d\'aquella casella i després gira el següent equip. La ruleta té 24 caselles: els 5 jocs es repeteixen a cada quart (20 caselles) i, a dalt, a baix i als dos costats, hi ha 4 caselles especials.','Exemple: Els Sopa giren i l\'agulla s\'atura a «Qui canta?». Després giren Els Pets i cau a «Trivial». Després, Les Oques…'],
-['Joc 1: Endevina la cançó','Surten uns emojis grans i dos botons: «Pista» i «Resposta». Quan l\'equip diu un títol, premeu «Resposta»: s\'obre la cançó a Spotify perquè la canteu tots junts. Torneu al joc i ja hi veureu la solució. Llavors marqueu què ha encertat: títol i grup, 2 punts; només el títol o només el grup, 1 punt; res, 0. Si l\'equip demana ajuda, premeu «Pista» o «🎧 Escolta-la» (posa la cançó a Spotify sense ensenyar la pantalla): llavors val 1 punt menys.','Exemple: 🤪 ➡️ 🫵. Els Sopa diuen «Boig per tu, de Sau», premem «Resposta»: títol i grup, 2 punts.'],
+['Joc 1: Endevina la cançó','Surten uns emojis grans i dos botons: «Pista» i «Resposta». Quan l\'equip diu un títol, premeu «Resposta»: s\'obre la cançó a Spotify perquè la canteu tots junts. Torneu al joc i ja hi veureu la solució. Llavors marqueu què ha encertat: títol i grup, 2 punts; només el títol o només el grup, 1 punt; res, 0. Si l\'equip demana pista, premeu «Pista» abans: llavors val 1 punt menys.','Exemple: 🤪 ➡️ 🫵. Els Sopa diuen «Boig per tu, de Sau», premem «Resposta»: títol i grup, 2 punts.'],
 ['Joc 2: Qui la canta?','Surt un títol i quatre grups. L\'equip en tria un i la presentadora el toca: s\'obre la cançó a Spotify i, en tornar al joc, es veu si era el bo. Verd: 1 punt. Vermell: cap punt, i es veu en verd la bona. Només hi ha una oportunitat.','Exemple: «Jenifer». Els Sopa diuen Manel: vermell, 0 punts. La bona era Els Catarres.'],
 ['Joc 3: Trivial','Surt una pregunta amb quatre respostes. L\'equip en tria una: si és la bona, 1 punt. Només hi ha una oportunitat.','Exemple: «De quina ciutat són Sopa de Cabra?» Vic, Girona, Reus o Manresa. Diuen Girona: verd, 1 punt.'],
 ['Joc 4: Escolta i endevina','Quan l\'agulla cau a «Escolta», qui presenta prem «A jugar! Posa la cançó»: s\'obre directament la cançó a Spotify. Spotify hi mostra el títol, per això tothom es tapa els ulls mentre s\'obre, i qui presenta torna al joc amb Alt+Tab: la música continua sonant i el joc ja mostra el botó gran «Resposta». Quan l\'equip ho digui, premeu «Resposta» i marqueu: títol i grup, 2 punts; només el títol o només el grup, 1 punt; res, 0 punts.','Exemple: sona una cançó; Els Sopa diuen «Agost, d\'Els Pets»: 2 punts.'],
@@ -479,7 +484,7 @@ const save=()=>{try{localStorage.setItem('rockcat',JSON.stringify(S.teams))}catc
 const TN=i=>esc(S.teams[i]?.n||'');
 const GID=['emojis','qui','trivial','escolta','reptes'];
 function newGame(target){S.teams.forEach(t=>t.p=0);const o=shuf(S.teams.length);S.G={v2:1,phase:'order',ord:o,players:o,target,n:S.teams.length,t:0,v:0,ang:0,st:'spin',land:null,mult:1,g:-1,c:{emojis:0,qui:0,trivial:0,escolta:0,reptes:0},o:{escolta:shuf(LSG().length),emojis:shuf(IT('emojis').length),qui:shuf(IT('qui').length),trivial:shuf(IT('trivial').length),reptes:shuf(IT('reptes').length)}};reset();save()}
-function reset(){Object.assign(S.G,{lh:false,helped:false,heard:false,hint:false,shown:false,done:false,win:false,pts:0,pick:null,drawn:false,sp:null,rival:null,msg:''})}
+function reset(){Object.assign(S.G,{helped:false,heard:false,hint:false,shown:false,done:false,win:false,pts:0,pick:null,drawn:false,sp:null,rival:null,msg:''})}
 const cur=G=>G.players[G.t];
 const item=(G,id)=>IT(id)[G.o[id][G.c[id]%IT(id).length]];
 const escItem=G=>{const L=LSG();return L[G.o.escolta[G.c.escolta%L.length]%L.length]};
@@ -548,9 +553,9 @@ function play(){const G=S.G;
  if(G.g>=0)h+=`<div class="gname" style="--c:${GC[G.g]};--tc:${GT[G.g]}">${GI[G.g]} ${GAMES[G.g]}${G.mult>1?' · ×2':''}</div>`;
  if(G.g===0){const it=item(G,'emojis');
   h+=`<div class="bigemo" aria-label="Pista amb emojis">${it[0]}</div>${G.hint?`<div class="hintbox">Pista: ${it[1]}</div>`:''}`;
-  if(!G.shown)h+=`<div class="turn">${G.hint||G.lh?'Amb ajuda: títol i grup 1 punt':'Títol i grup: 2 punts · Títol o grup: 1 punt'}</div><div class="acts">${G.hint?'':'<button id="gHint" class="hintb">Pista</button>'}${G.lh?'':yt(sq(it[2],it[3])).replace('class="listen"','class="ansgo lh" data-lh="1"').replace(/>[^<]*<\/a>$/,'>🎧 Escolta-la</a>')}${G.lh?'<button id="gShow" class="rsp">Resposta</button>':yt(sq(it[2],it[3])).replace('class="listen"','class="ansgo" data-ans="1"').replace(/>[^<]*<\/a>$/,'>Resposta</a>')}</div><p class="sub">${G.lh?'La cançó ja sona! Quan l\'equip respongui, premeu «Resposta».':'«🎧 Escolta-la» posa la cançó a Spotify com a ajuda (1 punt menys). Spotify mostra el títol: abans, tothom es tapa els ulls.'}</p>`;
+  if(!G.shown)h+=`<div class="turn">${G.hint?'Amb pista: títol i grup 1 punt':'Títol i grup: 2 punts · Títol o grup: 1 punt'}</div><div class="acts">${G.hint?'':'<button id="gHint" class="hintb">Pista</button>'}${yt(sq(it[2],it[3])).replace('class="listen"','class="ansgo" data-ans="1"').replace(/>[^<]*<\/a>$/,'>Resposta</a>')}</div><p class="sub">En prémer «Resposta» s'obrirà la cançó a Spotify. Després torneu al joc i marqueu si l'equip l'ha encertat.</p>`;
   else{h+=`<div class="sol"><strong>${it[2]}</strong><span>${it[3]}</span></div>`;
-   h+=G.done?res(G):`<div class="turn">Què ha encertat l'equip?${G.hint||G.lh?' (amb ajuda: 1 punt menys)':''}</div><div class="acts"><button data-p="2" class="ok">Títol i grup (+${G.hint||G.lh?1:2})</button><button data-p="1" class="ok">Títol o grup (+${G.hint||G.lh?0:1})</button><button data-p="0" class="ko">Res (0)</button></div>`}}
+   h+=G.done?res(G):`<div class="turn">Què ha encertat l'equip?${G.hint?' (amb pista: 1 punt menys)':''}</div><div class="acts"><button data-p="2" class="ok">Títol i grup (+${G.hint?1:2})</button><button data-p="1" class="ok">Títol o grup (+${G.hint?0:1})</button><button data-p="0" class="ko">Res (0)</button></div>`}}
  if(G.g===1){const it=item(G,'qui');h+=`<div class="ch">«${it[0]}»</div>`+(G.done?'':'<div class="turn">Trieu el grup · val 1 punt</div>')+(G.done?opts(G,it[1],it[2])+res(G):(()=>{const u=(yt(sq(it[0],it[1][it[2]])).match(/href="([^"]*)"/)||[])[1];return`<div class="opts qopts">${it[1].map((o,j)=>`<a class="optgo" data-o2="${j}" href="${u}">${o}</a>`).join('')}</div><p class="sub">En triar un grup s'obrirà la cançó a Spotify. Després torneu al joc.</p>`})())}
  if(G.g===2){const it=item(G,'trivial');h+=`<div class="ch q3">${it[0]}</div>`+(G.done?'':'<div class="turn">Trieu una resposta · val 1 punt</div>')+opts(G,it[1],it[2])+(G.done?`<p class="sub">${it[3]}</p>`+res(G):'')}
  if(G.g===3){const it=escItem(G),lk=yt(sq(it[0],it[1])).replace('Escolta-la a Spotify','Posa la cançó a Spotify').replace('class="listen"','class="listen" data-heard="1"');
@@ -568,7 +573,7 @@ function stage(){$('stage').innerHTML=S.view==='com'?`<div class="intro"><div><h
 function all(){teams();nav();stage()}
 function snap(){window.claude?.hot?.snapshot?.(()=>S);try{localStorage.setItem('cantala_state2',JSON.stringify({t:Date.now(),S}))}catch(e){}}
 const up=()=>{stage();scrollTo({top:$('stage').offsetTop-120,behavior:'smooth'})};
-document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#hub')){spin();return}const p3=e.target.closest&&e.target.closest('a[data-play3]');if(p3&&S.G.st==='spin'&&S.G.land!=null){Object.assign(S.G,{st:'game',g:3,heard:true});snap();setTimeout(up,300);return}const o2=e.target.closest&&e.target.closest('a[data-o2]');if(o2&&S.G.g===1&&!S.G.done){const it=item(S.G,'qui'),j=+o2.dataset.o2;S.G.pick=j;score(j===it[2]?1:0);teams();snap();setTimeout(stage,300);return}const rh=e.target.closest&&e.target.closest('a[data-rhelp]');if(rh&&S.G.g===4&&!S.G.done){S.G.helped=true;snap();setTimeout(stage,300);return}const dr=e.target.closest&&e.target.closest('a[data-draw]');if(dr&&S.G.g===4&&!S.G.drawn){S.G.drawn=true;snap();setTimeout(stage,300);return}const g3=e.target.closest&&e.target.closest('a[data-go3]');if(g3&&S.G.g===2&&S.G.done){next();S.G.heard=true;teams();snap();setTimeout(stage,300);return}const lh=e.target.closest&&e.target.closest('a[data-lh]');if(lh&&S.G.g===0&&!S.G.shown){S.G.lh=true;snap();setTimeout(stage,300);return}const an=e.target.closest&&e.target.closest('a[data-ans]');if(an&&S.G.g===0){S.G.shown=true;snap();setTimeout(stage,300);return}const a=e.target.closest&&e.target.closest('a[data-heard]');if(a&&S.G.g===3){S.G.heard=true;snap();setTimeout(stage,300);return}const b=e.target.closest('button');if(!b)return;const G=S.G;
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#hub')){spin();return}const p3=e.target.closest&&e.target.closest('a[data-play3]');if(p3&&S.G.st==='spin'&&S.G.land!=null){Object.assign(S.G,{st:'game',g:3,heard:true});snap();setTimeout(up,300);return}const o2=e.target.closest&&e.target.closest('a[data-o2]');if(o2&&S.G.g===1&&!S.G.done){const it=item(S.G,'qui'),j=+o2.dataset.o2;S.G.pick=j;score(j===it[2]?1:0);teams();snap();setTimeout(stage,300);return}const rh=e.target.closest&&e.target.closest('a[data-rhelp]');if(rh&&S.G.g===4&&!S.G.done){S.G.helped=true;snap();setTimeout(stage,300);return}const dr=e.target.closest&&e.target.closest('a[data-draw]');if(dr&&S.G.g===4&&!S.G.drawn){S.G.drawn=true;snap();setTimeout(stage,300);return}const g3=e.target.closest&&e.target.closest('a[data-go3]');if(g3&&S.G.g===2&&S.G.done){next();S.G.heard=true;teams();snap();setTimeout(stage,300);return}const an=e.target.closest&&e.target.closest('a[data-ans]');if(an&&S.G.g===0){S.G.shown=true;snap();setTimeout(stage,300);return}const a=e.target.closest&&e.target.closest('a[data-heard]');if(a&&S.G.g===3){S.G.heard=true;snap();setTimeout(stage,300);return}const b=e.target.closest('button');if(!b)return;const G=S.G;
 if(b.dataset.d){const t=S.teams[+b.dataset.i];t.p=Math.max(0,t.p+ +b.dataset.d);save();teams()}
 else if(b.dataset.x!==undefined){S.teams.splice(+b.dataset.x,1);S.teams.forEach((t,i)=>{if(/^Equip \d+$/.test(t.n))t.n='Equip '+(i+1)});save();teams();stage()}
 else if(b.id==='addT'){S.teams.push({n:'Equip '+(S.teams.length+1),p:0});save();teams();stage()}
@@ -590,7 +595,7 @@ else if(b.id==='gAsk'){G.ask=!G.ask;stage()}
 else if(b.id==='heroGo'){S.view='joc';if(S.G.phase!=='setup'&&S.G.phase!=='end'){S.G.ask=true}else{S.G={phase:'setup'};S.teams.forEach(t=>t.p=0);save();teams()}nav();stage();scrollTo({top:$('stage').offsetTop-120,behavior:'smooth'})}
 else if(b.id==='gHint'){G.hint=true;stage()}
 else if(b.id==='gShow'){G.shown=true;stage()}
-else if(b.dataset.p!==undefined&&(G.g===3||G.g===0)&&!G.done){score(Math.max(0,+b.dataset.p-(G.g===0&&(G.hint||G.lh)?1:0)));teams();stage()}
+else if(b.dataset.p!==undefined&&(G.g===3||G.g===0)&&!G.done){score(Math.max(0,+b.dataset.p-(G.g===0&&G.hint?1:0)));teams();stage()}
 else if(b.id==='gOk'){score(G.g===4&&G.helped?1:2);teams();stage()}
 else if(b.id==='gKo'){score(0);stage()}
 else if(b.id==='gDraw'){G.drawn=true;stage()}
@@ -653,21 +658,43 @@ document.addEventListener('keydown',e=>{
   if(e.key===' '){const b=first(['#gSpin']);if(b){e.preventDefault();b.click()}return}
   if(e.key==='Enter'){const b=first(['#gNext','#gPlay','a[data-play3]','#gDoble','#gRespin','#gGo','#gTie','#gShow']);if(b){e.preventDefault();b.click()}}
 });
+// Tot ha de cabre a la pantalla: si no hi cap, reduïm el zoom (sense haver de fer scroll)
+const mainEl=document.querySelector('main'),scoreEl=document.querySelector('.score');
+let fitting=false;
+const fit=()=>{if(fitting)return;fitting=true;
+  const base=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--z'))||1;
+  if(!document.body.classList.contains('playing')){if(mainEl.style.zoom)mainEl.style.zoom='';fitting=false;return}
+  const z=parseFloat(mainEl.style.zoom)||base,mt=mainEl.getBoundingClientRect().top+scrollY,r=document.getElementById('stage').getBoundingClientRect();
+  const natural=(r.bottom+scrollY-mt)*base/z,avail=innerHeight-mt-10;
+  let want=natural>avail?Math.max(.5,base*avail/natural):base;
+  if(Math.abs(want-z)>.01)mainEl.style.zoom=want===base?'':String(want);
+  if(scrollY>0&&natural*want/base<=avail+2)scrollTo(0,0);
+  fitting=false};
+new ResizeObserver(()=>requestAnimationFrame(fit)).observe(document.getElementById('stage'));
+addEventListener('resize',()=>requestAnimationFrame(fit));
 // Amaga la portada mentre es juga i afegeix els rètols de les tecles
 const stage=$('stage');
 const deco=()=>{
-  document.body.classList.toggle('playing',!!stage.querySelector('.prog'));
+  document.body.classList.toggle('playing',!!stage.querySelector('.big')&&!stage.querySelector('.how'));
   const add=(q,k)=>{const el=document.querySelector(q);if(el&&!el.querySelector('kbd.k'))el.insertAdjacentHTML('beforeend',`<kbd class="k">${k}</kbd>`)};
+  // Dues columnes a les pantalles sense ruleta i a la del guanyador
+  const split=(box,isLeft)=>{if(!box||box.classList.contains('splitbox'))return;
+    const L=document.createElement('div'),R=document.createElement('div');L.className='colL';R.className='colR';
+    [...box.children].forEach(c=>{if(getComputedStyle(c).position==='absolute')return;(isLeft(c)?L:R).appendChild(c)});
+    if(!L.children.length||!R.children.length){[...L.children,...R.children].forEach(c=>box.appendChild(c));return}
+    box.classList.add('splitbox');box.append(L,R)};
+  const gb=stage.querySelector('.emoplay');if(gb&&!gb.querySelector(':scope > .wheel'))split(gb,c=>c.matches('.gname,.ch,.bigemo,.hintbox,.sol'));
+  split(stage.querySelector('.big.win'),c=>!c.matches('.rank,#gNew'));
   add('#gSpin','Espai');['#gNext','#gPlay','a[data-play3]','#gDoble','#gRespin','#gGo','#gTie'].forEach(q=>add(q,'Intro'));
   const how=stage.querySelector('.how');
-  if(how&&!stage.querySelector('.pcnote'))how.insertAdjacentHTML('beforebegin','<p class="pcnote">Versió per a ordinador i tele: poseu el navegador a pantalla completa amb <b>F11</b>. <b>Espai</b> gira la ruleta i <b>Intro</b> passa al següent. Millor encara: connecteu Spotify amb el botó verd de baix a l\'esquerra i les cançons sonaran dins del joc, sense sortir de la pantalla. Si no el connecteu, el navegador obrirà l\'app de Spotify (marqueu «Permetre sempre»).</p>');
+  if(how&&!stage.querySelector('.pcnote'))how.insertAdjacentHTML('beforebegin','<p class="pcnote">Versió per a ordinador i tele: poseu el navegador a pantalla completa amb <b>F11</b>. <b>Espai</b> gira la ruleta i <b>Intro</b> passa al següent. Millor encara: connecteu Spotify amb el botó de dalt a la dreta i les cançons sonaran dins del joc, sense sortir de la pantalla. Si no el connecteu, el navegador obrirà l\'app de Spotify (marqueu «Permetre sempre»).</p>');
 };
-new MutationObserver(deco).observe(stage,{childList:true,subtree:true});deco();
+new MutationObserver(()=>{deco();requestAnimationFrame(fit)}).observe(stage,{childList:true,subtree:true});deco();fit();
 }
 </script>
 
 <style>
-#sppill{position:fixed;left:1.5vw;bottom:2vh;z-index:40;font:700 15px Archivo,sans-serif;padding:8px 16px;border-radius:999px;background:#1a1210;color:#fbf3e4;border:2px solid #1f9d55;min-height:0;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+#sppill{position:fixed;right:2.5vw;top:1.6vh;z-index:40;font:700 15px Archivo,sans-serif;padding:8px 16px;border-radius:999px;background:#1a1210;color:#fbf3e4;border:2px solid #1f9d55;min-height:0;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.3)}
 #sppill.ok{background:#1f9d55;color:#fff}#sppill.wait{opacity:.8}
 </style>
 <script>

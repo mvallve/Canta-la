@@ -29,7 +29,6 @@ s = rep(s, 'href="https://open.spotify.com/track/${SILENCE}"', 'href="spotify:tr
 
 # Textos de les instruccions
 s = rep(s, "No ensenyeu la pantalla (Spotify hi mostra el títol!). ", "Spotify hi mostra el títol, per això ")
-s = rep(s, "Compte: Spotify mostra el títol, no ensenyeu la pantalla!", "Spotify mostra el títol: abans, tothom es tapa els ulls.")
 s = rep(s, "Torneu al joc (amb «◀ Safari»)",
         "tothom es tapa els ulls mentre s\\'obre, i qui presenta torna al joc amb Alt+Tab")
 
@@ -44,6 +43,7 @@ body{padding:0 2vw 2vh}
 .wrap{max-width:1500px}
 .score,main,nav.rounds{zoom:var(--z)}
 body.playing .hero,body.playing nav.rounds,body.playing .note{display:none}
+body.playing,body.playing main{padding-bottom:0;margin-bottom:0}
 body.playing .score{position:sticky;top:0;z-index:5}
 .score .team{font-size:20px}
 .score .team b{font-size:30px}
@@ -62,6 +62,12 @@ body.playing .emoplay{padding-top:20px;padding-bottom:20px}
 .emoplay .sub,.emoplay .turn{font-size:22px}
 .emoplay .gname{font-size:22px}
 @media (max-width:900px){.emoplay:has(> .wheel){grid-template-columns:1fr}.emoplay:has(> .wheel) > *{grid-column:1!important;grid-row:auto!important}}
+/* Pantalles sense ruleta: dues columnes (pregunta a l'esquerra, opcions i botons a la dreta) */
+.splitbox{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:48px;align-items:center}
+.splitbox > .colL,.splitbox > .colR{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;min-width:0}
+.splitbox > .colR .qopts,.splitbox > .colR .rank{width:100%}
+.big.win .trophy{max-height:24vh}
+@media (max-width:900px){.splitbox{grid-template-columns:1fr}}
 kbd.k{display:inline-block;margin-left:12px;padding:2px 9px;border-radius:8px;border:2px solid currentColor;font:800 .55em Archivo,sans-serif;opacity:.65;vertical-align:middle}
 /* Pantalla de "tapeu-vos els ulls" */
 #eyes{position:fixed;inset:0;z-index:50;background:#120d0b;color:#fbf3e4;display:none;flex-direction:column;align-items:center;justify-content:center;gap:28px;text-align:center;padding:5vh 5vw}
@@ -126,16 +132,38 @@ document.addEventListener('keydown',e=>{
   if(e.key===' '){const b=first(['#gSpin']);if(b){e.preventDefault();b.click()}return}
   if(e.key==='Enter'){const b=first(['#gNext','#gPlay','a[data-play3]','#gDoble','#gRespin','#gGo','#gTie','#gShow']);if(b){e.preventDefault();b.click()}}
 });
+// Tot ha de cabre a la pantalla: si no hi cap, reduïm el zoom (sense haver de fer scroll)
+const mainEl=document.querySelector('main'),scoreEl=document.querySelector('.score');
+let fitting=false;
+const fit=()=>{if(fitting)return;fitting=true;
+  const base=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--z'))||1;
+  if(!document.body.classList.contains('playing')){if(mainEl.style.zoom)mainEl.style.zoom='';fitting=false;return}
+  const z=parseFloat(mainEl.style.zoom)||base,mt=mainEl.getBoundingClientRect().top+scrollY,r=document.getElementById('stage').getBoundingClientRect();
+  const natural=(r.bottom+scrollY-mt)*base/z,avail=innerHeight-mt-10;
+  let want=natural>avail?Math.max(.5,base*avail/natural):base;
+  if(Math.abs(want-z)>.01)mainEl.style.zoom=want===base?'':String(want);
+  if(scrollY>0&&natural*want/base<=avail+2)scrollTo(0,0);
+  fitting=false};
+new ResizeObserver(()=>requestAnimationFrame(fit)).observe(document.getElementById('stage'));
+addEventListener('resize',()=>requestAnimationFrame(fit));
 // Amaga la portada mentre es juga i afegeix els rètols de les tecles
 const stage=$('stage');
 const deco=()=>{
-  document.body.classList.toggle('playing',!!stage.querySelector('.prog'));
+  document.body.classList.toggle('playing',!!stage.querySelector('.big')&&!stage.querySelector('.how'));
   const add=(q,k)=>{const el=document.querySelector(q);if(el&&!el.querySelector('kbd.k'))el.insertAdjacentHTML('beforeend',`<kbd class="k">${k}</kbd>`)};
+  // Dues columnes a les pantalles sense ruleta i a la del guanyador
+  const split=(box,isLeft)=>{if(!box||box.classList.contains('splitbox'))return;
+    const L=document.createElement('div'),R=document.createElement('div');L.className='colL';R.className='colR';
+    [...box.children].forEach(c=>{if(getComputedStyle(c).position==='absolute')return;(isLeft(c)?L:R).appendChild(c)});
+    if(!L.children.length||!R.children.length){[...L.children,...R.children].forEach(c=>box.appendChild(c));return}
+    box.classList.add('splitbox');box.append(L,R)};
+  const gb=stage.querySelector('.emoplay');if(gb&&!gb.querySelector(':scope > .wheel'))split(gb,c=>c.matches('.gname,.ch,.bigemo,.hintbox,.sol'));
+  split(stage.querySelector('.big.win'),c=>!c.matches('.rank,#gNew'));
   add('#gSpin','Espai');['#gNext','#gPlay','a[data-play3]','#gDoble','#gRespin','#gGo','#gTie'].forEach(q=>add(q,'Intro'));
   const how=stage.querySelector('.how');
-  if(how&&!stage.querySelector('.pcnote'))how.insertAdjacentHTML('beforebegin','<p class="pcnote">Versió per a ordinador i tele: poseu el navegador a pantalla completa amb <b>F11</b>. <b>Espai</b> gira la ruleta i <b>Intro</b> passa al següent. Millor encara: connecteu Spotify amb el botó verd de baix a l\'esquerra i les cançons sonaran dins del joc, sense sortir de la pantalla. Si no el connecteu, el navegador obrirà l\'app de Spotify (marqueu «Permetre sempre»).</p>');
+  if(how&&!stage.querySelector('.pcnote'))how.insertAdjacentHTML('beforebegin','<p class="pcnote">Versió per a ordinador i tele: poseu el navegador a pantalla completa amb <b>F11</b>. <b>Espai</b> gira la ruleta i <b>Intro</b> passa al següent. Millor encara: connecteu Spotify amb el botó de dalt a la dreta i les cançons sonaran dins del joc, sense sortir de la pantalla. Si no el connecteu, el navegador obrirà l\'app de Spotify (marqueu «Permetre sempre»).</p>');
 };
-new MutationObserver(deco).observe(stage,{childList:true,subtree:true});deco();
+new MutationObserver(()=>{deco();requestAnimationFrame(fit)}).observe(stage,{childList:true,subtree:true});deco();fit();
 }
 </script>
 </body>"""
@@ -146,7 +174,7 @@ SPOTIFY_CLIENT_ID = "6a0184398fd54156854609c3edbb532e"  # Client ID de l'app cre
 
 SP_JS = r"""
 <style>
-#sppill{position:fixed;left:1.5vw;bottom:2vh;z-index:40;font:700 15px Archivo,sans-serif;padding:8px 16px;border-radius:999px;background:#1a1210;color:#fbf3e4;border:2px solid #1f9d55;min-height:0;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+#sppill{position:fixed;right:2.5vw;top:1.6vh;z-index:40;font:700 15px Archivo,sans-serif;padding:8px 16px;border-radius:999px;background:#1a1210;color:#fbf3e4;border:2px solid #1f9d55;min-height:0;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.3)}
 #sppill.ok{background:#1f9d55;color:#fff}#sppill.wait{opacity:.8}
 </style>
 <script>
