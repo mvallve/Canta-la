@@ -29,6 +29,7 @@ s = rep(s, 'href="https://open.spotify.com/track/${SILENCE}"', 'href="spotify:tr
 
 # Textos de les instruccions
 s = rep(s, "No ensenyeu la pantalla (Spotify hi mostra el títol!). ", "Spotify hi mostra el títol, per això ")
+s = rep(s, "Compte: Spotify mostra el títol, no ensenyeu la pantalla!", "Spotify mostra el títol: abans, tothom es tapa els ulls.")
 s = rep(s, "Torneu al joc (amb «◀ Safari»)",
         "tothom es tapa els ulls mentre s\\'obre, i qui presenta torna al joc amb Alt+Tab")
 
@@ -85,13 +86,13 @@ PC_JS = r"""
 {
 const $=i=>document.getElementById(i),eyes=$('eyes');
 let armed=false,waiting=false,left=false;
-const showEyes1=href=>{eyes.innerHTML=`<div class="e1">🙈</div><h2>Tothom, tapeu-vos els ulls!</h2><p>Qui presenta: prem el botó verd. S'obrirà Spotify amb la cançó (i el títol!). Quan soni, torna al joc amb <b>Alt+Tab</b>.</p><a href="${href}" data-play3="1" id="eyesGo">Posa la cançó</a>`;eyes.classList.add('on');armed=true;setTimeout(()=>$('eyesGo')?.focus(),50)};
+const showEyes1=(href,attr)=>{eyes.innerHTML=`<div class="e1">🙈</div><h2>Tothom, tapeu-vos els ulls!</h2><p>Qui presenta: prem el botó verd. S'obrirà Spotify amb la cançó (i el títol!). Quan soni, torna al joc amb <b>Alt+Tab</b>.</p><a href="${href}" ${attr}="1" id="eyesGo">Posa la cançó</a>`;eyes.classList.add('on');armed=true;setTimeout(()=>$('eyesGo')?.focus(),50)};
 const showEyes2=()=>{eyes.innerHTML=`<div class="e1">🎧</div><h2>Ja podeu mirar!</h2><p>Escolteu bé i digueu el títol i el grup.</p><button id="eyesOk">Som-hi! <kbd class="k">Intro</kbd></button>`;setTimeout(()=>$('eyesOk')?.focus(),50)};
 const closeEyes=()=>{eyes.classList.remove('on');eyes.innerHTML='';armed=false;waiting=false;left=false};
 // Escolta i endevina: abans d'obrir Spotify, tothom es tapa els ulls
 document.addEventListener('click',e=>{
-  const a=e.target.closest&&e.target.closest('a[data-play3]');
-  if(a&&!eyes.contains(a)){e.preventDefault();e.stopImmediatePropagation();showEyes1(a.getAttribute('href'));return}
+  const a=e.target.closest&&e.target.closest('a[data-play3],a[data-lh]');
+  if(a&&!eyes.contains(a)){e.preventDefault();e.stopImmediatePropagation();showEyes1(a.getAttribute('href'),a.hasAttribute('data-lh')?'data-lh':'data-play3');return}
   if(a&&eyes.contains(a)){waiting=true;left=false;return}
   if(e.target.closest&&e.target.closest('#eyesOk')){closeEyes()}
 },true);
@@ -108,7 +109,7 @@ window.addEventListener('blur',()=>{spLeft=true});
 document.addEventListener('click',e=>{
   if(e.target.closest&&e.target.closest('#sptoast a')){setTimeout(hideToast,200);return}
   const a=e.target.closest&&e.target.closest('a[href^="spotify:"]');if(!a)return;
-  if(a.hasAttribute('data-play3')&&!eyes.contains(a))return; // primer passa per la pantalla d'ulls tapats
+  if((a.hasAttribute('data-play3')||a.hasAttribute('data-lh'))&&!eyes.contains(a))return; // primer passa per la pantalla d'ulls tapats
   const h=a.getAttribute('href'),id=++spPend;spLeft=false;hideToast();
   setTimeout(()=>{if(id!==spPend||spLeft||document.hidden)return;
     toast.innerHTML=`<span>No s'ha obert l'app de Spotify?</span><a href="${webUrl(h)}" target="spotify-web" rel="noopener">Obre-la al navegador</a><button type="button" aria-label="Tancar">×</button>`;
