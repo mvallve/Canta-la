@@ -233,7 +233,12 @@ function loadSDK(){if(player||!tok)return;
     player.addListener('initialization_error',()=>{note('Aquest navegador no pot fer sonar Spotify dins del joc. Feu servir Chrome o Edge.')});
     player.connect()};
   const sc=document.createElement('script');sc.src='https://sdk.scdn.co/spotify-player.js';document.head.appendChild(sc)}
-async function play(h){try{player&&player.activateElement&&await player.activateElement()}catch(e){}
+// Volum: alt mentre sona la cançó; més baix després del resultat; molt baix mentre parla la veu
+const VOL_HI=0.9,VOL_LO=0.35,VOL_DUCK=0.12;let volBase=VOL_HI,volNow=VOL_HI,volTm=null,ducked=false;
+function ramp(to){clearInterval(volTm);const from=volNow,n=8;let k=0;volTm=setInterval(()=>{k++;volNow=from+(to-from)*k/n;try{player&&player.setVolume(Math.max(0.01,volNow))}catch(e){}if(k>=n)clearInterval(volTm)},50)}
+window.__duck=on=>{if(!player)return;ducked=on;ramp(on?Math.min(VOL_DUCK,volBase):volBase)};
+window.__musicLow=()=>{volBase=VOL_LO;if(!ducked)ramp(VOL_LO)};
+async function play(h){try{player&&player.activateElement&&await player.activateElement()}catch(e){}volBase=VOL_HI;ducked=false;ramp(VOL_HI);
   let uri=null;if(h.startsWith('spotify:track:'))uri=h;
   else if(h.startsWith('spotify:search:')){const j=await api('/search?'+new URLSearchParams({q:decodeURIComponent(h.slice(15)),type:'track',limit:'1'}));uri=j&&j.tracks&&j.tracks.items&&j.tracks.items[0]&&j.tracks.items[0].uri}
   if(!uri)throw new Error('no uri');

@@ -542,7 +542,7 @@ function landTxt(slot){const s=SL[slot],n=S.teams[cur(S.G)]?.n||'',tm=S.teams.le
   return tm+({extra:'Tres punts de regal!',roba:'Roba tres punts!',duel:'Duel de cançons!',doble:'Punts dobles!'})[s.sp]}
 let VOX=null;function pickVox(){try{const v=speechSynthesis.getVoices();VOX=v.find(x=>/^ca/i.test(x.lang)&&/natural|online/i.test(x.name))||v.find(x=>/^ca/i.test(x.lang))||v.find(x=>/^es-ES/i.test(x.lang)&&/natural|online/i.test(x.name))||v.find(x=>/^es/i.test(x.lang))||null}catch(e){}}
 try{pickVox();speechSynthesis.addEventListener('voiceschanged',pickVox)}catch(e){}
-function say(t){try{if(!t||!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);if(VOX){u.voice=VOX;u.lang=VOX.lang}else u.lang='ca-ES';u.rate=1.02;u.pitch=1.1;speechSynthesis.speak(u)}catch(e){}}
+function say(t){try{if(!t||!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);if(VOX){u.voice=VOX;u.lang=VOX.lang}else u.lang='ca-ES';u.rate=1.02;u.pitch=1.1;const end=()=>setTimeout(()=>{if(!speechSynthesis.speaking)window.__duck&&window.__duck(false)},300);u.onend=end;u.onerror=end;window.__duck&&window.__duck(true);speechSynthesis.speak(u)}catch(e){}}
 // Lectura en veu alta de cada joc (mai les respostes)
 let lastRead='';const RD=['Atenció!','Som-hi!','Vinga!','Aquí la teniu!'];const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const qx=sel=>[...document.querySelectorAll('#stage '+sel)].map(x=>x.innerText.replace(/\s+/g,' ').trim()).filter(Boolean);
@@ -566,7 +566,7 @@ function readScreen(){const G=S.G;if(!G||G.phase!=='play'){lastRead='';return}if
     else if(G.g===4&&ch)t=`${nm}, el vostre repte és: ${ch}`;
     else if(G.g===5){const o=[...document.querySelectorAll('#stage .kopts button')].map(b=>(b.firstChild?.textContent||'').replace(/[«»]/g,'')+', de '+(b.querySelector('small')?.textContent||''));t=o.length?'Karaoke! Trieu la cançó. '+o.join('. ')+'.':(document.querySelector('#stage .kspot')?'':'Karaoke! '+ch)}}
   if(!t)return;const k=G.v+'.'+G.t+'|'+t;if(k===lastRead)return;lastRead=k;if(t[0]==='@')t=rnd(RD)+' '+t.slice(1);
-  if(fx==='si')winFx();else if(fx==='no')failFx();setTimeout(()=>say(t),fx?(fx==='si'?900:1100):250)}
+  if(fx){window.__musicLow&&window.__musicLow();if(fx==='si')winFx();else failFx()}setTimeout(()=>say(t),fx?(fx==='si'?900:1100):250)}
 function winFx(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;[523,659,784,1047,1319,1568].forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;const s=t+i*.07;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.2,s+.015);g.gain.exponentialRampToValueAtTime(.001,s+(i===5?.8:.25));o.connect(g).connect(AC.destination);o.start(s);o.stop(s+.9)})}catch(e){}}
 function failFx(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;[392,370,349,330].forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain(),s=t+i*.24,l=i===3?.7:.22;o.type='sawtooth';o.frequency.setValueAtTime(f,s);if(i===3)o.frequency.linearRampToValueAtTime(f*.94,s+l);g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.09,s+.02);g.gain.exponentialRampToValueAtTime(.001,s+l);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+l+.05)})}catch(e){}}
 // Música de fons a la ruleta (feta pel joc: nadalenca i alegre). Tecla M: silencia
@@ -839,7 +839,12 @@ function loadSDK(){if(player||!tok)return;
     player.addListener('initialization_error',()=>{note('Aquest navegador no pot fer sonar Spotify dins del joc. Feu servir Chrome o Edge.')});
     player.connect()};
   const sc=document.createElement('script');sc.src='https://sdk.scdn.co/spotify-player.js';document.head.appendChild(sc)}
-async function play(h){try{player&&player.activateElement&&await player.activateElement()}catch(e){}
+// Volum: alt mentre sona la cançó; més baix després del resultat; molt baix mentre parla la veu
+const VOL_HI=0.9,VOL_LO=0.35,VOL_DUCK=0.12;let volBase=VOL_HI,volNow=VOL_HI,volTm=null,ducked=false;
+function ramp(to){clearInterval(volTm);const from=volNow,n=8;let k=0;volTm=setInterval(()=>{k++;volNow=from+(to-from)*k/n;try{player&&player.setVolume(Math.max(0.01,volNow))}catch(e){}if(k>=n)clearInterval(volTm)},50)}
+window.__duck=on=>{if(!player)return;ducked=on;ramp(on?Math.min(VOL_DUCK,volBase):volBase)};
+window.__musicLow=()=>{volBase=VOL_LO;if(!ducked)ramp(VOL_LO)};
+async function play(h){try{player&&player.activateElement&&await player.activateElement()}catch(e){}volBase=VOL_HI;ducked=false;ramp(VOL_HI);
   let uri=null;if(h.startsWith('spotify:track:'))uri=h;
   else if(h.startsWith('spotify:search:')){const j=await api('/search?'+new URLSearchParams({q:decodeURIComponent(h.slice(15)),type:'track',limit:'1'}));uri=j&&j.tracks&&j.tracks.items&&j.tracks.items[0]&&j.tracks.items[0].uri}
   if(!uri)throw new Error('no uri');
