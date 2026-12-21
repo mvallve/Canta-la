@@ -92,6 +92,7 @@ const closeEyes=()=>{eyes.classList.remove('on');eyes.innerHTML='';armed=false;w
 // Escolta i endevina: abans d'obrir Spotify, tothom es tapa els ulls
 document.addEventListener('click',e=>{
   const a=e.target.closest&&e.target.closest('a[data-play3],a[data-lh]');
+  if(a&&window.__spOK)return; // amb Spotify connectat sona dins del joc: no cal tapar-se els ulls
   if(a&&!eyes.contains(a)){e.preventDefault();e.stopImmediatePropagation();showEyes1(a.getAttribute('href'),a.hasAttribute('data-lh')?'data-lh':'data-play3');return}
   if(a&&eyes.contains(a)){waiting=true;left=false;return}
   if(e.target.closest&&e.target.closest('#eyesOk')){closeEyes()}
@@ -108,7 +109,7 @@ const hideToast=()=>{toast.classList.remove('on');toast.innerHTML=''};
 window.addEventListener('blur',()=>{spLeft=true});
 document.addEventListener('click',e=>{
   if(e.target.closest&&e.target.closest('#sptoast a')){setTimeout(hideToast,200);return}
-  const a=e.target.closest&&e.target.closest('a[href^="spotify:"]');if(!a)return;
+  const a=e.target.closest&&e.target.closest('a[href^="spotify:"]');if(!a||window.__spOK)return;
   if((a.hasAttribute('data-play3')||a.hasAttribute('data-lh'))&&!eyes.contains(a))return; // primer passa per la pantalla d'ulls tapats
   const h=a.getAttribute('href'),id=++spPend;spLeft=false;hideToast();
   setTimeout(()=>{if(id!==spPend||spLeft||document.hidden)return;
@@ -132,13 +133,79 @@ const deco=()=>{
   const add=(q,k)=>{const el=document.querySelector(q);if(el&&!el.querySelector('kbd.k'))el.insertAdjacentHTML('beforeend',`<kbd class="k">${k}</kbd>`)};
   add('#gSpin','Espai');['#gNext','#gPlay','a[data-play3]','#gDoble','#gRespin','#gGo','#gTie'].forEach(q=>add(q,'Intro'));
   const how=stage.querySelector('.how');
-  if(how&&!stage.querySelector('.pcnote'))how.insertAdjacentHTML('beforebegin','<p class="pcnote">Versió per a ordinador i tele: poseu el navegador a pantalla completa amb <b>F11</b>. <b>Espai</b> gira la ruleta i <b>Intro</b> passa al següent. La primera vegada, el navegador preguntarà si pot obrir Spotify: marqueu «Permetre sempre».</p>');
+  if(how&&!stage.querySelector('.pcnote'))how.insertAdjacentHTML('beforebegin','<p class="pcnote">Versió per a ordinador i tele: poseu el navegador a pantalla completa amb <b>F11</b>. <b>Espai</b> gira la ruleta i <b>Intro</b> passa al següent. Millor encara: connecteu Spotify amb el botó verd de baix a l\'esquerra i les cançons sonaran dins del joc, sense sortir de la pantalla. Si no el connecteu, el navegador obrirà l\'app de Spotify (marqueu «Permetre sempre»).</p>');
 };
 new MutationObserver(deco).observe(stage,{childList:true,subtree:true});deco();
 }
 </script>
 </body>"""
 s = rep(s, "</body>", PC_JS)
+
+# ===== Connexió amb Spotify (Web Playback SDK): la música sona dins del joc =====
+SPOTIFY_CLIENT_ID = ""  # Client ID de l'app creada a developer.spotify.com
+
+SP_JS = r"""
+<style>
+#sppill{position:fixed;left:1.5vw;bottom:2vh;z-index:40;font:700 15px Archivo,sans-serif;padding:8px 16px;border-radius:999px;background:#1a1210;color:#fbf3e4;border:2px solid #1f9d55;min-height:0;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+#sppill.ok{background:#1f9d55;color:#fff}#sppill.wait{opacity:.8}
+</style>
+<script>
+{
+const CID='__CID__';
+const RED=location.hostname.endsWith('github.io')?'https://mvallve.github.io/Canta-la/pc/':location.origin+location.pathname;
+const SC='streaming user-read-email user-read-private user-modify-playback-state user-read-playback-state';
+const LS={get:k=>{try{return JSON.parse(localStorage.getItem('sp_'+k))}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem('sp_'+k,JSON.stringify(v))}catch(e){}},del:k=>{try{localStorage.removeItem('sp_'+k)}catch(e){}}};
+const pill=document.createElement('button');pill.id='sppill';pill.type='button';document.body.appendChild(pill);
+let tok=LS.get('tok'),dev=null,player=null,ask=false;
+const render=()=>{if(!CID){pill.style.display='none';return}
+  if(!tok){pill.textContent='🎵 Connecta Spotify';pill.className=''}
+  else if(dev){pill.textContent=ask?'Desconnectar Spotify?':'🎵 Spotify connectat';pill.className='ok'}
+  else{pill.textContent='🎵 Connectant Spotify…';pill.className='wait'}};
+const note=html=>{const t=document.getElementById('sptoast');if(!t)return;t.innerHTML=`<span>${html}</span><button type="button" aria-label="Tancar">×</button>`;t.classList.add('on');t.querySelector('button').onclick=()=>{t.classList.remove('on');t.innerHTML=''};setTimeout(()=>{t.classList.remove('on')},15000)};
+const b64u=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+async function login(){const v=b64u(crypto.getRandomValues(new Uint8Array(48)));LS.set('ver',v);
+  const ch=b64u(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)));
+  location.href='https://accounts.spotify.com/authorize?'+new URLSearchParams({response_type:'code',client_id:CID,scope:SC,redirect_uri:RED,code_challenge_method:'S256',code_challenge:ch})}
+async function tokenReq(body){const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(body)});
+  if(!r.ok)throw new Error('token '+r.status);const j=await r.json();tok={a:j.access_token,r:j.refresh_token||(tok&&tok.r),e:Date.now()+(j.expires_in-60)*1000};LS.set('tok',tok);return tok}
+async function access(){if(!tok)return null;if(Date.now()>tok.e){try{await tokenReq({grant_type:'refresh_token',refresh_token:tok.r,client_id:CID})}catch(e){tok=null;LS.del('tok');dev=null;window.__spOK=false;render();return null}}return tok.a}
+async function api(path,opt={}){const a=await access();if(!a)throw new Error('no token');
+  const r=await fetch('https://api.spotify.com/v1'+path,{...opt,headers:{Authorization:'Bearer '+a,'Content-Type':'application/json'}});
+  if(!r.ok)throw new Error('api '+r.status);return r.status===204?null:r.json().catch(()=>null)}
+async function handleCode(){const q=new URLSearchParams(location.search),c=q.get('code'),err=q.get('error');if(!c&&!err)return;
+  history.replaceState(null,'',location.pathname+location.hash);
+  if(err){note("No s'ha connectat Spotify.");return}
+  try{await tokenReq({grant_type:'authorization_code',code:c,redirect_uri:RED,client_id:CID,code_verifier:LS.get('ver')})}catch(e){note("No s'ha pogut connectar Spotify. Torneu-ho a provar.")}}
+function loadSDK(){if(player||!tok)return;
+  window.onSpotifyWebPlaybackSDKReady=()=>{player=new Spotify.Player({name:'Canta-la! (joc)',getOAuthToken:cb=>{access().then(a=>a&&cb(a))},volume:0.9});
+    player.addListener('ready',({device_id})=>{dev=device_id;window.__spOK=true;render()});
+    player.addListener('not_ready',()=>{dev=null;window.__spOK=false;render()});
+    player.addListener('authentication_error',()=>{tok=null;LS.del('tok');dev=null;window.__spOK=false;render();note('Torneu a connectar Spotify.')});
+    player.addListener('account_error',()=>{note('Per fer sonar la música dins del joc cal Spotify Premium.')});
+    player.addListener('initialization_error',()=>{note('Aquest navegador no pot fer sonar Spotify dins del joc. Feu servir Chrome o Edge.')});
+    player.connect()};
+  const sc=document.createElement('script');sc.src='https://sdk.scdn.co/spotify-player.js';document.head.appendChild(sc)}
+async function play(h){try{player&&player.activateElement&&await player.activateElement()}catch(e){}
+  let uri=null;if(h.startsWith('spotify:track:'))uri=h;
+  else if(h.startsWith('spotify:search:')){const j=await api('/search?'+new URLSearchParams({q:decodeURIComponent(h.slice(15)),type:'track',limit:'1'}));uri=j&&j.tracks&&j.tracks.items&&j.tracks.items[0]&&j.tracks.items[0].uri}
+  if(!uri)throw new Error('no uri');
+  await api('/me/player/play?device_id='+encodeURIComponent(dev),{method:'PUT',body:JSON.stringify({uris:[uri]})})}
+async function pause(){try{await api('/me/player/pause?device_id='+encodeURIComponent(dev),{method:'PUT'})}catch(e){}}
+pill.addEventListener('click',()=>{try{player&&player.activateElement&&player.activateElement()}catch(e){}
+  if(!tok){login();return}
+  if(dev){if(ask){try{player.disconnect()}catch(e){}tok=null;LS.del('tok');dev=null;player=null;window.__spOK=false;ask=false;render()}else{ask=true;render();setTimeout(()=>{ask=false;render()},4000)}}});
+document.addEventListener('click',e=>{if(!window.__spOK)return;
+  const a=e.target.closest&&e.target.closest('a[href^="spotify:"]');if(!a)return;
+  e.preventDefault(); // no surt del joc; la resta del joc continua (marca la resposta, etc.)
+  const h=a.getAttribute('href');
+  if(a.hasAttribute('data-draw')){pause();return}
+  play(h).catch(()=>note(`No s'ha pogut posar la cançó. <a href="${h}">Obre-la a l'app</a>`));
+},true);
+(async()=>{render();if(!CID)return;await handleCode();render();if(tok)loadSDK()})();
+}
+</script>
+</body>"""
+s = rep(s, "</body>", SP_JS.replace("__CID__", SPOTIFY_CLIENT_ID))
 
 out = ROOT / "pc" / "index.html"
 out.write_text(s, encoding="utf-8")
