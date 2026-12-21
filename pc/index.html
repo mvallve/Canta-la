@@ -586,7 +586,8 @@ function play(){const G=S.G;
  if(G.g===5){const it=item(G,'karaoke');h+=`<div class="ch">Canteu «${esc(it[0])}»!</div><div class="turn">${esc(it[1])} · canteu per sobre del videoclip oficial</div>`+(G.done?'':`<div class="kara"><iframe src="https://www.youtube-nocookie.com/embed/${it[2]}?autoplay=1&rel=0&playsinline=1" title="Videoclip oficial: ${esc(it[0])}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`)+'<div class="turn">Jurat: la resta de la taula</div>';h+=G.done?res(G):'<div class="acts"><button id="gOk" class="ok">Aplaudiment (+2)</button><button id="gKo" class="ko">No ha convençut</button></div>'}
  if(G.done)h+=nextBtn(G);
  return h+'</div>'}
-function stage(){$('stage').innerHTML=S.view==='com'?`<div class="intro"><div><h2>Com es juga</h2><p>Les normes pas a pas, amb un exemple a cada pas.</p></div></div><ol class="how">${HOW.map(s=>`<li><b>${s[0]}</b><span>${s[1]}</span><em>${s[2]}</em></li>`).join('')}</ol>`:play()}
+function stage(){try{stage0()}catch(e){console.error(e);S.G={phase:'setup'};S.teams.forEach(t=>t.p=0);S.view='joc';try{save()}catch(_){}try{teams()}catch(_){}stage0()}}
+function stage0(){$('stage').innerHTML=S.view==='com'?`<div class="intro"><div><h2>Com es juga</h2><p>Les normes pas a pas, amb un exemple a cada pas.</p></div></div><ol class="how">${HOW.map(s=>`<li><b>${s[0]}</b><span>${s[1]}</span><em>${s[2]}</em></li>`).join('')}</ol>`:play()}
 function all(){teams();nav();stage()}
 function snap(){window.claude?.hot?.snapshot?.(()=>S);try{localStorage.setItem('cantala_state2',JSON.stringify({t:Date.now(),S}))}catch(e){}}
 const up=()=>{stage();scrollTo({top:$('stage').offsetTop-120,behavior:'smooth'})};
@@ -622,7 +623,9 @@ else if(b.id==='gRound'){G.r++;G.phase='play';reset();up()}
 else if(b.id==='gNew'){S.G={phase:'setup'};S.teams.forEach(t=>t.p=0);save();teams();nav();stage()}
 snap()});
 document.addEventListener('input',e=>{if(e.target.dataset.i!==undefined&&e.target.tagName==='INPUT'){S.teams[+e.target.dataset.i].n=e.target.value;save();snap()}});
-function start(d){if(d&&d.teams&&d.G){S=Object.assign(S,d);if(S.G.phase!=='setup'&&!S.G.v2){S.G={phase:'setup'};S.teams.forEach(t=>t.p=0)}}else{try{const x=JSON.parse(localStorage.getItem('cantala_state2'));if(x&&Date.now()-x.t<12*3600e3&&x.S&&x.S.G&&x.S.G.v2&&!['setup','end'].includes(x.S.G.phase)){S=Object.assign(S,x.S);S.view='joc';var resumed=true}}catch(e){}}all();if(typeof resumed!=='undefined'||(d&&d.G&&d.G.phase!=='setup'&&d.view==='joc'))setTimeout(()=>{try{const t=document.getElementById('gShow')||document.getElementById('stage');t.scrollIntoView({block:t.id==='gShow'?'center':'start'})}catch(e){}},150)}
+function start(d){if(d&&d.teams&&d.G){S=Object.assign(S,d);if(S.G.phase!=='setup'&&!S.G.v2){S.G={phase:'setup'};S.teams.forEach(t=>t.p=0)}}else{try{const x=JSON.parse(localStorage.getItem('cantala_state2'));if(x&&Date.now()-x.t<12*3600e3&&x.S&&x.S.G&&x.S.G.v2&&!['setup','end'].includes(x.S.G.phase)){S=Object.assign(S,x.S);S.view='joc';var resumed=true}}catch(e){}}
+ if(S.G&&S.G.phase!=='setup'){const G=S.G;if(G.land!=null&&!(G.land<NS))G.land=null;if(G.g>=GAMES.length)G.g=-1;if(!G.c)G.c={};if(!G.o)G.o={}}
+ all();if(typeof resumed!=='undefined'||(d&&d.G&&d.G.phase!=='setup'&&d.view==='joc'))setTimeout(()=>{try{const t=document.getElementById('gShow')||document.getElementById('stage');t.scrollIntoView({block:t.id==='gShow'?'center':'start'})}catch(e){}},150)}
 addEventListener('pagehide',snap);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.G&&(S.G.g===1||S.G.g===4)&&S.G.phase==='play'){stage()}if(!document.hidden&&S.G&&S.G.g===0&&S.G.shown&&!S.G.done){stage();setTimeout(()=>{try{document.querySelector('.sol')?.scrollIntoView({block:'center'})}catch(e){}},100)}if(!document.hidden&&S.G&&S.G.g===3&&S.G.heard&&!S.G.shown){stage();setTimeout(()=>{try{document.getElementById('gShow')?.scrollIntoView({block:'center'})}catch(e){}},100)}});
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
