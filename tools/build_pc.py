@@ -70,6 +70,10 @@ kbd.k{display:inline-block;margin-left:12px;padding:2px 9px;border-radius:8px;bo
 #eyes p{font-size:clamp(20px,2vw,32px);max-width:40ch;margin:0;color:#d9c9b8}
 #eyes a,#eyes button{font:800 clamp(24px,2.4vw,36px) Archivo,sans-serif;background:#1f9d55;color:#fff;border-radius:20px;padding:22px 40px;text-decoration:none;border:0;cursor:pointer}
 #eyes button{background:#f6c400;color:#1a1210}
+#sptoast{position:fixed;left:50%;bottom:4vh;transform:translateX(-50%);z-index:60;display:none;align-items:center;gap:18px;background:#fbf3e4;color:#1a1210;border:3px solid #1f9d55;border-radius:18px;padding:14px 18px 14px 24px;font:600 clamp(18px,1.4vw,26px) Archivo,sans-serif;box-shadow:0 10px 40px rgba(0,0,0,.45)}
+#sptoast.on{display:flex}
+#sptoast a{background:#1f9d55;color:#fff;border-radius:12px;padding:10px 18px;text-decoration:none;font-weight:800}
+#sptoast button{background:transparent;color:#1a1210;font-size:1.4em;min-height:0;padding:0 6px}
 .pcnote{background:#f6c400;color:#1a1210;border-radius:14px;padding:12px 18px;font-weight:600;margin:16px 0}
 </style>
 </head>"""
@@ -95,6 +99,21 @@ document.addEventListener('click',e=>{
 window.addEventListener('blur',()=>{if(armed&&waiting)left=true});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&armed&&waiting)left=true;else if(!document.hidden&&armed&&waiting&&left)showEyes2()});
 window.addEventListener('focus',()=>{if(armed&&waiting&&left)showEyes2()});
+// Si l'app de Spotify no s'obre (no instal·lada o bloquejada), oferim obrir-la al navegador
+let spPend=0,spLeft=false;
+const webUrl=h=>h.startsWith('spotify:track:')?'https://open.spotify.com/track/'+h.slice(14):h.startsWith('spotify:search:')?'https://open.spotify.com/search/'+h.slice(15):'https://open.spotify.com/';
+const toast=document.createElement('div');toast.id='sptoast';document.body.appendChild(toast);
+const hideToast=()=>{toast.classList.remove('on');toast.innerHTML=''};
+window.addEventListener('blur',()=>{spLeft=true});
+document.addEventListener('click',e=>{
+  if(e.target.closest&&e.target.closest('#sptoast a')){setTimeout(hideToast,200);return}
+  const a=e.target.closest&&e.target.closest('a[href^="spotify:"]');if(!a)return;
+  if(a.hasAttribute('data-play3')&&!eyes.contains(a))return; // primer passa per la pantalla d'ulls tapats
+  const h=a.getAttribute('href'),id=++spPend;spLeft=false;hideToast();
+  setTimeout(()=>{if(id!==spPend||spLeft||document.hidden)return;
+    toast.innerHTML=`<span>No s'ha obert l'app de Spotify?</span><a href="${webUrl(h)}" target="spotify-web" rel="noopener">Obre-la al navegador</a><button type="button" aria-label="Tancar">×</button>`;
+    toast.classList.add('on');toast.querySelector('button').onclick=hideToast;setTimeout(()=>{if(id===spPend)hideToast()},20000)},2000);
+},true);
 // Dreceres de teclat
 const vis=el=>el&&el.offsetParent!==null;
 const first=sels=>{for(const q of sels){const el=document.querySelector(q);if(vis(el)&&!el.disabled)return el}return null};
