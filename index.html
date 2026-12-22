@@ -563,8 +563,16 @@ function landFx(slot){try{AC=AC||new (window.AudioContext||window.webkitAudioCon
 function landTxt(slot){const s=SL[slot],n=S.teams[cur(S.G)]?.n||'',tm=S.teams.length>1?n+'! ':'';
   if(s.g!=null)return tm+['Toca','Ara toca','Ui! Toca'][Math.floor(Math.random()*3)]+' '+s.name+'!';
   return tm+({extra:'Tres punts de regal! Torneu a girar!',roba:'Roba tres punts!',duel:'Duel de cançons!',doble:'Punts dobles! Torneu a girar, el joc que surti val el doble!'})[s.sp]}
-let VOX=null,VEN=null,VES=null;function pickVox(){try{const v=speechSynthesis.getVoices(),pk=re=>v.find(x=>re.test(x.lang)&&/natural|online/i.test(x.name))||v.find(x=>re.test(x.lang))||null;VEN=pk(/^en-(GB|US)/i)||pk(/^en/i);VES=pk(/^es-ES/i)||pk(/^es/i);VOX=v.find(x=>/^ca/i.test(x.lang)&&/natural|online/i.test(x.name))||v.find(x=>/^ca/i.test(x.lang))||v.find(x=>/^es-ES/i.test(x.lang)&&/natural|online/i.test(x.name))||v.find(x=>/^es/i.test(x.lang))||null}catch(e){}}
+let VOX=null,VEN=null,VES=null;
+// Una sola veu per a tot (sense canvis ni esperes): femenina en català; es pot canviar amb la tecla V
+const vName=()=>{try{return localStorage.getItem('rpl_voice')||''}catch(e){return''}};
+function vList(){try{return speechSynthesis.getVoices().filter(x=>/^ca/i.test(x.lang)||/multilingual/i.test(x.name))}catch(e){return[]}}
+function pickVox(){try{const v=speechSynthesis.getVoices(),nm=vName(),F=/joana|alba|montserrat|herena|núria|nuria/i,nat=/natural|online/i;
+  VOX=(nm&&v.find(x=>x.name===nm))||v.find(x=>/^ca/i.test(x.lang)&&F.test(x.name)&&nat.test(x.name))||v.find(x=>/^ca/i.test(x.lang)&&F.test(x.name))||v.find(x=>/^ca/i.test(x.lang)&&nat.test(x.name))||v.find(x=>/^ca/i.test(x.lang))||v.find(x=>/^es-ES/i.test(x.lang)&&/elvira|ximena|helena|laura|lucia|lucía/i.test(x.name))||v.find(x=>/^es/i.test(x.lang))||null}catch(e){}}
 try{pickVox();speechSynthesis.addEventListener('voiceschanged',pickVox)}catch(e){}
+document.addEventListener('keydown',e=>{if((e.key!=='v'&&e.key!=='V')||/INPUT|TEXTAREA/.test(document.activeElement?.tagName||''))return;const L=vList();if(!L.length){say('Només tinc aquesta veu.');return}
+  const i=L.findIndex(x=>VOX&&x.name===VOX.name),n=L[(i+1)%L.length];VOX=n;try{localStorage.setItem('rpl_voice',n.name)}catch(_){}
+  say('Hola! Soc la nova veu del joc. Escolteu: Despacito, de Luis Fonsi, i Bohemian Rhapsody, de Queen.')});
 // Títols i artistes en castellà o anglès es pronuncien amb una veu d'aquell idioma
 let LRX=null;const LMAP={};
 function langRx(){if(LRX)return LRX;const ws=[];DB.forEach(d=>{[d.t,...d.a.split(/ i /)].forEach(w=>{w=w.trim();if(w.length>=3&&!LMAP[w]){LMAP[w]=d.l;ws.push(w)}})});
@@ -576,9 +584,9 @@ let TALK=false,TALKT=0,TGEN=0;window.__talking=()=>TALK;
 function bgDuck(on){try{if(BG)BG.m.gain.setTargetAtTime(on?.025:.09,AC.currentTime,.15)}catch(e){}}
 function talkOn(txt){TGEN++;TALK=true;TALKT=Date.now()+1500+String(txt||'').length*85;window.__duck&&window.__duck(true);bgDuck(true);return TGEN}
 function talkOff(g){if(g!=null&&g!==TGEN)return;if(!TALK)return;TALK=false;window.__duck&&window.__duck(false);bgDuck(false)}
-function say(t){try{if(!t||!window.speechSynthesis)return;speechSynthesis.cancel();const segs=splitLang(String(t).replace(/[«»]/g,''));
+function say(t){try{if(!t||!window.speechSynthesis)return;speechSynthesis.cancel();const segs=[{t:String(t).replace(/[«»]/g,''),l:'ca'}];
   const g=talkOn(t),end=()=>talkOff(g);
-  segs.forEach((sg,i)=>{const u=new SpeechSynthesisUtterance(sg.t),v=sg.l==='en'?VEN:sg.l==='es'?VES:VOX;if(v){u.voice=v;u.lang=v.lang}else u.lang=sg.l==='en'?'en-GB':sg.l==='es'?'es-ES':'ca-ES';u.volume=1;u.rate=sg.l==='ca'?1.25:1.1;u.pitch=sg.l==='ca'?1.1:1;if(i===segs.length-1){u.onend=end;u.onerror=end;u.onboundary=e=>{if(e.charIndex+(e.charLength||1)>=sg.t.replace(/[\s.!?…,;:]+$/,'').length-1)setTimeout(end,450)}}speechSynthesis.speak(u)})}catch(e){}}
+  segs.forEach((sg,i)=>{const u=new SpeechSynthesisUtterance(sg.t),v=VOX;if(v){u.voice=v;u.lang=v.lang}else u.lang=sg.l==='en'?'en-GB':sg.l==='es'?'es-ES':'ca-ES';u.volume=1;u.rate=sg.l==='ca'?1.25:1.1;u.pitch=sg.l==='ca'?1.1:1;if(i===segs.length-1){u.onend=end;u.onerror=end;u.onboundary=e=>{if(e.charIndex+(e.charLength||1)>=sg.t.replace(/[\s.!?…,;:]+$/,'').length-1)setTimeout(end,450)}}speechSynthesis.speak(u)})}catch(e){}}
 // Xarxa de seguretat: si la veu ja hauria d'haver acabat, la música torna al volum normal
 setInterval(()=>{try{if(TALK&&Date.now()>TALKT)talkOff(TGEN);if(!TALK&&window.__isDucked&&window.__isDucked())window.__duck(false)}catch(e){}},700);
 // Lectura en veu alta de cada joc (mai les respostes)
