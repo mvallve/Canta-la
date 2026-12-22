@@ -19,8 +19,8 @@ def rep(s, a, b, count=1):
 
 
 s = src
-s = rep(s, "<title>Canta-la! El gran joc de la música en català</title>",
-        "<title>Canta-la! El gran joc de la música en català · versió ordinador</title>")
+s = rep(s, "<title>Reus, París, Londres · El gran joc de la música</title>",
+        "<title>Reus, París, Londres · El gran joc de la música · versió ordinador</title>")
 
 # Enllaços: app de Spotify de l'ordinador en lloc de la web
 s = rep(s, "`https://open.spotify.com/track/${q.slice(1)}`", "`spotify:track:${q.slice(1)}`")
@@ -226,7 +226,7 @@ async function handleCode(){const q=new URLSearchParams(location.search),c=q.get
   if(err){note("No s'ha connectat Spotify.");return}
   try{await tokenReq({grant_type:'authorization_code',code:c,redirect_uri:RED,client_id:CID,code_verifier:LS.get('ver')})}catch(e){note("No s'ha pogut connectar Spotify. Torneu-ho a provar.")}}
 function loadSDK(){if(player||!tok)return;
-  window.onSpotifyWebPlaybackSDKReady=()=>{player=new Spotify.Player({name:'Canta-la! (joc)',getOAuthToken:cb=>{access().then(a=>a&&cb(a))},volume:0.9});
+  window.onSpotifyWebPlaybackSDKReady=()=>{player=new Spotify.Player({name:'Reus, París, Londres (joc)',getOAuthToken:cb=>{access().then(a=>a&&cb(a))},volume:0.9});
     player.addListener('ready',({device_id})=>{dev=device_id;window.__spOK=true;render()});
     player.addListener('not_ready',()=>{dev=null;window.__spOK=false;render()});
     player.addListener('authentication_error',()=>{tok=null;LS.del('tok');dev=null;window.__spOK=false;render();note('Torneu a connectar Spotify.')});
