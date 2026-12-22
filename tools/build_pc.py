@@ -235,8 +235,8 @@ function loadSDK(){if(player||!tok)return;
     player.connect()};
   const sc=document.createElement('script');sc.src='https://sdk.scdn.co/spotify-player.js';document.head.appendChild(sc)}
 // Volum: alt mentre sona la cançó; més baix després del resultat; molt baix mentre parla la veu
-const VOL_HI=1,VOL_LO=1,VOL_DUCK=0.15;let volBase=VOL_HI,volNow=VOL_HI,volTm=null,ducked=false;
-function ramp(to){clearInterval(volTm);const from=volNow,n=8;let k=0;volTm=setInterval(()=>{k++;volNow=from+(to-from)*k/n;try{player&&player.setVolume(Math.max(0.01,volNow))}catch(e){}if(k>=n)clearInterval(volTm)},50)}
+const VOL_HI=1,VOL_LO=1,VOL_DUCK=0.07;let volBase=VOL_HI,volNow=VOL_HI,volTm=null,ducked=false;
+function ramp(to){clearInterval(volTm);const from=volNow,n=3;let k=0;const st=()=>{k++;volNow=from+(to-from)*k/n;try{player&&player.setVolume(Math.max(0.01,volNow))}catch(e){}if(k>=n)clearInterval(volTm)};st();volTm=setInterval(st,40)}
 window.__duck=on=>{if(!player)return;ducked=on;ramp(on?VOL_DUCK:(volBase=VOL_HI))};
 window.__musicLow=()=>{};window.__isDucked=()=>ducked;
 window.__spIntro=async hs=>{try{player&&player.activateElement&&await player.activateElement()}catch(e){}const uris=[].concat(hs).filter(h=>h&&h.startsWith('spotify:track:'));if(!uris.length)return;volBase=VOL_HI;ducked=!!(window.__talking&&window.__talking());ramp(ducked?VOL_DUCK:VOL_HI);

@@ -39,6 +39,9 @@ button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
 .nteams button{min-height:0;padding:8px 14px}
 .undo{display:block;margin:10px auto 0;background:transparent;border:none;color:inherit;opacity:.45;font:600 14px Archivo,sans-serif;text-decoration:underline;min-height:0;padding:4px 8px;cursor:pointer}.undo:hover{opacity:.9}
 .rans{font-size:18px;margin:10px auto;max-width:640px;background:rgba(246,196,0,.15);border-radius:12px;padding:10px 14px}
+.mixb{max-width:640px;margin:18px auto;display:grid;gap:14px}.mrow{display:grid;grid-template-columns:48px 1fr 2fr 56px;align-items:center;gap:10px;background:rgba(255,255,255,.07);border-radius:14px;padding:10px 14px;font-weight:700;font-size:18px}
+.mrow .mi{font-size:22px;white-space:nowrap;letter-spacing:-4px}.mrow input{width:100%;accent-color:#f6c400;height:28px}.mrow .mp{text-align:right;color:#f6c400;font-size:20px}
+@media(max-width:520px){.mrow{grid-template-columns:32px 1fr 52px}.mrow input{grid-column:1/-1;grid-row:2}}
 </style>
 
 <style id="pc">
@@ -531,28 +534,36 @@ const ERAS=[['A','🕺','Anys 70 i 80','I els clàssics d\'abans'],['B','📼','
 const LANGS=[['ca','🟨🟥','Catalana','Seixanta anys de cançons en català'],['es','🇪🇸','Espanyola','Els grans èxits en castellà'],['en','🌍','Internacional','Les més escoltades del món'],['X','🎛️','Un mix de tot','Català, castellà i internacional']];
 const eraOk=(e,y)=>e==='X'||(e==='A'&&y<1990)||(e==='B'&&y>=1990&&y<2010)||(e==='C'&&y>=2010);
 const lgOk=(g,l)=>g==='X'||g===l;
-let POOL=null;
+let POOL=null;const WL0={ca:34,es:33,en:33},WE0={A:34,B:33,C:33};
+const bkt=y=>y<1990?'A':y<2010?'B':'C';
+function wOrder(meta,f){const wl=f.lang==='X'?(f.wl||WL0):null,we=f.era==='X'?(f.we||WE0):null,n=meta.length;
+  const w=m=>(wl&&m.l?(+wl[m.l]||0):1)*(we&&m.b?(+we[m.b]||0):1);
+  const groups={};meta.forEach((m,i)=>{const k=(m.l||'-')+(m.b||'-');(groups[k]=groups[k]||{w:w(m),a:[],b:[]})[m.p?'a':'b'].push(i)});
+  const G=Object.values(groups).filter(g=>g.w>0);if(!G.length)return shuf(n);
+  G.forEach(g=>{g.q=[...pickN(g.a,g.a.length),...pickN(g.b,g.b.length)]});
+  const out=[];let live=G.filter(g=>g.q.length);while(live.length){const tot=live.reduce((s,g)=>s+g.w,0);let x=Math.random()*tot,g=live[0];for(const h of live){x-=h.w;if(x<=0){g=h;break}}out.push(g.q.shift());live=live.filter(h=>h.q.length)}
+  return out}
 const DEC=y=>y<1970?'Anys 60':y<1980?'Anys 70':y<1990?'Anys 80':y<2000?'Anys 90':y<2010?'Anys 2000':y<2020?'Anys 2010':'Anys 2020';
 const pickN=(a,n)=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,n)};
 const REPT=[t=>`Canteu la tornada de ${t} com si fóssiu cantants d'òpera.`,t=>`Taral·legeu ${t} sense dir cap paraula: la resta de la taula ha d'endevinar quina és.`,t=>`Canteu ${t} xiuxiuejant, com si tothom dormís.`,t=>`Canteu ${t} en mode heavy metal, amb guitarra imaginària inclosa.`,t=>`Canteu ${t} com si fos una cançó de bressol.`,t=>`Canteu ${t} canviant totes les vocals per la A.`,t=>`Feu la mímica de ${t}, sense parlar: la resta de la taula ha d'endevinar el títol.`,t=>`Canteu ${t} ballant com en una discoteca dels anys 80.`,t=>`Canteu ${t} com si fóssiu un locutor de futbol cantant un gol.`,t=>`Canteu ${t} tots junts, però cadascú en un to diferent.`];
 function buildPool(f){if(!f)return POOL=null;const E=f.era||'X',Lg=f.lang||'X',P={};
   const ca=Lg==='X'||Lg==='ca',nw0=DB.filter(d=>lgOk(Lg,d.l)&&eraOk(E,d.y)),nw=[...nw0.filter(d=>d.p),...nw0.filter(d=>!d.p)],npn=nw.filter(d=>d.p).length;P.np={};
   const caS=ca?LSG0().filter(([t,a])=>eraOk(E,caY(t,a))):[];
-  P.songs=[...caS,...nw.map(d=>[d.t,d.a])];P.np.songs=caS.length+npn;
-  P.emojis=[...(ca?R.find(x=>x.id==='emojis').items.filter(x=>eraOk(E,caY(x[2],x[3]))):[]),...nw.map(d=>[d.e,d.h,d.t,d.a])];P.np.emojis=P.emojis.length-nw.length+npn;
+  P.songs=[...caS,...nw.map(d=>[d.t,d.a])];P.np.songs=caS.length+npn;const M={};const mca=(y)=>({l:'ca',b:y==null?null:bkt(y),p:true}),mnw=d=>({l:d.l,b:bkt(d.y),p:d.p});M.songs=[...caS.map(([t,a])=>mca(caY(t,a))),...nw.map(mnw)];P.meta=M;P.cfg=f;
+  P.emojis=[...(ca?R.find(x=>x.id==='emojis').items.filter(x=>eraOk(E,caY(x[2],x[3]))):[]),...nw.map(d=>[d.e,d.h,d.t,d.a])];P.np.emojis=P.emojis.length-nw.length+npn;M.emojis=[...P.emojis.slice(0,P.emojis.length-nw.length).map(x=>mca(caY(x[2],x[3]))),...nw.map(mnw)];
   const bk=y=>y<1990?0:y<2010?1:2;const gq=nw.map(d=>{const same=[...new Set(DB.filter(x=>x.l===d.l&&artB(x.a)!==artB(d.a)&&bk(x.y)===bk(d.y)).map(x=>x.a))],oth=pickN(same.length>=3?same:[...new Set(DB.filter(x=>x.l===d.l&&x.a!==d.a).map(x=>x.a))],3),o=pickN([d.a,...oth],4);return[d.t,o,o.indexOf(d.a)]});
-  P.qui=[...(ca?R.find(x=>x.id==='qui').items.filter(x=>eraOk(E,caY(x[0],x[1][x[2]]))):[]),...gq];P.np.qui=P.qui.length-gq.length+npn;
+  P.qui=[...(ca?R.find(x=>x.id==='qui').items.filter(x=>eraOk(E,caY(x[0],x[1][x[2]]))):[]),...gq];P.np.qui=P.qui.length-gq.length+npn;M.qui=[...P.qui.slice(0,P.qui.length-gq.length).map(x=>mca(caY(x[0],x[1][x[2]]))),...nw.map(mnw)];
   const all=[...caS.map(([t,a])=>({t,a,l:'ca'})),...nw];const tv=[];
-  let ntp=0;nw.forEach(d=>{if(NOYEAR.has(d.t))return;if(d.p)ntp++;const dc=DEC(d.y),ds=pickN(['Anys 70','Anys 80','Anys 90','Anys 2000','Anys 2010','Anys 2020'].filter(x=>x!==dc&&!(dc==='Anys 60'&&x==='Anys 70')),3),o=pickN([dc,...ds],4);tv.push([`De quina època és «${d.t}», ${deA(d.a)}?`,o,o.indexOf(dc),`Va sortir l'any ${d.y}.`])});
-  pickN(all,40).forEach(d=>{const ot=pickN(all.filter(x=>artB(x.a)!==artB(d.a)&&x.l===d.l),3).map(x=>x.t);if(ot.length<3)return;const o=pickN([d.t,...ot],4);tv.push([`Quina d'aquestes cançons és ${deA(artB(d.a))}?`,o,o.indexOf(d.t)])});
-  const ctv=ca?R.find(x=>x.id==='trivial').items:[];P.trivial=[...ctv,...tv];P.np.trivial=ctv.length+ntp;
-  const crp=ca?R.find(x=>x.id==='reptes').items:[],rsrc=[...pickN(nw.filter(d=>d.p),40),...pickN([...caS.map(([t,a])=>({t,a,l:'ca'})),...nw.filter(d=>!d.p)],60-Math.min(40,npn))];P.np.reptes=crp.length+Math.min(40,npn);P.reptes=[...crp,...rsrc.map((d,i)=>REPT[i%REPT.length](`«${d.t}» ${deA(artB(d.a))}`))];
+  let ntp=0;const tvm=[];nw.forEach(d=>{if(NOYEAR.has(d.t))return;if(d.p)ntp++;tvm.push(mnw(d));const dc=DEC(d.y),ds=pickN(['Anys 70','Anys 80','Anys 90','Anys 2000','Anys 2010','Anys 2020'].filter(x=>x!==dc&&!(dc==='Anys 60'&&x==='Anys 70')),3),o=pickN([dc,...ds],4);tv.push([`De quina època és «${d.t}», ${deA(d.a)}?`,o,o.indexOf(dc),`Va sortir l'any ${d.y}.`])});
+  pickN(all,40).forEach(d=>{const ot=pickN(all.filter(x=>artB(x.a)!==artB(d.a)&&x.l===d.l),3).map(x=>x.t);if(ot.length<3)return;const o=pickN([d.t,...ot],4);tv.push([`Quina d'aquestes cançons és ${deA(artB(d.a))}?`,o,o.indexOf(d.t)]);tvm.push(d.l==='ca'?mca(caY(d.t,d.a)):{...mnw(d),p:false})});
+  const ctv=ca?R.find(x=>x.id==='trivial').items:[];P.trivial=[...ctv,...tv];P.np.trivial=ctv.length+ntp;M.trivial=[...ctv.map(()=>mca(null)),...tvm];
+  const crp=ca?R.find(x=>x.id==='reptes').items:[],rsrc=[...pickN(nw.filter(d=>d.p),40),...pickN([...caS.map(([t,a])=>({t,a,l:'ca'})),...nw.filter(d=>!d.p)],60-Math.min(40,npn))];P.np.reptes=crp.length+Math.min(40,npn);M.reptes=[...crp.map(()=>mca(null)),...rsrc.map(d=>d.l==='ca'?mca(caY(d.t,d.a)):mnw(d))];P.reptes=[...crp,...rsrc.map((d,i)=>REPT[i%REPT.length](`«${d.t}» ${deA(artB(d.a))}`))];
   if(ca)P.karaoke=R.find(x=>x.id==='karaoke').items;
   for(const k of ['songs','emojis','qui','trivial','reptes'])if(!P[k].length)P[k]=null;
   LS=[];return POOL=P}
 const IT=id=>(POOL&&POOL[id])||R.find(x=>x.id===id).items;
 const MINIT=Math.min(...['emojis','qui','trivial','reptes'].map(k=>IT(k).length));
-const pshuf=(id,n)=>{const k=POOL&&POOL.np&&POOL.np[id];if(!k||k>=n)return shuf(n);return[...shuf(k),...shuf(n-k).map(x=>x+k)]};
+const pshuf=(id,n)=>{const mm=POOL&&POOL.meta&&POOL.meta[id];if(mm&&mm.length===n&&(POOL.cfg.lang==='X'||POOL.cfg.era==='X'))return wOrder(mm,POOL.cfg);const k=POOL&&POOL.np&&POOL.np[id];if(!k||k>=n)return shuf(n);return[...shuf(k),...shuf(n-k).map(x=>x+k)]};
 const shuf=n=>{const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 let S={view:'com',teams:[{n:'Reus',p:0}],G:{phase:'setup'},su:'pl',pl:[{n:'',a:''},{n:'',a:''}],cfg:{era:'X',lang:'X'}};
 try{const x=JSON.parse(localStorage.getItem('rpl_players'));if(Array.isArray(x)&&x.length)S.pl=x.map(p=>({n:String(p.n||''),a:p.a||''}))}catch(e){}
@@ -618,13 +629,13 @@ function splitLang(t){const out=[];let last=0;const rx=langRx();rx.lastIndex=0;l
 // Volums: mentre parla la veu, la música baixa; quan acaba, torna a pujar. No es fia de speechSynthesis.speaking (de vegades es queda encallat)
 let TALK=false,TALKT=0,TGEN=0;window.__talking=()=>TALK;
 function bgDuck(on){try{if(BG)BG.m.gain.setTargetAtTime(on?.025:.09,AC.currentTime,.15)}catch(e){}}
-function talkOn(txt){TGEN++;TALK=true;TALKT=Date.now()+2500+String(txt||'').length*95;window.__duck&&window.__duck(true);bgDuck(true);return TGEN}
-function talkOff(g){if(g!=null&&g!==TGEN)return;TALK=false;setTimeout(()=>{if(!TALK){window.__duck&&window.__duck(false);bgDuck(false)}},200)}
+function talkOn(txt){TGEN++;TALK=true;TALKT=Date.now()+1500+String(txt||'').length*85;window.__duck&&window.__duck(true);bgDuck(true);return TGEN}
+function talkOff(g){if(g!=null&&g!==TGEN)return;if(!TALK)return;TALK=false;window.__duck&&window.__duck(false);bgDuck(false)}
 function say(t){try{if(!t||!window.speechSynthesis)return;speechSynthesis.cancel();const segs=splitLang(String(t).replace(/[«»]/g,''));
   const g=talkOn(t),end=()=>talkOff(g);
-  segs.forEach((sg,i)=>{const u=new SpeechSynthesisUtterance(sg.t),v=sg.l==='en'?VEN:sg.l==='es'?VES:VOX;if(v){u.voice=v;u.lang=v.lang}else u.lang=sg.l==='en'?'en-GB':sg.l==='es'?'es-ES':'ca-ES';u.volume=1;u.rate=sg.l==='ca'?1.25:1.1;u.pitch=sg.l==='ca'?1.1:1;if(i===segs.length-1){u.onend=end;u.onerror=end}speechSynthesis.speak(u)})}catch(e){}}
+  segs.forEach((sg,i)=>{const u=new SpeechSynthesisUtterance(sg.t),v=sg.l==='en'?VEN:sg.l==='es'?VES:VOX;if(v){u.voice=v;u.lang=v.lang}else u.lang=sg.l==='en'?'en-GB':sg.l==='es'?'es-ES':'ca-ES';u.volume=1;u.rate=sg.l==='ca'?1.25:1.1;u.pitch=sg.l==='ca'?1.1:1;if(i===segs.length-1){u.onend=end;u.onerror=end;u.onboundary=e=>{if(e.charIndex+(e.charLength||1)>=sg.t.replace(/[\s.!?…,;:]+$/,'').length-1)setTimeout(end,450)}}speechSynthesis.speak(u)})}catch(e){}}
 // Xarxa de seguretat: si la veu ja hauria d'haver acabat, la música torna al volum normal
-setInterval(()=>{try{if(TALK&&Date.now()>TALKT)talkOff();if(!TALK&&window.__isDucked&&window.__isDucked())window.__duck(false)}catch(e){}},700);
+setInterval(()=>{try{if(TALK&&Date.now()>TALKT)talkOff(TGEN);if(!TALK&&window.__isDucked&&window.__isDucked())window.__duck(false)}catch(e){}},700);
 // Lectura en veu alta de cada joc (mai les respostes)
 let lastRead='',RK='';const deA=x=>/^[aeiouàèéíòóúhAEIOUÀÈÉÍÒÓÚH]/.test(x)?"d'"+x:'de '+x;const RD=['Atenció!','Som-hi!','Vinga!','Aquí la teniu!'];const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const qx=sel=>[...document.querySelectorAll('#stage '+sel)].map(x=>x.innerText.replace(/\s+/g,' ').trim()).filter(Boolean);
@@ -635,6 +646,8 @@ function readScreen(){const G=S.G;if(document.getElementById('intro'))return;
       if(su==='pl')t='Primer de tot, els concursants! Escriviu el nom i l\'edat de cadascú, i jo faré els equips, barrejant grans i petits.';
       else if(su==='eq'){k+=S.teams.map(x=>x.n+(x.m||[]).map(m=>m.n).join()).join('|');t='Ja tenim els equips! '+S.teams.map(x=>`Equip ${x.n}: ${andL((x.m||[]).map(m=>m.n))}.`).join(' ')+' '+rnd(['Quins equips més ben trobats!','Això estarà igualat!','Que comenci la batalla!'])}
       else if(su==='era')t='De quina època voleu les cançons? Anys setanta i vuitanta, noranta i dos mil, del dos mil deu fins avui, o tot barrejat?';
+      else if(su==='eramix')t='Tot barrejat! Moveu les barres per triar si voleu més cançons dels setanta i vuitanta, dels noranta i dos mil, o d\'ara.';
+      else if(su==='langmix')t='Un mix! Moveu les barres per triar quanta música catalana, espanyola i internacional voleu.';
       else if(su==='lang')t='I quina música? Catalana, espanyola, internacional, o un mix de tot?';
       else t='I ara, la gran pregunta: a quants punts voleu jugar? Deu, vint, trenta, cinquanta… o cent, només per als valents!'}
     else{const o=G.ord.map(i=>S.teams[i]?.n||'');k='ord'+o.join('|')+G.target;t=`Fem fins als ${G.target} punts! `+(o.length>1?`L'atzar ha parlat: comença ${o[0]}, després ${andL(o.slice(1))}. Que guanyi el millor!`:`Endavant, ${o[0]}! Que comenci l'espectacle!`)}
@@ -652,7 +665,7 @@ function readScreen(){const G=S.G;if(document.getElementById('intro'))return;
       const an=G.g===4?(G.win?'':(REPANS[item(G,'reptes')]||'')):ansTxt(G),pp=(G.pts===1?'Un punt':G.pts+' punts')+'!';
       if(G.win){fx='si';t=an?`Molt bé, ${nm}! ${an}. ${pp}`:`Molt bé, ${nm}! ${rnd(G.g===4?rep:G.g===5?kar:enc)} ${pp}`}
       else{fx='no';t=rnd([`Oh, ${nm}! Aquesta vegada no.`,`Ai, ${nm}! L'heu fallat.`,`Llàstima, ${nm}! Cap punt.`])+(an?' '+an.replace(/\.$/,'')+'.':'')}}
-    else if(G.g===0&&!G.shown)t='@Endevineu la cançó amb aquests emojis! Títol i grup, dos punts.';
+    else if(G.g===0&&!G.shown)t='@Endevineu la cançó amb aquests emojis! Títol i grup, tres punts. Títol o grup, un punt.';
     else if(G.g===1&&!G.shown){const o=qx('.opts a,.opts button');t='Qui canta '+ch+'? '+orL(o)+'?'}
     else if(G.g===2){const o=qx('.opts a,.opts button');t='@'+ch+' '+orL(o)+'?'}
     else if(G.g===3&&!G.heard)t='Escolta i endevina! Pareu bé les orelles!';
@@ -732,10 +745,14 @@ function play(){const G=S.G;
  if(G.phase==='setup'){const su=S.su||'pl',back=st=>`<button class="ghost" data-su="${st}">⬅ Enrere</button>`;
   if(su==='pl'){const pl=S.pl;return`<div class="big"><div class="ch">Qui juga?</div><p class="sub">Escriviu el nom i l'edat de cada concursant. Després el joc farà els equips a l'atzar, barrejant grans i petits.</p><div class="plist">${pl.map((x,i)=>`<div class="prow"><input class="pn" data-pn="${i}" placeholder="Nom" aria-label="Nom del concursant ${i+1}" value="${esc(x.n)}"><input class="pa" data-pa="${i}" type="number" inputmode="numeric" min="1" max="110" placeholder="Edat" aria-label="Edat del concursant ${i+1}" value="${x.a||''}"><button class="x" data-px="${i}" aria-label="Treure aquest concursant">×</button></div>`).join('')}</div><div class="acts"><button class="ghost" id="pAdd">+ Concursant</button><button id="pDone">Fer els equips ➜</button></div><p class="sub" id="pMsg"></p></div>`}
   if(su==='eq'){const np=S.pl.length,opts=[];for(let k=2;k<=Math.min(6,np);k++)opts.push(k);return`<div class="big"><div class="ch">Els equips</div><p class="sub">Fets a l'atzar barrejant edats. Si no us agraden, torneu a barrejar. Els noms dels equips es poden canviar al requadre groc.</p><div class="acts nteams">${opts.map(k=>`<button class="${k===S.teams.length?'':'ghost'}" data-nt="${k}">${k} equips</button>`).join('')}</div><div class="tcards">${S.teams.map(t=>`<div class="tcard"><b>${esc(t.n)}</b><span>${(t.m||[]).map(m=>esc(m.n)+(m.a?` <small>${m.a}</small>`:'')).join('<br>')}</span></div>`).join('')}</div><div class="acts">${back('pl')}<button class="ghost" id="tMix">🔀 Torna a barrejar</button><button data-su="era">Endavant ➜</button></div></div>`}
+const mixUI=(kind)=>{const isL=kind==='wl',L=isL?LANGS.slice(0,3):ERAS.slice(0,3),W=S.cfg[kind]||(S.cfg[kind]={...(isL?WL0:WE0)}),tot=L.reduce((s,x)=>s+(+W[x[0]]||0),0)||1;
+  return`<div class="mixb">${L.map(([k,i,t])=>`<label class="mrow"><span class="mi">${i}</span><span class="mt">${t}</span><input type="range" min="0" max="100" step="5" value="${W[k]}" data-w="${kind}" data-k="${k}" aria-label="${t}"><b class="mp" data-pk="${kind}${k}">${Math.round((+W[k]||0)/tot*100)}%</b></label>`).join('')}</div>`};
+  if(su==='eramix')return`<div class="big"><div class="ch">Tot barrejat, però a la vostra manera</div><p class="sub">Moveu les barres: com més alta, més cançons d'aquella època. A zero, no en surt cap.</p>${mixUI('we')}<div class="acts">${back('era')}<button data-su="lang">Endavant ➜</button></div></div>`;
+  if(su==='langmix')return`<div class="big"><div class="ch">Un mix de tot, però a la vostra manera</div><p class="sub">Moveu les barres: com més alta, més cançons d'aquell tipus. A zero, no en surt cap.</p>${mixUI('wl')}<div class="acts">${back('lang')}<button data-su="pts">Endavant ➜</button></div></div>`;
   if(su==='era')return`<div class="big"><div class="ch">De quina època?</div><div class="choice">${ERAS.map(([k,i,t,d])=>`<button data-era="${k}"><span class="ci">${i}</span>${t}<small>${d}</small></button>`).join('')}</div><div class="acts">${back('eq')}</div></div>`;
-  if(su==='lang')return`<div class="big"><div class="ch">Quina música?</div><div class="choice">${LANGS.map(([k,i,t,d])=>`<button data-lang="${k}"><span class="ci">${i}</span>${t}<small>${d}</small></button>`).join('')}</div><div class="acts">${back('era')}</div></div>`;
-  const n=S.teams.length,est=p=>{const m=Math.max(10,Math.round(p/1.2*n*1.5/5)*5);return m<60?`≈ ${m} min`:`≈ ${String(Math.round(m/30)/2).replace('.',',')} h`},cf=S.cfg||{},en=(ERAS.find(x=>x[0]===cf.era)||ERAS[3])[2],ln=(LANGS.find(x=>x[0]===cf.lang)||LANGS[3])[2];
-  return`<div class="big"><div class="ch">A quants punts voleu jugar?</div><p class="sub">${n} equips · ${esc(en)} · música ${esc(ln.toLowerCase())}. Per torns, cada equip gira l'agulla de la ruleta i juga al joc on s'atura. Guanya qui arribi als punts triats.</p><div class="acts">${[10,20,30,50,100].map(v=>`<button class="rb" data-n="${v}">${v} punts<small>${est(v)}</small></button>`).join('')}</div><div class="acts">${back('lang')}</div></div>`}
+  if(su==='lang')return`<div class="big"><div class="ch">Quina música?</div><div class="choice">${LANGS.map(([k,i,t,d])=>`<button data-lang="${k}"><span class="ci">${i}</span>${t}<small>${d}</small></button>`).join('')}</div><div class="acts">${back(S.cfg.era==='X'?'eramix':'era')}</div></div>`;
+  const n=S.teams.length,est=p=>{const m=Math.max(10,Math.round(p/1.2*n*1.5/5)*5);return m<60?`≈ ${m} min`:`≈ ${String(Math.round(m/30)/2).replace('.',',')} h`},cf=S.cfg||{},pc=(W,L)=>{const tot=L.reduce((s,x)=>s+(+W[x[0]]||0),0)||1;return L.filter(x=>+W[x[0]]>0).map(x=>x[2].toLowerCase().replace('anys ','')+' '+Math.round(W[x[0]]/tot*100)+'%').join(', ')},en=cf.era==='X'?'èpoques: '+pc(cf.we||WE0,ERAS.slice(0,3)):(ERAS.find(x=>x[0]===cf.era)||ERAS[3])[2],ln=cf.lang==='X'?'mix ('+pc(cf.wl||WL0,LANGS.slice(0,3))+')':(LANGS.find(x=>x[0]===cf.lang)||LANGS[3])[2];
+  return`<div class="big"><div class="ch">A quants punts voleu jugar?</div><p class="sub">${n} equips · ${esc(en)} · música ${esc(ln.toLowerCase())}. Per torns, cada equip gira l'agulla de la ruleta i juga al joc on s'atura. Guanya qui arribi als punts triats.</p><div class="acts">${[10,20,30,50,100].map(v=>`<button class="rb" data-n="${v}">${v} punts<small>${est(v)}</small></button>`).join('')}</div><div class="acts">${back(S.cfg.lang==='X'?'langmix':'lang')}</div></div>`}
  if(G.phase==='order')return`<div class="big"><div class="ch">Sorteig de l'ordre de joc</div><p class="sub">L'atzar ha decidit qui comença. Aquest ordre es manté a totes les rondes.</p><ol class="rank ord">${G.ord.map(i=>`<li><span>${TN(i)}</span></li>`).join('')}</ol><div class="acts"><button id="gGo">Començar: juga ${TN(G.ord[0])}</button><button id="gReorder" class="ghost">Tornar a sortejar</button></div></div>`;
  if(G.phase==='roundEnd')return`<div class="big"><div class="ch">Fi de la ronda ${G.r+1}</div><p class="sub">Així va la classificació:</p>${rankList()}<button id="gRound">Començar la ronda ${G.r+2}</button></div>`;
  if(G.phase==='tie'){const mx=S.teams[G.players[0]].p;return`<div class="big"><div class="ch">Empat a ${mx} punts!</div><p class="sub">Desempat entre ${G.players.map(TN).join(' i ')}. Cada equip torna a girar l'agulla un cop, i si continua l'empat, una altra volta fins que guanyi algú.</p>${rankList()}<button id="gTie">Començar el desempat</button></div>`}
@@ -796,8 +813,8 @@ else if(b.id==='pDone'){const ok=S.pl.filter(p=>p.n.trim());if(ok.length<2){cons
 else if(b.dataset.nt){makeTeams(+b.dataset.nt);teams();stage()}
 else if(b.id==='tMix'){makeTeams(S.teams.length);lastRead='';teams();stage()}
 else if(b.dataset.su){S.su=b.dataset.su;teams();stage()}
-else if(b.dataset.era){S.cfg.era=b.dataset.era;S.su='lang';stage()}
-else if(b.dataset.lang){S.cfg.lang=b.dataset.lang;S.su='pts';stage()}
+else if(b.dataset.era){S.cfg.era=b.dataset.era;S.su=b.dataset.era==='X'?'eramix':'lang';stage()}
+else if(b.dataset.lang){S.cfg.lang=b.dataset.lang;S.su=b.dataset.lang==='X'?'langmix':'pts';stage()}
 else if(b.id==='addT'){S.teams.push({n:'Equip '+(S.teams.length+1),p:0});save();teams();stage();say(rnd(['Un equip més! Com més serem, més riurem!','Nou equip a la pista!','Benvingut, equip '+S.teams.length+'! Poseu-vos un nom!']))}
 else if(b.id==='rst'){S.teams.forEach(t=>t.p=0);save();teams()}
 else if(b.dataset.v){S.view=b.dataset.v;nav();stage()}
@@ -830,7 +847,7 @@ else if(b.id==='gNew'){S.G={phase:'setup'};S.su=S.teams.some(t=>t.m&&t.m.length)
 snap()});
 document.addEventListener('keydown',e=>{const x=e.target;if(e.key!=='Enter'||!x.dataset)return;if(x.dataset.pn!==undefined){e.preventDefault();const a=document.querySelector(`[data-pa="${x.dataset.pn}"]`);a&&a.focus()}else if(x.dataset.pa!==undefined){e.preventDefault();const i=+x.dataset.pa;if(i===S.pl.length-1){$('pAdd')&&$('pAdd').click()}else{const n=document.querySelector(`[data-pn="${i+1}"]`);n&&n.focus()}}},true);
 document.addEventListener('change',e=>{const x=e.target;if(x.dataset&&x.dataset.i!==undefined&&x.tagName==='INPUT'&&S.G.phase==='setup'){const n=x.value.trim();if(n&&!/^Equip \d+$/.test(n))say(`Benvinguts, ${n}! `+rnd(['Quin nom més xulo!','Ja tremolen els rivals!','Aquests venen a guanyar!','Ui, quin nivell!']))}});
-document.addEventListener('input',e=>{const x=e.target;if(x.dataset&&x.dataset.pn!==undefined){S.pl[+x.dataset.pn].n=x.value;savePl();return}if(x.dataset&&x.dataset.pa!==undefined){S.pl[+x.dataset.pa].a=x.value.replace(/\D/g,'').slice(0,3);savePl();return}if(e.target.dataset.i!==undefined&&e.target.tagName==='INPUT'){S.teams[+e.target.dataset.i].n=e.target.value;save();snap()}});
+document.addEventListener('input',e=>{const x=e.target;if(x.dataset&&x.dataset.w){const kd=x.dataset.w,W=S.cfg[kd];W[x.dataset.k]=+x.value;const tot=Object.values(W).reduce((s,v)=>s+(+v||0),0)||1;Object.keys(W).forEach(k=>{const el=document.querySelector(`[data-pk="${kd}${k}"]`);if(el)el.textContent=Math.round((+W[k]||0)/tot*100)+'%'});return}if(x.dataset&&x.dataset.pn!==undefined){S.pl[+x.dataset.pn].n=x.value;savePl();return}if(x.dataset&&x.dataset.pa!==undefined){S.pl[+x.dataset.pa].a=x.value.replace(/\D/g,'').slice(0,3);savePl();return}if(e.target.dataset.i!==undefined&&e.target.tagName==='INPUT'){S.teams[+e.target.dataset.i].n=e.target.value;save();snap()}});
 function start(d){if(d&&d.teams&&d.G){S=Object.assign(S,d);if(S.G.phase!=='setup'&&!S.G.v2){S.G={phase:'setup'};S.teams.forEach(t=>t.p=0)}}else{try{const x=JSON.parse(localStorage.getItem('cantala_state2'));if(x&&x.S&&Array.isArray(x.S.teams)&&x.S.teams.length){S.teams=x.S.teams.map(t=>({n:String(t.n||'Equip'),p:0}))}}catch(e){}}
  if(S.G&&S.G.phase!=='setup'){const G=S.G;if(G.land!=null&&!(G.land<NS))G.land=null;if(G.g>=GAMES.length)G.g=-1;if(!G.c)G.c={};if(!G.o)G.o={}}
  all();if(typeof resumed!=='undefined'||(d&&d.G&&d.G.phase!=='setup'&&d.view==='joc'))setTimeout(()=>{try{const t=document.getElementById('gShow')||document.getElementById('stage');t.scrollIntoView({block:t.id==='gShow'?'center':'start'})}catch(e){}},150)}
@@ -980,8 +997,8 @@ function loadSDK(){if(player||!tok)return;
     player.connect()};
   const sc=document.createElement('script');sc.src='https://sdk.scdn.co/spotify-player.js';document.head.appendChild(sc)}
 // Volum: alt mentre sona la cançó; més baix després del resultat; molt baix mentre parla la veu
-const VOL_HI=1,VOL_LO=1,VOL_DUCK=0.15;let volBase=VOL_HI,volNow=VOL_HI,volTm=null,ducked=false;
-function ramp(to){clearInterval(volTm);const from=volNow,n=8;let k=0;volTm=setInterval(()=>{k++;volNow=from+(to-from)*k/n;try{player&&player.setVolume(Math.max(0.01,volNow))}catch(e){}if(k>=n)clearInterval(volTm)},50)}
+const VOL_HI=1,VOL_LO=1,VOL_DUCK=0.07;let volBase=VOL_HI,volNow=VOL_HI,volTm=null,ducked=false;
+function ramp(to){clearInterval(volTm);const from=volNow,n=3;let k=0;const st=()=>{k++;volNow=from+(to-from)*k/n;try{player&&player.setVolume(Math.max(0.01,volNow))}catch(e){}if(k>=n)clearInterval(volTm)};st();volTm=setInterval(st,40)}
 window.__duck=on=>{if(!player)return;ducked=on;ramp(on?VOL_DUCK:(volBase=VOL_HI))};
 window.__musicLow=()=>{};window.__isDucked=()=>ducked;
 window.__spIntro=async hs=>{try{player&&player.activateElement&&await player.activateElement()}catch(e){}const uris=[].concat(hs).filter(h=>h&&h.startsWith('spotify:track:'));if(!uris.length)return;volBase=VOL_HI;ducked=!!(window.__talking&&window.__talking());ramp(ducked?VOL_DUCK:VOL_HI);
