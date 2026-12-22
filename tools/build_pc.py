@@ -140,7 +140,7 @@ let karaHalf=false;
 document.addEventListener('fullscreenchange',()=>{if(!isFs()&&karaHalf){karaHalf=false;halfL();setTimeout(halfL,250);setTimeout(halfL,700)}});
 new MutationObserver(()=>{const k=!!document.querySelector('#stage .kspot,#stage .kara');
   if(k&&!karaFsOff){karaFsOff=true;karaHalf=true;if(isFs())document.exitFullscreen().catch(()=>{});else{karaHalf=false;halfL()}}}).observe(document.getElementById('stage'),{childList:true,subtree:true});
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#gOk,#gKo');
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#gOk,#gOk1,#gKo');
   if(b&&karaFsOff&&document.querySelector('#stage .kspot,#stage .kara')){karaFsOff=false;goFs()}},true);
 // Dreceres de teclat
 const vis=el=>el&&el.offsetParent!==null;
@@ -236,16 +236,18 @@ function loadSDK(){if(player||!tok)return;
   const sc=document.createElement('script');sc.src='https://sdk.scdn.co/spotify-player.js';document.head.appendChild(sc)}
 // Volum: alt mentre sona la cançó; més baix després del resultat; molt baix mentre parla la veu
 let VOL_HI=0.7,VOL_LO=0.7,VOL_DUCK=0.2;try{const v=+localStorage.getItem('rpl_mvol');if(v>=0.1&&v<=1){VOL_HI=v;VOL_DUCK=v/4}}catch(e){}
-document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(document.activeElement?.tagName||''))return;if(e.key!=='+'&&e.key!=='-')return;VOL_HI=Math.round(Math.min(1,Math.max(0.1,VOL_HI+(e.key==='+'?0.1:-0.1)))*10)/10;VOL_DUCK=VOL_HI/4;try{localStorage.setItem('rpl_mvol',VOL_HI)}catch(_){}if(!ducked){volBase=VOL_HI;ramp(VOL_HI)}
+document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(document.activeElement?.tagName||''))return;if(e.key!=='+'&&e.key!=='-')return;VOL_HI=Math.round(Math.min(1,Math.max(0.1,VOL_HI+(e.key==='+'?0.1:-0.1)))*10)/10;VOL_DUCK=VOL_HI/4;try{localStorage.setItem('rpl_mvol',VOL_HI)}catch(_){}if(!ducked){volBase=norm();ramp(volBase)}
   const t=document.getElementById('sptoast');if(t){t.textContent='🎵 Volum de la música: '+Math.round(VOL_HI*100)+'%';t.classList.add('on');clearTimeout(window.__vt);window.__vt=setTimeout(()=>t.classList.remove('on'),1500)}});let volBase=VOL_HI,volNow=VOL_HI,volTm=null,ducked=false;
 function ramp(to){clearInterval(volTm);const from=volNow,n=to>from?12:5;let k=0;const st=()=>{k++;volNow=from+(to-from)*k/n;try{player&&player.setVolume(Math.max(0.01,volNow))}catch(e){}if(k>=n)clearInterval(volTm)};st();volTm=setInterval(st,50)}
-window.__duck=on=>{if(!player)return;ducked=on;ramp(on?VOL_DUCK:(volBase=VOL_HI))};
+let LEVEL=null;const norm=()=>LEVEL!=null?Math.min(LEVEL,VOL_HI):VOL_HI;
+window.__setLevel=lv=>{if(lv===LEVEL)return;LEVEL=lv;volBase=norm();if(player&&!ducked)ramp(volBase)};
+window.__duck=on=>{if(!player)return;ducked=on;ramp(on?Math.min(VOL_DUCK,norm()):(volBase=norm()))};
 window.__musicLow=()=>{};window.__isDucked=()=>ducked;
-window.__spIntro=async hs=>{spAct=true;try{player&&player.activateElement&&await player.activateElement()}catch(e){}const uris=[].concat(hs).filter(h=>h&&h.startsWith('spotify:track:'));if(!uris.length)return;volBase=VOL_HI;ducked=!!(window.__talking&&window.__talking());ramp(ducked?VOL_DUCK:VOL_HI);
+window.__spIntro=async hs=>{spAct=true;try{player&&player.activateElement&&await player.activateElement()}catch(e){}const uris=[].concat(hs).filter(h=>h&&h.startsWith('spotify:track:'));if(!uris.length)return;volBase=norm();ducked=!!(window.__talking&&window.__talking());ramp(ducked?VOL_DUCK:volBase);
   try{await api('/me/player/play?device_id='+encodeURIComponent(dev),{method:'PUT',body:JSON.stringify({uris})})}catch(e){}};
 window.__musicMid=()=>{};
 window.__spIntroEnd=()=>{volBase=VOL_HI;ducked=false;clearInterval(volTm);const from=volNow;let k=0;volTm=setInterval(()=>{k++;volNow=from*(1-k/12);try{player&&player.setVolume(Math.max(0.01,volNow))}catch(e){}if(k>=12){clearInterval(volTm);pause().then(()=>{volNow=VOL_HI;try{player&&player.setVolume(VOL_HI)}catch(e){}})}},80)};
-let curH='';async function play(h){if(h===curH&&spAct)return;curH=h;spAct=true;try{player&&player.activateElement&&await player.activateElement()}catch(e){}volBase=VOL_HI;ducked=!!(window.__talking&&window.__talking());ramp(ducked?VOL_DUCK:VOL_HI);
+let curH='';async function play(h){if(h===curH&&spAct)return;curH=h;spAct=true;try{player&&player.activateElement&&await player.activateElement()}catch(e){}volBase=norm();ducked=!!(window.__talking&&window.__talking());ramp(ducked?VOL_DUCK:volBase);
   let uri=null;if(h.startsWith('spotify:track:'))uri=h;
   else if(h.startsWith('spotify:search:')){const j=await api('/search?'+new URLSearchParams({q:decodeURIComponent(h.slice(15)),type:'track',limit:'1'}));uri=j&&j.tracks&&j.tracks.items&&j.tracks.items[0]&&j.tracks.items[0].uri}
   if(!uri)throw new Error('no uri');
