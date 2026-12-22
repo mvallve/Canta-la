@@ -268,7 +268,7 @@ new MutationObserver(()=>{const k=!!document.querySelector('#stage .kara iframe'
   const ka=document.querySelector('#stage a[data-karsp]');if(!ka)lastKar=null;else if(window.__spOK&&ka.getAttribute('href')!==lastKar){lastKar=ka.getAttribute('href');play(lastKar).catch(()=>{})}
   const a=document.querySelector('#stage a[data-tmus]'),q=document.querySelector('#stage .q3');
   if(!a||!q){lastAuto=null;return}
-  const key=q.textContent;if(key===lastAuto)return;lastAuto=key;
+  const key=q.textContent+'|'+a.getAttribute('href');if(key===lastAuto)return;lastAuto=key;
   if(window.__spOK)play(a.getAttribute('href')).catch(()=>{});
 }).observe(document.getElementById('stage'),{childList:true,subtree:true});
 (async()=>{render();if(!CID)return;await handleCode();render();if(tok)loadSDK()})();
