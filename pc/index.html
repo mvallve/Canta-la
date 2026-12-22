@@ -949,7 +949,7 @@ const deco=()=>{
   split(stage.querySelector('.big.win'),c=>!c.matches('.rank,#gNew'));
   add('#gSpin','Espai');['#gNext','#gPlay','a[data-play3]','#gDoble','#gRespin','#gGo','#gTie'].forEach(q=>add(q,'Intro'));
   const how=stage.querySelector('.how');
-  if(how&&!stage.querySelector('.pcnote'))how.insertAdjacentHTML('beforebegin','<p class="pcnote">Versió per a ordinador i tele: el joc es posa sol a pantalla completa en començar (no cal F11). Al karaoke en surt sol perquè vegeu Spotify al costat, i hi torna en puntuar. <b>Espai</b> gira la ruleta i <b>Intro</b> passa al següent. Millor encara: connecteu Spotify amb el botó de dalt a la dreta i les cançons sonaran dins del joc, sense sortir de la pantalla. Si no el connecteu, el navegador obrirà l\'app de Spotify (marqueu «Permetre sempre»). <b>Karaoke:</b> amb Spotify connectat, la cançó sona per Spotify, sense anuncis. Poseu el joc a la meitat esquerra (Windows + ←) i l\'app de Spotify a la dreta (Windows + →), amb la lletra oberta.</p>');
+  if(how&&!stage.querySelector('.pcnote'))how.insertAdjacentHTML('beforebegin','<p class="pcnote">Versió per a ordinador i tele: el joc es posa sol a pantalla completa en començar (no cal F11). Al karaoke en surt sol perquè vegeu Spotify al costat, i hi torna en puntuar. <b>Espai</b> gira la ruleta i <b>Intro</b> passa al següent. Les tecles <b>+</b> i <b>−</b> pugen i baixen el volum de la música. Millor encara: connecteu Spotify amb el botó de dalt a la dreta i les cançons sonaran dins del joc, sense sortir de la pantalla. Si no el connecteu, el navegador obrirà l\'app de Spotify (marqueu «Permetre sempre»). <b>Karaoke:</b> amb Spotify connectat, la cançó sona per Spotify, sense anuncis. Poseu el joc a la meitat esquerra (Windows + ←) i l\'app de Spotify a la dreta (Windows + →), amb la lletra oberta.</p>');
 };
 new MutationObserver(()=>{deco();requestAnimationFrame(fit)}).observe(stage,{childList:true,subtree:true});deco();fit();
 }
@@ -988,7 +988,7 @@ async function handleCode(){const q=new URLSearchParams(location.search),c=q.get
   if(err){note("No s'ha connectat Spotify.");return}
   try{await tokenReq({grant_type:'authorization_code',code:c,redirect_uri:RED,client_id:CID,code_verifier:LS.get('ver')})}catch(e){note("No s'ha pogut connectar Spotify. Torneu-ho a provar.")}}
 function loadSDK(){if(player||!tok)return;
-  window.onSpotifyWebPlaybackSDKReady=()=>{player=new Spotify.Player({name:'Reus, París, Londres (joc)',getOAuthToken:cb=>{access().then(a=>a&&cb(a))},volume:0.9});
+  window.onSpotifyWebPlaybackSDKReady=()=>{player=new Spotify.Player({name:'Reus, París, Londres (joc)',volume:VOL_HI,getOAuthToken:cb=>{access().then(a=>a&&cb(a))}});
     player.addListener('ready',({device_id})=>{dev=device_id;window.__spOK=true;render()});
     player.addListener('not_ready',()=>{dev=null;window.__spOK=false;render()});
     player.addListener('authentication_error',()=>{tok=null;LS.del('tok');dev=null;window.__spOK=false;render();note('Torneu a connectar Spotify.')});
@@ -997,8 +997,10 @@ function loadSDK(){if(player||!tok)return;
     player.connect()};
   const sc=document.createElement('script');sc.src='https://sdk.scdn.co/spotify-player.js';document.head.appendChild(sc)}
 // Volum: alt mentre sona la cançó; més baix després del resultat; molt baix mentre parla la veu
-const VOL_HI=1,VOL_LO=1,VOL_DUCK=0.07;let volBase=VOL_HI,volNow=VOL_HI,volTm=null,ducked=false;
-function ramp(to){clearInterval(volTm);const from=volNow,n=3;let k=0;const st=()=>{k++;volNow=from+(to-from)*k/n;try{player&&player.setVolume(Math.max(0.01,volNow))}catch(e){}if(k>=n)clearInterval(volTm)};st();volTm=setInterval(st,40)}
+let VOL_HI=0.6,VOL_LO=0.6,VOL_DUCK=0.3;try{const v=+localStorage.getItem('rpl_mvol');if(v>=0.1&&v<=1){VOL_HI=v;VOL_DUCK=v/2}}catch(e){}
+document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(document.activeElement?.tagName||''))return;if(e.key!=='+'&&e.key!=='-')return;VOL_HI=Math.round(Math.min(1,Math.max(0.1,VOL_HI+(e.key==='+'?0.1:-0.1)))*10)/10;VOL_DUCK=VOL_HI/2;try{localStorage.setItem('rpl_mvol',VOL_HI)}catch(_){}if(!ducked){volBase=VOL_HI;ramp(VOL_HI)}
+  const t=document.getElementById('sptoast');if(t){t.textContent='🎵 Volum de la música: '+Math.round(VOL_HI*100)+'%';t.classList.add('on');clearTimeout(window.__vt);window.__vt=setTimeout(()=>t.classList.remove('on'),1500)}});let volBase=VOL_HI,volNow=VOL_HI,volTm=null,ducked=false;
+function ramp(to){clearInterval(volTm);const from=volNow,n=to>from?12:5;let k=0;const st=()=>{k++;volNow=from+(to-from)*k/n;try{player&&player.setVolume(Math.max(0.01,volNow))}catch(e){}if(k>=n)clearInterval(volTm)};st();volTm=setInterval(st,50)}
 window.__duck=on=>{if(!player)return;ducked=on;ramp(on?VOL_DUCK:(volBase=VOL_HI))};
 window.__musicLow=()=>{};window.__isDucked=()=>ducked;
 window.__spIntro=async hs=>{try{player&&player.activateElement&&await player.activateElement()}catch(e){}const uris=[].concat(hs).filter(h=>h&&h.startsWith('spotify:track:'));if(!uris.length)return;volBase=VOL_HI;ducked=!!(window.__talking&&window.__talking());ramp(ducked?VOL_DUCK:VOL_HI);
