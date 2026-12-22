@@ -560,12 +560,16 @@ function langRx(){if(LRX)return LRX;const ws=[];DB.forEach(d=>{[d.t,...d.a.split
   ws.sort((a,b)=>b.length-a.length);LRX=new RegExp('(?<![\\p{L}\\d])('+ws.map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![\\p{L}\\d])','gu');return LRX}
 function splitLang(t){const out=[];let last=0;const rx=langRx();rx.lastIndex=0;let m;while((m=rx.exec(t))){if(m.index>last)out.push({t:t.slice(last,m.index),l:'ca'});out.push({t:m[0],l:LMAP[m[0]]});last=m.index+m[0].length}if(last<t.length)out.push({t:t.slice(last),l:'ca'});
   const res=[];out.forEach(x=>{if(!/[\p{L}\d]/u.test(x.t)){if(res.length)res[res.length-1].t+=x.t;return}const p=res[res.length-1];if(p&&p.l===x.l)p.t+=x.t;else res.push({...x})});return res}
+// Volums: mentre parla la veu, la música baixa; quan acaba, torna a pujar. No es fia de speechSynthesis.speaking (de vegades es queda encallat)
+let TALK=false,TALKT=0,TGEN=0;window.__talking=()=>TALK;
+function bgDuck(on){try{if(BG)BG.m.gain.setTargetAtTime(on?.025:.09,AC.currentTime,.15)}catch(e){}}
+function talkOn(txt){TGEN++;TALK=true;TALKT=Date.now()+2500+String(txt||'').length*95;window.__duck&&window.__duck(true);bgDuck(true);return TGEN}
+function talkOff(g){if(g!=null&&g!==TGEN)return;TALK=false;setTimeout(()=>{if(!TALK){window.__duck&&window.__duck(false);bgDuck(false)}},200)}
 function say(t){try{if(!t||!window.speechSynthesis)return;speechSynthesis.cancel();const segs=splitLang(String(t).replace(/[«»]/g,''));
-  const bgd=on=>{try{if(BG)BG.m.gain.setTargetAtTime(on?.025:.09,AC.currentTime,.15)}catch(e){}};const end=()=>setTimeout(()=>{if(!speechSynthesis.speaking&&!speechSynthesis.pending){window.__duck&&window.__duck(false);bgd(false)}},300);
-  window.__duck&&window.__duck(true);bgd(true);
-  segs.forEach((sg,i)=>{const u=new SpeechSynthesisUtterance(sg.t),v=sg.l==='en'?VEN:sg.l==='es'?VES:VOX;if(v){u.voice=v;u.lang=v.lang}else u.lang=sg.l==='en'?'en-GB':sg.l==='es'?'es-ES':'ca-ES';u.rate=sg.l==='ca'?1.25:1.1;u.pitch=sg.l==='ca'?1.1:1;if(i===segs.length-1){u.onend=end;u.onerror=end}speechSynthesis.speak(u)})}catch(e){}}
-// Si la veu s'ha quedat callada, la música torna al volum normal
-setInterval(()=>{try{if(window.__isDucked&&window.__isDucked()&&!speechSynthesis.speaking&&!speechSynthesis.pending)window.__duck(false)}catch(e){}},1500);
+  const g=talkOn(t),end=()=>talkOff(g);
+  segs.forEach((sg,i)=>{const u=new SpeechSynthesisUtterance(sg.t),v=sg.l==='en'?VEN:sg.l==='es'?VES:VOX;if(v){u.voice=v;u.lang=v.lang}else u.lang=sg.l==='en'?'en-GB':sg.l==='es'?'es-ES':'ca-ES';u.volume=1;u.rate=sg.l==='ca'?1.25:1.1;u.pitch=sg.l==='ca'?1.1:1;if(i===segs.length-1){u.onend=end;u.onerror=end}speechSynthesis.speak(u)})}catch(e){}}
+// Xarxa de seguretat: si la veu ja hauria d'haver acabat, la música torna al volum normal
+setInterval(()=>{try{if(TALK&&Date.now()>TALKT)talkOff();if(!TALK&&window.__isDucked&&window.__isDucked())window.__duck(false)}catch(e){}},700);
 // Lectura en veu alta de cada joc (mai les respostes)
 let lastRead='',RK='';const deA=x=>/^[aeiouàèéíòóúhAEIOUÀÈÉÍÒÓÚH]/.test(x)?"d'"+x:'de '+x;const RD=['Atenció!','Som-hi!','Vinga!','Aquí la teniu!'];const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const qx=sel=>[...document.querySelectorAll('#stage '+sel)].map(x=>x.innerText.replace(/\s+/g,' ').trim()).filter(Boolean);
@@ -618,15 +622,15 @@ function intro(){let A=null;try{A=AC=AC||new (window.AudioContext||window.webkit
   if(sp){const hs=[song,song,song,song,song].map(x=>(yt(sq(x[0],x[1])).match(/href="([^"]*)"/)||[])[1]);window.__introSong=true;window.__spIntro(hs)}
   const EM=['🎶','🎤','🎄','⭐','🎺','🥁','🐶'];let bt=0;const beat=setInterval(()=>{ov.classList.toggle('bt');if(bt++%2===0){const e=document.createElement('span');e.className='iem';e.textContent=EM[bt%EM.length];e.style.left=(8+Math.random()*84)+'vw';ov.appendChild(e);setTimeout(()=>e.remove(),1800)}},420);
   const bark=()=>{if(!A)return;const t=A.currentTime;[0,.2].forEach(o=>{const s=A.createOscillator(),g=A.createGain(),f=A.createBiquadFilter(),tt=t+o;s.type='sawtooth';s.frequency.setValueAtTime(560,tt);s.frequency.exponentialRampToValueAtTime(270,tt+.12);f.type='bandpass';f.frequency.value=950;f.Q.value=2.5;g.gain.setValueAtTime(.0001,tt);g.gain.exponentialRampToValueAtTime(.6,tt+.015);g.gain.exponentialRampToValueAtTime(.001,tt+.14);s.connect(f).connect(g).connect(A.destination);s.start(tt);s.stop(tt+.16)})};
-  const fin=()=>{if(done)return;done=true;tm.forEach(clearTimeout);clearInterval(beat);try{speechSynthesis.cancel()}catch(e){}if(sp){window.__introSong=true;(window.__musicMid||window.__musicLow||(()=>{}))()}ov.style.transition='opacity .5s';ov.style.opacity='0';setTimeout(()=>{ov.remove();try{ambient();readScreen()}catch(e){}},550);document.removeEventListener('keydown',kd,true)};
+  const fin=()=>{if(done)return;done=true;tm.forEach(clearTimeout);clearInterval(beat);try{speechSynthesis.cancel()}catch(e){}talkOff();if(sp){window.__introSong=true;(window.__musicMid||window.__musicLow||(()=>{}))()}ov.style.transition='opacity .5s';ov.style.opacity='0';setTimeout(()=>{ov.remove();try{ambient();readScreen()}catch(e){}},550);document.removeEventListener('keydown',kd,true)};
   const kd=e=>{if(e.key==='Escape'||e.key===' '||e.key==='Enter'){e.preventDefault();e.stopPropagation();fin()}};document.addEventListener('keydown',kd,true);
   ov.querySelector('.isk').addEventListener('click',fin);
-  const line=()=>{if(done)return;if(k>=INTRO.length){window.__duck&&window.__duck(false);later(()=>{try{fanfare()}catch(e){}},sp?1200:0);later(fin,sp?2600:1700);return}
+  const line=()=>{if(done)return;if(k>=INTRO.length){talkOff();later(()=>{try{fanfare()}catch(e){}},sp?1200:0);later(fin,sp?2600:1700);return}
     const [txt,cls]=INTRO[k++];L.className='il'+(cls?' '+cls:'');L.textContent=txt;void L.offsetWidth;
-    let ok=false;const nx=()=>{if(ok)return;ok=true;if(cls==='dog'){bark();later(line,800)}else later(line,350)};
+    let ok=false,tg=0;const nx=()=>{if(ok)return;ok=true;talkOff(tg);if(cls==='dog'){bark();later(line,800)}else later(line,350)};
     if(!window.speechSynthesis){later(nx,1800);return}
-    const u=new SpeechSynthesisUtterance(txt);if(VOX){u.voice=VOX;u.lang=VOX.lang}else u.lang='ca-ES';u.rate=1.25;u.pitch=1.2;u.onend=nx;u.onerror=nx;later(nx,6000);
-    window.__duck&&window.__duck(true);speechSynthesis.cancel();speechSynthesis.speak(u)};
+    const u=new SpeechSynthesisUtterance(txt);if(VOX){u.voice=VOX;u.lang=VOX.lang}else u.lang='ca-ES';u.volume=1;u.rate=1.25;u.pitch=1.2;u.onend=nx;u.onerror=nx;later(nx,6000);
+    speechSynthesis.cancel();tg=talkOn(txt);speechSynthesis.speak(u)};
   later(line,sp?3500:600)}
 function winFx(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;[523,659,784,1047,1319,1568].forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;const s=t+i*.07;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.2,s+.015);g.gain.exponentialRampToValueAtTime(.001,s+(i===5?.8:.25));o.connect(g).connect(AC.destination);o.start(s);o.stop(s+.9)})}catch(e){}}
 function failFx(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;[392,370,349,330].forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain(),s=t+i*.24,l=i===3?.7:.22;o.type='sawtooth';o.frequency.setValueAtTime(f,s);if(i===3)o.frequency.linearRampToValueAtTime(f*.94,s+l);g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.09,s+.02);g.gain.exponentialRampToValueAtTime(.001,s+l);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+l+.05)})}catch(e){}}
