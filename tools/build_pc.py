@@ -235,8 +235,8 @@ function loadSDK(){if(player||!tok)return;
     player.connect()};
   const sc=document.createElement('script');sc.src='https://sdk.scdn.co/spotify-player.js';document.head.appendChild(sc)}
 // Volum: alt mentre sona la cançó; més baix després del resultat; molt baix mentre parla la veu
-let VOL_HI=0.6,VOL_LO=0.6,VOL_DUCK=0.3;try{const v=+localStorage.getItem('rpl_mvol');if(v>=0.1&&v<=1){VOL_HI=v;VOL_DUCK=v/2}}catch(e){}
-document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(document.activeElement?.tagName||''))return;if(e.key!=='+'&&e.key!=='-')return;VOL_HI=Math.round(Math.min(1,Math.max(0.1,VOL_HI+(e.key==='+'?0.1:-0.1)))*10)/10;VOL_DUCK=VOL_HI/2;try{localStorage.setItem('rpl_mvol',VOL_HI)}catch(_){}if(!ducked){volBase=VOL_HI;ramp(VOL_HI)}
+let VOL_HI=0.6,VOL_LO=0.6,VOL_DUCK=0.2;try{const v=+localStorage.getItem('rpl_mvol');if(v>=0.1&&v<=1){VOL_HI=v;VOL_DUCK=v/3}}catch(e){}
+document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(document.activeElement?.tagName||''))return;if(e.key!=='+'&&e.key!=='-')return;VOL_HI=Math.round(Math.min(1,Math.max(0.1,VOL_HI+(e.key==='+'?0.1:-0.1)))*10)/10;VOL_DUCK=VOL_HI/3;try{localStorage.setItem('rpl_mvol',VOL_HI)}catch(_){}if(!ducked){volBase=VOL_HI;ramp(VOL_HI)}
   const t=document.getElementById('sptoast');if(t){t.textContent='🎵 Volum de la música: '+Math.round(VOL_HI*100)+'%';t.classList.add('on');clearTimeout(window.__vt);window.__vt=setTimeout(()=>t.classList.remove('on'),1500)}});let volBase=VOL_HI,volNow=VOL_HI,volTm=null,ducked=false;
 function ramp(to){clearInterval(volTm);const from=volNow,n=to>from?12:5;let k=0;const st=()=>{k++;volNow=from+(to-from)*k/n;try{player&&player.setVolume(Math.max(0.01,volNow))}catch(e){}if(k>=n)clearInterval(volTm)};st();volTm=setInterval(st,50)}
 window.__duck=on=>{if(!player)return;ducked=on;ramp(on?VOL_DUCK:(volBase=VOL_HI))};
