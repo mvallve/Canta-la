@@ -241,16 +241,17 @@ document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(document.active
 function ramp(to){clearInterval(volTm);const from=volNow,n=to>from?12:5;let k=0;const st=()=>{k++;volNow=from+(to-from)*k/n;try{player&&player.setVolume(Math.max(0.01,volNow))}catch(e){}if(k>=n)clearInterval(volTm)};st();volTm=setInterval(st,50)}
 window.__duck=on=>{if(!player)return;ducked=on;ramp(on?VOL_DUCK:(volBase=VOL_HI))};
 window.__musicLow=()=>{};window.__isDucked=()=>ducked;
-window.__spIntro=async hs=>{try{player&&player.activateElement&&await player.activateElement()}catch(e){}const uris=[].concat(hs).filter(h=>h&&h.startsWith('spotify:track:'));if(!uris.length)return;volBase=VOL_HI;ducked=!!(window.__talking&&window.__talking());ramp(ducked?VOL_DUCK:VOL_HI);
+window.__spIntro=async hs=>{spAct=true;try{player&&player.activateElement&&await player.activateElement()}catch(e){}const uris=[].concat(hs).filter(h=>h&&h.startsWith('spotify:track:'));if(!uris.length)return;volBase=VOL_HI;ducked=!!(window.__talking&&window.__talking());ramp(ducked?VOL_DUCK:VOL_HI);
   try{await api('/me/player/play?device_id='+encodeURIComponent(dev),{method:'PUT',body:JSON.stringify({uris})})}catch(e){}};
 window.__musicMid=()=>{};
 window.__spIntroEnd=()=>{volBase=VOL_HI;ducked=false;clearInterval(volTm);const from=volNow;let k=0;volTm=setInterval(()=>{k++;volNow=from*(1-k/12);try{player&&player.setVolume(Math.max(0.01,volNow))}catch(e){}if(k>=12){clearInterval(volTm);pause().then(()=>{volNow=VOL_HI;try{player&&player.setVolume(VOL_HI)}catch(e){}})}},80)};
-async function play(h){try{player&&player.activateElement&&await player.activateElement()}catch(e){}volBase=VOL_HI;ducked=!!(window.__talking&&window.__talking());ramp(ducked?VOL_DUCK:VOL_HI);
+async function play(h){spAct=true;try{player&&player.activateElement&&await player.activateElement()}catch(e){}volBase=VOL_HI;ducked=!!(window.__talking&&window.__talking());ramp(ducked?VOL_DUCK:VOL_HI);
   let uri=null;if(h.startsWith('spotify:track:'))uri=h;
   else if(h.startsWith('spotify:search:')){const j=await api('/search?'+new URLSearchParams({q:decodeURIComponent(h.slice(15)),type:'track',limit:'1'}));uri=j&&j.tracks&&j.tracks.items&&j.tracks.items[0]&&j.tracks.items[0].uri}
   if(!uri)throw new Error('no uri');
   await api('/me/player/play?device_id='+encodeURIComponent(dev),{method:'PUT',body:JSON.stringify({uris:[uri]})})}
-async function pause(){try{await api('/me/player/pause?device_id='+encodeURIComponent(dev),{method:'PUT'})}catch(e){}}
+let spAct=false;window.__spActive=()=>spAct&&!!window.__spOK;
+async function pause(){spAct=false;try{await api('/me/player/pause?device_id='+encodeURIComponent(dev),{method:'PUT'})}catch(e){}}
 pill.addEventListener('click',()=>{try{player&&player.activateElement&&player.activateElement()}catch(e){}
   if(!tok){login();return}
   if(dev){if(ask){try{player.disconnect()}catch(e){}tok=null;LS.del('tok');dev=null;player=null;window.__spOK=false;ask=false;render()}else{ask=true;render();setTimeout(()=>{ask=false;render()},4000)}}});
@@ -262,7 +263,8 @@ document.addEventListener('click',e=>{if(!window.__spOK)return;
   play(h).catch(()=>note(`No s'ha pogut posar la cançó. <a href="${h}">Obre-la a l'app</a>`));
 },true);
 // En girar la ruleta, la música s'atura
-document.addEventListener('click',e=>{if(window.__spOK&&e.target.closest&&e.target.closest('#gSpin,#hub'))pause()},true);
+// La música continua mentre gira la ruleta; s'atura quan l'agulla cau en un joc
+window.__spPause=()=>{if(window.__spOK)pause()};window.__spPlayH=h=>{if(window.__spOK)play(h).catch(()=>{})};
 // Trivial: si la pregunta parla d'un grup o d'una cançó, la música comença sola
 window.__karaSP=true; // amb Spotify connectat, el karaoke sona per Spotify (sense anuncis)
 let lastAuto=null,karaSeen=false,lastKar=null;
