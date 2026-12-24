@@ -248,9 +248,10 @@ window.__spIntro=async hs=>{spAct=true;try{player&&player.activateElement&&await
   try{await api('/me/player/play?device_id='+encodeURIComponent(dev),{method:'PUT',body:JSON.stringify({uris})})}catch(e){}};
 window.__musicMid=()=>{};
 window.__spIntroEnd=()=>{volBase=VOL_HI;ducked=false;clearInterval(volTm);const from=volNow;let k=0;volTm=setInterval(()=>{k++;volNow=from*(1-k/12);try{player&&player.setVolume(Math.max(0.01,volNow))}catch(e){}if(k>=12){clearInterval(volTm);pause().then(()=>{volNow=VOL_HI;try{player&&player.setVolume(VOL_HI)}catch(e){}})}},80)};
+const UC={};async function resolveUri(h){if(h.startsWith('spotify:track:'))return h;if(UC[h])return UC[h];
+  if(h.startsWith('spotify:search:')){const j=await api('/search?'+new URLSearchParams({q:decodeURIComponent(h.slice(15)),type:'track',limit:'1'}));const u=j&&j.tracks&&j.tracks.items&&j.tracks.items[0]&&j.tracks.items[0].uri;if(u)UC[h]=u;return u}return null}
 let curH='';async function play(h,force){if(h===curH&&spAct&&!force)return;curH=h;spAct=true;try{player&&player.activateElement&&await player.activateElement()}catch(e){}volBase=norm();ducked=!!(window.__talking&&window.__talking());ramp(ducked?VOL_DUCK:volBase);
-  let uri=null;if(h.startsWith('spotify:track:'))uri=h;
-  else if(h.startsWith('spotify:search:')){const j=await api('/search?'+new URLSearchParams({q:decodeURIComponent(h.slice(15)),type:'track',limit:'1'}));uri=j&&j.tracks&&j.tracks.items&&j.tracks.items[0]&&j.tracks.items[0].uri}
+  const uri=await resolveUri(h);
   if(!uri)throw new Error('no uri');
   await api('/me/player/play?device_id='+encodeURIComponent(dev),{method:'PUT',body:JSON.stringify({uris:[uri]})})}
 let spAct=false;window.__spActive=()=>spAct&&!!window.__spOK;
@@ -274,9 +275,9 @@ let lastAuto=null,karaSeen=false,lastKar=null;
 new MutationObserver(()=>{const k=!!document.querySelector('#stage .kara iframe');if(k&&!karaSeen&&window.__spOK)pause();karaSeen=k;
   const au=document.querySelector('#stage a[data-auto]');if(au&&window.__spOK)play(au.getAttribute('href')).catch(()=>{});
   const ka=document.querySelector('#stage a[data-karsp]');if(!ka)lastKar=null;else if(window.__spOK&&ka.getAttribute('href')!==lastKar){lastKar=ka.getAttribute('href');const hk=lastKar;
-    if(ka.hasAttribute('data-tw')){const t0=Date.now(),still=()=>{const x=document.querySelector('#stage a[data-karsp]');return x&&x.getAttribute('href')===hk};
+    if(ka.hasAttribute('data-tw')){resolveUri(hk).catch(()=>{});const t0=Date.now(),still=()=>{const x=document.querySelector('#stage a[data-karsp]');return x&&x.getAttribute('href')===hk};
       // Duel: primer s'acaba de llegir el repte i després comença la cançó
-      const w=()=>{if(!still())return;const tk=window.__talking&&window.__talking();if((Date.now()-t0<1500||tk)&&Date.now()-t0<40000){setTimeout(w,250);return}setTimeout(()=>{if(!still())return;try{window.__duelGo&&window.__duelGo()}catch(e){}play(hk,true).catch(()=>{})},400)};setTimeout(w,250)}
+      const w=()=>{if(!still())return;const tk=window.__talking&&window.__talking();if((Date.now()-t0<1500||tk)&&Date.now()-t0<40000){setTimeout(w,80);return}try{window.__duelGo&&window.__duelGo()}catch(e){}play(hk,true).catch(()=>{})};setTimeout(w,80)}
     else play(hk,true).catch(()=>{})}
   const a=document.querySelector('#stage a[data-tmus]'),q=document.querySelector('#stage .q3');
   if(!a||!q){lastAuto=null;return}
