@@ -308,7 +308,9 @@ let hasTok=false;try{hasTok=!!localStorage.getItem('sp_tok')}catch(e){}
 const sp=L.querySelector('.lsp');const upd=()=>{if(!L.isConnected)return;sp.textContent=hasTok&&!window.__spOK?'Connectant Spotify…':'';if(hasTok&&!window.__spOK)setTimeout(upd,400)};upd();
 const start=()=>{if(!L.isConnected)return;fs();try{window.AC&&window.AC.resume&&window.AC.resume()}catch(e){}
   L.remove();const b=document.getElementById('heroGo');if(b)b.click()};
-L.addEventListener('click',start);addEventListener('keydown',e=>{if(L.isConnected&&(e.key===' '||e.key==='Enter')){e.preventDefault();e.stopPropagation();start()}},true);
+L.addEventListener('click',start);
+// Si Edge té permès la pantalla completa automàtica per a aquest lloc, comença sol sense prémer res
+try{const p=document.documentElement.requestFullscreen({navigationUI:'hide'});p&&p.then&&p.then(()=>setTimeout(start,300)).catch(()=>{})}catch(e){}addEventListener('keydown',e=>{if(L.isConnected&&(e.key===' '||e.key==='Enter')){e.preventDefault();e.stopPropagation();start()}},true);
 // Si mai se surt de la pantalla completa, la primera tecla la torna a posar
 addEventListener('keydown',e=>{if(!L.isConnected&&e.key!=='Escape'&&e.key!=='F11')fs()},true);
 }
