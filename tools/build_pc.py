@@ -140,7 +140,7 @@ let karaHalf=false;
 document.addEventListener('fullscreenchange',()=>{if(!isFs()&&karaHalf){karaHalf=false;halfL();setTimeout(halfL,250);setTimeout(halfL,700)}});
 new MutationObserver(()=>{const k=!!document.querySelector('#stage .kspot,#stage .kara');
   if(k&&!karaFsOff){karaFsOff=true;karaHalf=true;if(isFs())document.exitFullscreen().catch(()=>{});else{karaHalf=false;halfL()}}}).observe(document.getElementById('stage'),{childList:true,subtree:true});
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#gOk,#gOk1,#gKo');
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#gOk,#gOk1,#gKo,[data-dw]');
   if(b&&karaFsOff&&document.querySelector('#stage .kspot,#stage .kara')){karaFsOff=false;goFs()}},true);
 // Dreceres de teclat
 const vis=el=>el&&el.offsetParent!==null;
