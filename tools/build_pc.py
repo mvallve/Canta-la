@@ -267,7 +267,7 @@ document.addEventListener('click',e=>{if(!window.__spOK)return;
 },true);
 // En girar la ruleta, la música s'atura
 // La música continua mentre gira la ruleta; s'atura quan l'agulla cau en un joc
-window.__spPause=()=>{if(window.__spOK)pause()};window.__spPlayH=h=>{if(window.__spOK)play(h).catch(()=>{})};
+window.__spPause=()=>{if(window.__spOK)pause()};window.__spActivate=()=>{try{player&&player.activateElement&&player.activateElement()}catch(e){}};window.__spPlayH=h=>{if(window.__spOK)play(h).catch(()=>{})};
 // Trivial: si la pregunta parla d'un grup o d'una cançó, la música comença sola
 window.__karaSP=true; // amb Spotify connectat, el karaoke sona per Spotify (sense anuncis)
 let lastAuto=null,karaSeen=false,lastKar=null;
@@ -310,8 +310,9 @@ L.innerHTML='<div class="lst"></div><div class="lr">Reus</div><div class="lrow">
 document.body.appendChild(L);
 let hasTok=false;try{hasTok=!!localStorage.getItem('sp_tok')}catch(e){}
 const sp=L.querySelector('.lsp');const upd=()=>{if(!L.isConnected)return;sp.textContent=hasTok&&!window.__spOK?'Connectant Spotify…':'';if(hasTok&&!window.__spOK)setTimeout(upd,400)};upd();
-const start=()=>{if(!L.isConnected)return;fs();try{window.AC&&window.AC.resume&&window.AC.resume()}catch(e){}
-  L.remove();const b=document.getElementById('heroGo');if(b)b.click()};
+let going=false;const start=()=>{if(!L.isConnected||going)return;going=true;fs();try{window.AC&&window.AC.resume&&window.AC.resume()}catch(e){}try{window.__spActivate&&window.__spActivate()}catch(e){}
+  // Si Spotify s'està connectant, s'espera (fins a 8 s) perquè la presentació soni amb «Reus»
+  const t0=Date.now(),go=()=>{if(hasTok&&!window.__spOK&&Date.now()-t0<8000){L.querySelector('.lgo').textContent='Un moment…';setTimeout(go,250);return}L.remove();const b=document.getElementById('heroGo');if(b)b.click()};go()};
 L.addEventListener('click',start);
 // Si Edge té permès la pantalla completa automàtica per a aquest lloc, comença sol sense prémer res
 try{const p=document.documentElement.requestFullscreen({navigationUI:'hide'});p&&p.then&&p.then(()=>setTimeout(start,300)).catch(()=>{})}catch(e){}addEventListener('keydown',e=>{if(L.isConnected&&(e.key===' '||e.key==='Enter')){e.preventDefault();e.stopPropagation();start()}},true);
