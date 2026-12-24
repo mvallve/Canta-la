@@ -609,7 +609,10 @@ function buildPool(f){if(!f)return POOL=null;const E=f.era||'X',Lg=f.lang||'X',P
 const IT=id=>(POOL&&POOL[id])||R.find(x=>x.id===id).items;
 const MINIT=Math.min(...['emojis','qui','trivial','reptes'].map(k=>IT(k).length));
 const ttlOf=(id,x)=>{const q=v=>(String(v).match(/«([^»]+)»/)||[])[1];try{if(id==='songs')return x[0];if(id==='emojis')return x[2];if(id==='qui')return x[0];if(id==='trivial')return q(x[0])||x[1][x[2]];if(id==='reptes')return q(x)}catch(e){}return''};
-const lastPlayed=(id,o)=>{let P=[];try{P=JSON.parse(localStorage.getItem('rpl_played')||'[]')}catch(e){}if(!P.length)return o;const set=new Set(P),L=id==='songs'?LSG():IT(id),a=[],b=[];o.forEach(i=>(set.has(String(ttlOf(id,L[i])||'').toLowerCase())?b:a).push(i));return[...a,...b]};
+// Ordre: primer les prioritàries no sonades, després les prioritàries ja sonades (les més antigues primer), després la resta igual
+const lastPlayed=(id,o)=>{let P=[];try{P=JSON.parse(localStorage.getItem('rpl_played')||'[]')}catch(e){}if(!P.length)return o;const rk=new Map(P.map((t,i)=>[t,i])),L=id==='songs'?LSG():IT(id),mm=POOL&&POOL.meta&&POOL.meta[id],pri=i=>!!(mm&&mm[i]&&mm[i].p);
+  const B={pu:[],pp:[],nu:[],np:[]};o.forEach(i=>{const r=rk.get(String(ttlOf(id,L[i])||'').toLowerCase());(pri(i)?(r==null?B.pu:B.pp):(r==null?B.nu:B.np)).push([i,r])});
+  const byR=x=>x.sort((a,b)=>a[1]-b[1]);return[...B.pu,...byR(B.pp),...B.nu,...byR(B.np)].map(x=>x[0])};
 const pshuf=(id,n)=>lastPlayed(id,pshuf0(id,n));
 const pshuf0=(id,n)=>{const mm=POOL&&POOL.meta&&POOL.meta[id];if(mm&&mm.length===n)return wOrder(mm,POOL.cfg);const k=POOL&&POOL.np&&POOL.np[id];if(!k||k>=n)return shuf(n);return[...shuf(k),...shuf(n-k).map(x=>x+k)]};
 const shuf=n=>{const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
