@@ -257,10 +257,12 @@ async function play(h){if(h===curH&&spAct)return;curH=h;spAct=true;const my=++pS
     if(my!==pSeq)return;if(!uri)await new Promise(r=>setTimeout(r,600))}
   if(!uri)throw new Error('no uri');
   // Torna-ho a provar fins que Spotify sona de veritat la cançó demanada (si mentrestant se n'ha demanat una altra, plega)
-  for(let a=0;a<4;a++){if(my!==pSeq)return;
-    try{await api('/me/player/play?device_id='+encodeURIComponent(dev),{method:'PUT',body:JSON.stringify({uris:[uri]})})}catch(e){}
-    await new Promise(r=>setTimeout(r,1300));if(my!==pSeq)return;
-    const now=await trackNow();if(now&&now.includes(uri))return;if(!now&&a>=1)return}
+  // Només es torna a demanar si, passats uns segons, Spotify sona clarament una altra cançó (així no es reinicia la cançó i la lletra no es desincronitza)
+  for(let a=0;a<3;a++){if(my!==pSeq)return;let ok=false;
+    try{await api('/me/player/play?device_id='+encodeURIComponent(dev),{method:'PUT',body:JSON.stringify({uris:[uri]})});ok=true}catch(e){}
+    if(!ok){await new Promise(r=>setTimeout(r,800));continue}
+    for(let w=0;w<6;w++){await new Promise(r=>setTimeout(r,500));if(my!==pSeq)return;const now=await trackNow();if(now&&now.includes(uri))return}
+    const now=await trackNow();if(!now)return}
 }
 let spAct=false;window.__spActive=()=>spAct&&!!window.__spOK;
 async function pause(){spAct=false;curH='';pSeq++;try{await api('/me/player/pause?device_id='+encodeURIComponent(dev),{method:'PUT'})}catch(e){}}
@@ -285,7 +287,7 @@ new MutationObserver(()=>{const k=!!document.querySelector('#stage .kara iframe'
   const ka=document.querySelector('#stage a[data-karsp]');if(!ka)lastKar=null;else if(window.__spOK&&ka.getAttribute('href')!==lastKar){lastKar=ka.getAttribute('href');const hk=lastKar;
     if(ka.hasAttribute('data-tw')){const t0=Date.now(),still=()=>{const x=document.querySelector('#stage a[data-karsp]');return x&&x.getAttribute('href')===hk};
       // Duel: primer s'acaba de llegir el repte i després comença la cançó
-      const w=()=>{if(!still())return;const tk=window.__talking&&window.__talking();if((Date.now()-t0<1500||tk)&&Date.now()-t0<40000){setTimeout(w,250);return}setTimeout(()=>{if(still())play(hk).catch(()=>{})},500)};setTimeout(w,250)}
+      const w=()=>{if(!still())return;const tk=window.__talking&&window.__talking();if((Date.now()-t0<1500||tk)&&Date.now()-t0<40000){setTimeout(w,250);return}setTimeout(()=>{if(!still())return;try{window.__duelGo&&window.__duelGo()}catch(e){}play(hk).catch(()=>{})},400)};setTimeout(w,250)}
     else play(hk).catch(()=>{})}
   const a=document.querySelector('#stage a[data-tmus]'),q=document.querySelector('#stage .q3');
   if(!a||!q){lastAuto=null;return}
