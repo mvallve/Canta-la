@@ -196,6 +196,7 @@ SP_JS = r"""
 <style>
 #sppill{position:fixed;right:2.5vw;top:1.6vh;z-index:40;font:700 15px Archivo,sans-serif;padding:8px 16px;border-radius:999px;background:#1a1210;color:#fbf3e4;border:2px solid #1f9d55;min-height:0;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.3)}
 #sppill.ok{background:#1f9d55;color:#fff}
+#sppill.ok,#sppill.wait,body:not(.supl) #sppill{display:none!important}
 body.spok a[data-tmus]{display:none!important}#sppill.wait{opacity:.8}
 </style>
 <script>

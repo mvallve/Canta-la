@@ -110,6 +110,9 @@ body.xmbody .prog,body.xmbody .goal{color:#e9dcc4}body.xmbody .prog em{color:#f6
 @media(max-width:640px){.tcards.rnd,.big.xm .choice{width:100%;justify-self:stretch}.tcards.rnd .tcard{width:38vw}.big.xm .choice button{width:38vw}.big.xm .choice{gap:10px 14px}}
 .tcards.rnd .tcard{width:clamp(150px,24vw,260px)}
 @media(max-width:640px){body.xmbody .score{position:relative;top:0!important}.tcards.rnd .tcard.up{order:-1;flex:0 0 38vw;margin:0 calc(50% - 19vw)}.tcards.rnd .tcard{transform:none}}
+body.xmbody .big .xcorner{position:absolute!important;width:clamp(80px,12vw,170px)!important;aspect-ratio:1;top:20px;right:10px;z-index:1!important}
+@media(min-width:700px){body.xmbody .big .xcorner{position:fixed!important;top:24px;right:2.5vw;z-index:7!important}body.xmbody .score .wrap{padding-right:calc(2.5vw + 12vw + 10px)}}
+body.xmbody .big.xm{overflow:visible}@media(max-width:699px){body.xmbody .big .xcorner{top:-118px!important;right:4px!important;width:96px!important}}
 </style>
 </head>
 <body>
@@ -844,7 +847,7 @@ const mixUI=(kind)=>{const isL=kind==='wl',L=isL?LANGS.slice(0,3):ERAS.slice(0,3
  else if(G.g===5){const it=item(G,'karaoke');h+=`<div class="ch">Canteu «${esc(it[0])}»!</div><div class="turn">${esc(it[1])} · canteu per sobre del videoclip oficial</div>`+(G.done?'':`<div class="kara"><iframe src="https://www.youtube-nocookie.com/embed/${it[2]}?autoplay=1&rel=0&playsinline=1" title="Videoclip oficial: ${esc(it[0])}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`)+'<div class="turn">Jurat: la resta de la taula</div>';h+=G.done?res(G):'<div class="acts"><button id="gOk" class="ok">Molt bé (+2)</button><button id="gOk1" class="ok">Bé (+1)</button><button id="gKo" class="ko">No ha convençut (0)</button></div>'}
  if(G.done)h+=nextBtn(G);
  return h+'</div>'}
-let NXT=null;function stage(){try{stage0();document.body.classList.toggle('xmbody',S.view==='joc');clearTimeout(NXT);if(document.querySelector('#gNext[hidden],#gPlay[hidden]'))NXT=setTimeout(()=>document.querySelectorAll('#gNext[hidden],#gPlay[hidden]').forEach(b=>b.hidden=false),15000);try{readScreen();ambient()}catch(_){}}catch(e){console.error(e);S.G={phase:'setup'};S.teams.forEach(t=>t.p=0);S.view='joc';try{save()}catch(_){}try{teams()}catch(_){}stage0()}}
+let NXT=null;function stage(){try{stage0();document.body.classList.toggle('xmbody',S.view==='joc');document.body.classList.toggle('supl',S.view!=='joc'||(S.G.phase==='setup'&&(S.su||'pl')==='pl'));clearTimeout(NXT);if(document.querySelector('#gNext[hidden],#gPlay[hidden]'))NXT=setTimeout(()=>document.querySelectorAll('#gNext[hidden],#gPlay[hidden]').forEach(b=>b.hidden=false),15000);try{readScreen();ambient()}catch(_){}}catch(e){console.error(e);S.G={phase:'setup'};S.teams.forEach(t=>t.p=0);S.view='joc';try{save()}catch(_){}try{teams()}catch(_){}stage0()}}
 function stage0(){$('stage').innerHTML=S.view==='com'?`<div class="intro"><div><h2>Com es juga</h2><p>Les normes pas a pas, amb un exemple a cada pas.</p></div></div><ol class="how">${HOW.map(s=>`<li><b>${s[0]}</b><span>${s[1]}</span><em>${s[2]}</em></li>`).join('')}</ol>`:play()}
 function all(){teams();nav();stage()}
 function snap(){window.claude?.hot?.snapshot?.(()=>S);try{localStorage.setItem('cantala_state2',JSON.stringify({t:Date.now(),S}))}catch(e){}}
