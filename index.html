@@ -620,9 +620,11 @@ const IT=id=>(POOL&&POOL[id])||R.find(x=>x.id===id).items;
 const MINIT=Math.min(...['emojis','qui','trivial','reptes'].map(k=>IT(k).length));
 const ttlOf=(id,x)=>{const q=v=>(String(v).match(/«([^»]+)»/)||[])[1];try{if(id==='songs')return x[0];if(id==='emojis')return x[2];if(id==='qui')return x[0];if(id==='trivial')return q(x[0])||x[1][x[2]];if(id==='reptes')return q(x)}catch(e){}return''};
 // Ordre: primer les prioritàries no sonades, després les prioritàries ja sonades (les més antigues primer), després la resta igual
-const lastPlayed=(id,o)=>{let P=[];try{P=JSON.parse(localStorage.getItem('rpl_played')||'[]')}catch(e){}if(!P.length)return o;const rk=new Map(P.map((t,i)=>[t,i])),L=id==='songs'?LSG():IT(id),mm=POOL&&POOL.meta&&POOL.meta[id],pri=i=>!!(mm&&mm[i]&&mm[i].p);
+const lastPlayed=(id,o)=>{let P=[];try{P=JSON.parse(localStorage.getItem('rpl_played')||'[]')}catch(e){}const rk=new Map(P.map((t,i)=>[t,i])),L=id==='songs'?LSG():IT(id),mm=POOL&&POOL.meta&&POOL.meta[id],pri=i=>!!(mm&&mm[i]&&mm[i].p);
   const B={pu:[],pp:[],nu:[],np:[]};o.forEach(i=>{const r=rk.get(String(ttlOf(id,L[i])||'').toLowerCase());(pri(i)?(r==null?B.pu:B.pp):(r==null?B.nu:B.np)).push([i,r])});
-  const byR=x=>x.sort((a,b)=>a[1]-b[1]);return[...B.pu,...byR(B.pp),...B.nu,...byR(B.np)].map(x=>x[0])};
+  const byR=x=>x.sort((a,b)=>a[1]-b[1]);return mixPri([...B.pu,...byR(B.pp)].map(x=>x[0]),[...B.nu,...byR(B.np)].map(x=>x[0]))};
+// Barreja de prioritàries i noves segons la partida del dia: 1a partida 4+1, 2a partida 2+1, a partir de la 3a 1+1
+function mixPri(P,N){const k=GAMENO<=1?4:GAMENO===2?2:1,out=[];let i=0,j=0;while(i<P.length||j<N.length){for(let q=0;q<k&&i<P.length;q++)out.push(P[i++]);if(j<N.length)out.push(N[j++]);if(i>=P.length)while(j<N.length)out.push(N[j++])}return out}
 const pshuf=(id,n)=>lastPlayed(id,pshuf0(id,n));
 const pshuf0=(id,n)=>{const mm=POOL&&POOL.meta&&POOL.meta[id];if(mm&&mm.length===n)return wOrder(mm,POOL.cfg);const k=POOL&&POOL.np&&POOL.np[id];if(!k||k>=n)return shuf(n);return[...shuf(k),...shuf(n-k).map(x=>x+k)]};
 const shuf=n=>{const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -646,7 +648,8 @@ const save=()=>{try{localStorage.setItem('rockcat',JSON.stringify(S.teams))}catc
 const TN=i=>esc(S.teams[i]?.n||'');
 const kSkip=()=>{try{return JSON.parse(localStorage.getItem('cantala_kskip'))||[]}catch(e){return[]}};
 const GID=['emojis','qui','trivial','escolta','reptes','karaoke'];
-function newGame(target){buildPool(S.cfg);S.teams.forEach(t=>t.p=0);const o=shuf(S.teams.length);S.G={v2:1,phase:'order',ord:o,players:o,target,n:S.teams.length,t:0,v:0,ang:0,st:'spin',land:null,mult:1,g:-1,c:{emojis:0,qui:0,trivial:0,escolta:0,reptes:0,karaoke:0},o:{escolta:pshuf('songs',LSG().length),emojis:pshuf('emojis',IT('emojis').length),qui:pshuf('qui',IT('qui').length),trivial:pshuf('trivial',IT('trivial').length),reptes:pshuf('reptes',IT('reptes').length),karaoke:shuf(IT('karaoke').length)}};reset();save()}
+let GAMENO=1;function dayGame(){try{const d=new Date().toISOString().slice(0,10),o=JSON.parse(localStorage.getItem('rpl_day')||'{}'),n=(o.d===d?o.n||0:0)+1;localStorage.setItem('rpl_day',JSON.stringify({d,n}));return n}catch(e){return 1}}
+function newGame(target){GAMENO=dayGame();buildPool(S.cfg);S.teams.forEach(t=>t.p=0);const o=shuf(S.teams.length);S.G={v2:1,phase:'order',ord:o,players:o,target,n:S.teams.length,t:0,v:0,ang:0,st:'spin',land:null,mult:1,g:-1,c:{emojis:0,qui:0,trivial:0,escolta:0,reptes:0,karaoke:0},o:{escolta:pshuf('songs',LSG().length),emojis:pshuf('emojis',IT('emojis').length),qui:pshuf('qui',IT('qui').length),trivial:pshuf('trivial',IT('trivial').length),reptes:pshuf('reptes',IT('reptes').length),karaoke:shuf(IT('karaoke').length)}};reset();save()}
 function reset(){Object.assign(S.G,{kpick:null,helped:false,heard:false,heardE:false,hint:0,shown:false,done:false,win:false,pts:0,pick:null,drawn:false,sp:null,rival:null,dsong:null,escF:0,dgo:0,msg:''})}
 const cur=G=>G.players[G.t];
 const item=(G,id)=>{if(!G.o[id])G.o[id]=shuf(IT(id).length);if(G.c[id]==null)G.c[id]=0;return IT(id)[G.o[id][G.c[id]%IT(id).length]%IT(id).length]};
