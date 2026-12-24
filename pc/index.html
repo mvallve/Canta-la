@@ -742,7 +742,7 @@ let TALK=false,TALKT=0,TGEN=0;window.__talking=()=>TALK;
 function bgDuck(on){try{if(BG)BG.m.gain.setTargetAtTime(on?.025:.09,AC.currentTime,.15)}catch(e){}}
 function talkOn(txt){TGEN++;TALK=true;TALKT=Date.now()+1500+String(txt||'').length*85;window.__duck&&window.__duck(true);bgDuck(true);return TGEN}
 function talkOff(g){if(g!=null&&g!==TGEN)return;if(!TALK)return;TALK=false;window.__duck&&window.__duck(false);bgDuck(false)}
-const PRON=[[/\bAvia\b/g,'Àvia'],[/\bavia\b/g,'àvia'],[/\bAVIA\b/g,'Àvia']];
+const PRON=[[/\b([Bb])envinguts\b/g,'$1en vinguts'],[/\b([Bb])envingudes\b/g,'$1en vingudes'],[/\b([Bb])envingut\b/g,'$1en vingut'],[/\bAvia\b/g,'Àvia'],[/\bavia\b/g,'àvia'],[/\bAVIA\b/g,'Àvia']];
 function say(t){try{if(!t||!window.speechSynthesis)return;speechSynthesis.cancel();let tt=String(t).replace(/[«»]/g,'');PRON.forEach(([a,b])=>tt=tt.replace(a,b));const segs=[{t:tt,l:'ca'}];
   const g=talkOn(t),end=()=>talkOff(g);
   segs.forEach((sg,i)=>{const u=new SpeechSynthesisUtterance(sg.t),v=VOX;if(v){u.voice=v;u.lang=v.lang}else u.lang=sg.l==='en'?'en-GB':sg.l==='es'?'es-ES':'ca-ES';u.volume=1;u.rate=sg.l==='ca'?1.25:1.1;u.pitch=sg.l==='ca'?1.1:1;if(i===segs.length-1){u.onend=end;u.onerror=end;u.onboundary=e=>{if(e.charIndex+(e.charLength||1)>=sg.t.replace(/[\s.!?…,;:]+$/,'').length-1)setTimeout(end,450)}}speechSynthesis.speak(u)})}catch(e){}}
