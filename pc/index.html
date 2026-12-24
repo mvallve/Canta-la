@@ -1133,28 +1133,17 @@ let LEVEL=null;const norm=()=>LEVEL!=null?Math.min(LEVEL,VOL_HI):VOL_HI;
 window.__setLevel=lv=>{if(lv===LEVEL)return;LEVEL=lv;volBase=norm();if(player&&!ducked)ramp(volBase)};
 window.__duck=on=>{if(!player)return;ducked=on;ramp(on?Math.min(VOL_DUCK,norm()):(volBase=norm()))};
 window.__musicLow=()=>{};window.__isDucked=()=>ducked;
-window.__spIntro=async hs=>{spAct=true;pSeq++;try{player&&player.activateElement&&await player.activateElement()}catch(e){}const uris=[].concat(hs).filter(h=>h&&h.startsWith('spotify:track:'));if(!uris.length)return;volBase=norm();ducked=!!(window.__talking&&window.__talking());ramp(ducked?VOL_DUCK:volBase);
+window.__spIntro=async hs=>{spAct=true;try{player&&player.activateElement&&await player.activateElement()}catch(e){}const uris=[].concat(hs).filter(h=>h&&h.startsWith('spotify:track:'));if(!uris.length)return;volBase=norm();ducked=!!(window.__talking&&window.__talking());ramp(ducked?VOL_DUCK:volBase);
   try{await api('/me/player/play?device_id='+encodeURIComponent(dev),{method:'PUT',body:JSON.stringify({uris})})}catch(e){}};
 window.__musicMid=()=>{};
 window.__spIntroEnd=()=>{volBase=VOL_HI;ducked=false;clearInterval(volTm);const from=volNow;let k=0;volTm=setInterval(()=>{k++;volNow=from*(1-k/12);try{player&&player.setVolume(Math.max(0.01,volNow))}catch(e){}if(k>=12){clearInterval(volTm);pause().then(()=>{volNow=VOL_HI;try{player&&player.setVolume(VOL_HI)}catch(e){}})}},80)};
-let curH='',pSeq=0;
-const trackNow=async()=>{try{const st=player&&await player.getCurrentState();const t=st&&st.track_window&&st.track_window.current_track;return t?[t.uri,t.linked_from&&t.linked_from.uri].filter(Boolean):null}catch(e){return null}};
-async function play(h){if(h===curH&&spAct)return;curH=h;spAct=true;const my=++pSeq;try{player&&player.activateElement&&await player.activateElement()}catch(e){}volBase=norm();ducked=!!(window.__talking&&window.__talking());ramp(ducked?VOL_DUCK:volBase);
-  let uri=null;
-  for(let a=0;a<3&&!uri;a++){try{if(h.startsWith('spotify:track:'))uri=h;
-    else if(h.startsWith('spotify:search:')){const j=await api('/search?'+new URLSearchParams({q:decodeURIComponent(h.slice(15)),type:'track',limit:'1'}));uri=j&&j.tracks&&j.tracks.items&&j.tracks.items[0]&&j.tracks.items[0].uri}}catch(e){}
-    if(my!==pSeq)return;if(!uri)await new Promise(r=>setTimeout(r,600))}
+let curH='';async function play(h){if(h===curH&&spAct)return;curH=h;spAct=true;try{player&&player.activateElement&&await player.activateElement()}catch(e){}volBase=norm();ducked=!!(window.__talking&&window.__talking());ramp(ducked?VOL_DUCK:volBase);
+  let uri=null;if(h.startsWith('spotify:track:'))uri=h;
+  else if(h.startsWith('spotify:search:')){const j=await api('/search?'+new URLSearchParams({q:decodeURIComponent(h.slice(15)),type:'track',limit:'1'}));uri=j&&j.tracks&&j.tracks.items&&j.tracks.items[0]&&j.tracks.items[0].uri}
   if(!uri)throw new Error('no uri');
-  // Torna-ho a provar fins que Spotify sona de veritat la cançó demanada (si mentrestant se n'ha demanat una altra, plega)
-  // Només es torna a demanar si, passats uns segons, Spotify sona clarament una altra cançó (així no es reinicia la cançó i la lletra no es desincronitza)
-  for(let a=0;a<3;a++){if(my!==pSeq)return;let ok=false;
-    try{await api('/me/player/play?device_id='+encodeURIComponent(dev),{method:'PUT',body:JSON.stringify({uris:[uri]})});ok=true}catch(e){}
-    if(!ok){await new Promise(r=>setTimeout(r,800));continue}
-    for(let w=0;w<6;w++){await new Promise(r=>setTimeout(r,500));if(my!==pSeq)return;const now=await trackNow();if(now&&now.includes(uri))return}
-    const now=await trackNow();if(!now)return}
-}
+  await api('/me/player/play?device_id='+encodeURIComponent(dev),{method:'PUT',body:JSON.stringify({uris:[uri]})})}
 let spAct=false;window.__spActive=()=>spAct&&!!window.__spOK;
-async function pause(){spAct=false;curH='';pSeq++;try{await api('/me/player/pause?device_id='+encodeURIComponent(dev),{method:'PUT'})}catch(e){}}
+async function pause(){spAct=false;curH='';try{await api('/me/player/pause?device_id='+encodeURIComponent(dev),{method:'PUT'})}catch(e){}}
 pill.addEventListener('click',()=>{try{player&&player.activateElement&&player.activateElement()}catch(e){}
   if(!tok){login();return}
   if(dev){if(ask){try{player.disconnect()}catch(e){}tok=null;LS.del('tok');dev=null;player=null;window.__spOK=false;ask=false;render()}else{ask=true;render();setTimeout(()=>{ask=false;render()},4000)}}});
