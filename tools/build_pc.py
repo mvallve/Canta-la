@@ -49,7 +49,7 @@ body.playing .score{position:sticky;top:0;z-index:5}
 .score .team b{font-size:30px}
 /* Ruleta a l'esquerra, joc a la dreta */
 .emoplay:has(> .wheel){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:40px;align-items:center;justify-items:center;text-align:center}
-.emoplay:has(> .wheel) > .wheel{grid-column:1;grid-row:1 / span 6;width:min(100%,calc((100vh - 70px) / var(--z) - 230px));max-width:none}
+.emoplay:has(> .wheel) > .wheel{grid-column:1;grid-row:1 / span 6;width:min(100%,calc((100vh - 70px) / var(--z) - 300px));max-width:none}
 body.playing .prog{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:28px;row-gap:4px;margin:10px 0 12px}
 body.playing .prog > span:first-child{font-size:34px}
 body.playing .prog .newg{margin-left:auto}

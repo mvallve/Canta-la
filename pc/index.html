@@ -113,6 +113,15 @@ body.xmbody .prog,body.xmbody .goal{color:#e9dcc4}body.xmbody .prog em{color:#f6
 body.xmbody .big .xcorner{position:absolute!important;width:clamp(80px,12vw,170px)!important;aspect-ratio:1;top:20px;right:10px;z-index:1!important}
 @media(min-width:700px){body.xmbody .big .xcorner{position:fixed!important;top:24px;right:2.5vw;z-index:7!important}body.xmbody .score .wrap{padding-right:calc(2.5vw + 12vw + 10px)}}
 body.xmbody .big.xm{overflow:visible}@media(max-width:699px){body.xmbody .big .xcorner{top:-118px!important;right:4px!important;width:96px!important}}
+
+/* Marcador amb rodones */
+body.xmbody .score .wrap{flex-wrap:nowrap;gap:clamp(8px,1.6vw,22px);align-items:flex-start;padding-top:6px;padding-bottom:6px}
+body.xmbody .score .team{flex:0 1 150px;min-width:0;width:150px;max-width:150px;aspect-ratio:1;border-radius:50%;flex-direction:column;justify-content:center;gap:0;padding:6px;text-align:center;font-size:inherit}
+body.xmbody .score .team input{width:100%;text-align:center;font:800 18px Archivo,sans-serif;padding:0;color:#d52b1e}
+body.xmbody .score .team b{font-size:50px;line-height:1;min-width:0}
+body.xmbody .score .team small.tm{font-size:13px;max-width:90%;white-space:normal;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-align:center;opacity:.85}
+body.xmbody .score .tmh{color:#fbf3e4}
+@media(max-width:699px){body.xmbody .score .wrap{padding-right:16px;justify-content:flex-start}body.xmbody .score .team{width:21vw;flex-basis:21vw}body.xmbody .score .team input{font-size:12px}body.xmbody .score .team b{font-size:28px}body.xmbody .score .team small.tm{font-size:9px}}
 </style>
 
 <style id="pc">
@@ -131,7 +140,7 @@ body.playing .score{position:sticky;top:0;z-index:5}
 .score .team b{font-size:30px}
 /* Ruleta a l'esquerra, joc a la dreta */
 .emoplay:has(> .wheel){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:40px;align-items:center;justify-items:center;text-align:center}
-.emoplay:has(> .wheel) > .wheel{grid-column:1;grid-row:1 / span 6;width:min(100%,calc((100vh - 70px) / var(--z) - 230px));max-width:none}
+.emoplay:has(> .wheel) > .wheel{grid-column:1;grid-row:1 / span 6;width:min(100%,calc((100vh - 70px) / var(--z) - 300px));max-width:none}
 body.playing .prog{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:28px;row-gap:4px;margin:10px 0 12px}
 body.playing .prog > span:first-child{font-size:34px}
 body.playing .prog .newg{margin-left:auto}
@@ -644,7 +653,7 @@ try{const x=JSON.parse(localStorage.getItem('rpl_players'));if(Array.isArray(x)&
 const TNAMES=['Reus','París','Londres','Nova York','Roma','Tòquio'];
 const savePl=()=>{try{localStorage.setItem('rpl_players',JSON.stringify(S.pl))}catch(e){}};
 function autoN(n){return n<=3?n:n<=8?2:n<=12?3:4}
-function makeTeams(k){const pl=S.pl.filter(p=>p.n.trim());k=Math.max(2,Math.min(k||autoN(pl.length),pl.length,6));
+function makeTeams(k){const pl=S.pl.filter(p=>p.n.trim());k=Math.max(2,Math.min(k||autoN(pl.length),pl.length,4));
   const srt=pl.map(p=>({...p,oa:+p.a||'',a:+p.a||30,j:Math.random()})).sort((x,y)=>y.a-x.a||x.j-y.j),T=Array.from({length:k},()=>[]);
   const sum=t=>t.reduce((q,m)=>q+m.w,0);for(let i=0;i<srt.length;i+=k){const row=srt.slice(i,i+k),ord=pickN([...Array(k).keys()],k).sort((x,y)=>T[x].length-T[y].length||sum(T[x])-sum(T[y]));row.forEach((p,j)=>T[ord[j]].push({n:p.n.trim(),a:p.oa,w:p.a}))}
   const nm=pickN(TNAMES.slice(0,Math.max(3,k)),k);S.teams=T.map((m,i)=>({n:nm[i],p:0,m:pickN(m,m.length)}));save()}
@@ -835,7 +844,7 @@ const NWID={'mon amour|Zzoilo i Aitana':'5TMLavqGRKNxgzMBrVpC9R','superestrella|
 function sq(ti,ar){const nw=ti&&DBK.has(ti.toLowerCase()+'|'+ar),id=nw?NWID[ti.toLowerCase()+'|'+ar]:ti&&TRACKS[ti.toLowerCase()];if(id)return'@'+id;ar=ar?ar.replace(/\s*\(.*\)/,'').split(/ i | amb /)[0].trim():'';return[ti?`track:${ti}`:'',ar?`artist:${ar}`:''].filter(Boolean).join(' ')}
 function yt(q){const u=q[0]==='@'?`spotify:track:${q.slice(1)}`:`spotify:search:${encodeURIComponent(q)}`;return`<a class="listen" href="${u}">Escolta-la a Spotify</a>`}
 function reptQ(t){const ti=(t.match(/«([^»]+)»/)||[])[1],a=ARTS.find(x=>t.includes(x));if(ti&&!a&&DBT[ti.toLowerCase()]&&!TRACKS[ti.toLowerCase()]){const d=DBT[ti.toLowerCase()];return sq(d.t,d.a)}if(!ti&&a){const f=LSG().find(x=>x[1]===a||x[1].startsWith(a+' '));if(f)return sq(f[0],f[1])}return ti||a?sq(ti,a):''}
-function teams(){$('teams').innerHTML=S.G.phase==='setup'&&(S.su||'pl')==='pl'?'<span class="tmh">Primer, els concursants 👇</span>':S.teams.map((t,i)=>`<div class="team"><input id="tn${i}" aria-label="Nom de l'equip" value="${esc(t.n)}" data-i="${i}"><b>${t.p}</b>${t.m&&t.m.length?`<small class="tm">${t.m.map(m=>esc(m.n)).join(', ')}</small>`:''}</div>`).join('')}
+function teams(){$('teams').innerHTML=S.G.phase==='setup'&&(S.su||'pl')==='pl'?'<span class="tmh">Primer, els concursants 👇</span>':((S.G.ord&&S.G.ord.length===S.teams.length)?S.G.ord:S.teams.map((t,i)=>i)).map(i=>[S.teams[i],i]).map(([t,i])=>`<div class="team"><input id="tn${i}" aria-label="Nom de l'equip" value="${esc(t.n)}" data-i="${i}"><b>${t.p}</b>${t.m&&t.m.length?`<small class="tm">${t.m.map(m=>esc(m.n)).join(', ')}</small>`:''}</div>`).join('')}
 function nav(){$('nav').innerHTML=[['com','Com es juga']].concat(S.view==='joc'||S.G.phase!=='setup'?[['joc','La partida']]:[]).map(([k,t])=>`<button data-v="${k}" aria-current="${k===S.view}">${t}</button>`).join('')}
 function head(G){return`<div class="prog"><span>${G.tb?'Desempat · ':''}Torn de <em>${TN(cur(G))}</em>${G.mult>1?' <b class="x2">Punts dobles</b>':''}</span><small class="goal">Objectiu: ${G.target} punts</small><button id="gAsk" class="newg">Nova partida</button>${G.ask?'<span class="askrow">Segur que voleu començar de nou? Es perdran els punts. <button id="gNew" class="yes">Sí, nova partida</button><button id="gAsk" class="nob">No</button></span>':''}</div>`}
 const emoPts=G=>G.heardE?[1,1]:[[5,4],[4,3],[3,2]][Math.min(2,+G.hint||0)];
@@ -848,7 +857,7 @@ function opts(G,list,ok){return`<div class="opts qopts">${list.map((o,j)=>{const
 function play(){const G=S.G;
  if(G.phase==='setup'){const su=S.su||'pl',back=st=>`<button class="ghost" data-su="${st}">⬅ Enrere</button>`;
   if(su==='pl'){const pl=S.pl;return`<div class="big xm"><div class="pstripe"></div>${XHEAD()}<div class="ch">Qui juga?</div><p class="sub">Escriviu el nom i l'edat de cada concursant. Després el joc farà els equips a l'atzar, barrejant grans i petits.</p><div class="plist">${pl.map((x,i)=>`<div class="prow"><input class="pn" data-pn="${i}" placeholder="Nom" aria-label="Nom del concursant ${i+1}" value="${esc(x.n)}"><input class="pa" data-pa="${i}" type="number" inputmode="numeric" min="1" max="110" placeholder="Edat" aria-label="Edat del concursant ${i+1}" value="${x.a||''}"><button class="x" data-px="${i}" aria-label="Treure aquest concursant">×</button></div>`).join('')}</div><div class="acts"><button class="ghost" id="pAdd">+ Concursant</button><button id="pDone">Fer els equips ➜</button></div><p class="sub" id="pMsg"></p></div>`}
-  if(su==='eq'){const np=S.pl.length,opts=[];for(let k=2;k<=Math.min(6,np);k++)opts.push(k);return`<div class="big xm"><div class="pstripe"></div>${XHEAD()}<div class="ch">Els equips</div><p class="sub">Fets a l'atzar barrejant edats. Si no us agraden, torneu a barrejar. Els noms dels equips es poden canviar al requadre groc.</p><div class="acts nteams">${opts.map(k=>`<button class="${k===S.teams.length?'':'ghost'}" data-nt="${k}">${k} equips</button>`).join('')}</div><div class="tcards rnd">${TORD().map(([t,up])=>`<div class="tcard${up?' up':''}"><b>${esc(t.n)}</b><span>${(t.m||[]).map(m=>esc(m.n)+(m.a?` <small>${m.a}</small>`:'')).join('<br>')}</span></div>`).join('')}</div><div class="acts">${back('pl')}<button class="ghost" id="tMix">🔀 Torna a barrejar</button><button data-su="era">Endavant ➜</button></div></div>`}
+  if(su==='eq'){const np=S.pl.length,opts=[];for(let k=2;k<=Math.min(4,np);k++)opts.push(k);return`<div class="big xm"><div class="pstripe"></div>${XHEAD()}<div class="ch">Els equips</div><p class="sub">Fets a l'atzar barrejant edats. Si no us agraden, torneu a barrejar. Els noms dels equips es poden canviar al requadre groc.</p><div class="acts nteams">${opts.map(k=>`<button class="${k===S.teams.length?'':'ghost'}" data-nt="${k}">${k} equips</button>`).join('')}</div><div class="tcards rnd">${TORD().map(([t,up])=>`<div class="tcard${up?' up':''}"><b>${esc(t.n)}</b><span>${(t.m||[]).map(m=>esc(m.n)+(m.a?` <small>${m.a}</small>`:'')).join('<br>')}</span></div>`).join('')}</div><div class="acts">${back('pl')}<button class="ghost" id="tMix">🔀 Torna a barrejar</button><button data-su="era">Endavant ➜</button></div></div>`}
 const mixUI=(kind)=>{const isL=kind==='wl',L=isL?LANGS.slice(0,3):ERAS.slice(0,3),W=S.cfg[kind]||(S.cfg[kind]={...(isL?WL0:WE0)}),tot=L.reduce((s,x)=>s+(+W[x[0]]||0),0)||1;
   return`<div class="mixb">${L.map(([k,i,t])=>`<label class="mrow"><span class="mi">${i}</span><span class="mt">${t}</span><input type="range" min="0" max="100" step="5" value="${W[k]}" data-w="${kind}" data-k="${k}" aria-label="${t}"><b class="mp" data-pk="${kind}${k}">${Math.round((+W[k]||0)/tot*100)}%</b></label>`).join('')}</div>`};
   if(su==='eramix')return`<div class="big xm"><div class="pstripe"></div>${XHEAD()}<div class="ch">Tot barrejat, però a la vostra manera</div><p class="sub">Moveu les barres: com més alta, més cançons d'aquella època. A zero, no en surt cap.</p>${mixUI('we')}<div class="acts">${back('era')}<button data-su="lang">Endavant ➜</button></div></div>`;
