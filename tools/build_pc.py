@@ -298,7 +298,7 @@ AUTO_JS = r"""
 #launch .ld{position:relative;width:clamp(170px,24vw,340px);aspect-ratio:1;border:0;background:none;padding:0;cursor:pointer;border-radius:50%;transition:transform .15s}#launch .ld:hover{transform:scale(1.04)}
 #launch .ld .dsvg{width:100%;height:100%;animation:dspin 4s linear infinite}#launch .ld .hat{position:absolute;width:50%;left:-8%;top:-12%;transform:rotate(-22deg)}
 #launch .lgo{font:900 clamp(28px,3.4vw,50px) "Archivo Black",sans-serif;background:#f6c400;color:#1a1210;border:4px solid #1a1210;border-radius:999px;padding:.35em 1.4em;box-shadow:6px 6px 0 #d52b1e;cursor:pointer;animation:lpulse 1.4s ease-in-out infinite}
-@keyframes lpulse{50%{transform:scale(1.06)}}#launch .lsp{font:700 16px Archivo,sans-serif;color:#e9dcc4;min-height:1.2em}
+@keyframes lpulse{50%{transform:scale(1.06)}}#launch .lver{position:absolute;right:2vw;bottom:2vh;font:600 13px Archivo,sans-serif;color:#8c7d70}#launch .lsp{font:700 16px Archivo,sans-serif;color:#e9dcc4;min-height:1.2em}
 @media (display-mode: window-controls-overlay){body{padding-top:env(titlebar-area-height,0px)}body.xmbody::before{top:env(titlebar-area-height,0px)}body.xmbody .big .xcorner{top:calc(env(titlebar-area-height,0px) + 24px)!important}}</style>
 <script>
 {
@@ -306,7 +306,7 @@ AUTO_JS = r"""
 try{if(matchMedia('(display-mode: standalone),(display-mode: window-controls-overlay),(display-mode: minimal-ui)').matches){window.moveTo(screen.availLeft||0,screen.availTop||0);window.resizeTo(screen.availWidth,screen.availHeight)}}catch(e){}
 const fs=()=>{if(document.fullscreenElement)return;try{const p=document.documentElement.requestFullscreen({navigationUI:'hide'});p&&p.catch&&p.catch(()=>{})}catch(e){}};
 const L=document.createElement('div');L.id='launch';L.setAttribute('role','dialog');L.setAttribute('aria-label','Comença el joc');
-L.innerHTML='<div class="lst"></div><div class="lr">Reus</div><div class="lrow"><span>París</span><button class="ld" type="button" aria-label="Comença">'+(window.__DISC||'')+'</button><span>Londres</span></div><button class="lgo" type="button">▶ Comença</button><div class="lsp"></div>';
+L.innerHTML='<div class="lst"></div><div class="lr">Reus</div><div class="lrow"><span>París</span><button class="ld" type="button" aria-label="Comença">'+(window.__DISC||'')+'</button><span>Londres</span></div><button class="lgo" type="button">▶ Comença</button><div class="lsp"></div><div class="lver">versió __VER__</div>';
 document.body.appendChild(L);
 let hasTok=false;try{hasTok=!!localStorage.getItem('sp_tok')}catch(e){}
 const sp=L.querySelector('.lsp');const upd=()=>{if(!L.isConnected)return;sp.textContent=hasTok&&!window.__spOK?'Connectant Spotify…':'';if(hasTok&&!window.__spOK)setTimeout(upd,400)};upd();
@@ -321,7 +321,9 @@ addEventListener('keydown',e=>{if(!L.isConnected&&e.key!=='Escape'&&e.key!=='F11
 }
 </script>
 </body>"""
-s = rep(s, "</body>", AUTO_JS)
+import datetime as _dt
+_v=(_dt.datetime.utcnow()+_dt.timedelta(hours=1)).strftime("%d/%m %H:%M")
+s = rep(s, "</body>", AUTO_JS.replace("__VER__", _v))
 
 out = ROOT / "pc" / "index.html"
 out.write_text(s, encoding="utf-8")
