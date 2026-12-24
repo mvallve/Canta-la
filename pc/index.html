@@ -122,6 +122,7 @@ body.xmbody .score .team b{font-size:50px;line-height:1;min-width:0}
 body.xmbody .score .team small.tm{font-size:13px;max-width:90%;white-space:normal;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-align:center;opacity:.85}
 body.xmbody .score .tmh{color:#fbf3e4}
 @media(max-width:699px){body.xmbody .score .wrap{padding-right:16px;justify-content:flex-start}body.xmbody .score .team{width:21vw;flex-basis:21vw}body.xmbody .score .team input{font-size:12px}body.xmbody .score .team b{font-size:28px}body.xmbody .score .team small.tm{font-size:9px}}
+body.xmbody nav.rounds{display:none}.howback{margin:16px 0}
 </style>
 
 <style id="pc">
@@ -857,7 +858,7 @@ function opts(G,list,ok){return`<div class="opts qopts">${list.map((o,j)=>{const
 function play(){const G=S.G;
  if(G.phase==='setup'){const su=S.su||'pl',back=st=>`<button class="ghost" data-su="${st}">⬅ Enrere</button>`;
   if(su==='pl'){const pl=S.pl;return`<div class="big xm"><div class="pstripe"></div>${XHEAD()}<div class="ch">Qui juga?</div><p class="sub">Escriviu el nom i l'edat de cada concursant. Després el joc farà els equips a l'atzar, barrejant grans i petits.</p><div class="plist">${pl.map((x,i)=>`<div class="prow"><input class="pn" data-pn="${i}" placeholder="Nom" aria-label="Nom del concursant ${i+1}" value="${esc(x.n)}"><input class="pa" data-pa="${i}" type="number" inputmode="numeric" min="1" max="110" placeholder="Edat" aria-label="Edat del concursant ${i+1}" value="${x.a||''}"><button class="x" data-px="${i}" aria-label="Treure aquest concursant">×</button></div>`).join('')}</div><div class="acts"><button class="ghost" id="pAdd">+ Concursant</button><button id="pDone">Fer els equips ➜</button></div><p class="sub" id="pMsg"></p></div>`}
-  if(su==='eq'){const np=S.pl.length,opts=[];for(let k=2;k<=Math.min(4,np);k++)opts.push(k);return`<div class="big xm"><div class="pstripe"></div>${XHEAD()}<div class="ch">Els equips</div><p class="sub">Fets a l'atzar barrejant edats. Si no us agraden, torneu a barrejar. Els noms dels equips es poden canviar al requadre groc.</p><div class="acts nteams">${opts.map(k=>`<button class="${k===S.teams.length?'':'ghost'}" data-nt="${k}">${k} equips</button>`).join('')}</div><div class="tcards rnd">${TORD().map(([t,up])=>`<div class="tcard${up?' up':''}"><b>${esc(t.n)}</b><span>${(t.m||[]).map(m=>esc(m.n)+(m.a?` <small>${m.a}</small>`:'')).join('<br>')}</span></div>`).join('')}</div><div class="acts">${back('pl')}<button class="ghost" id="tMix">🔀 Torna a barrejar</button><button data-su="era">Endavant ➜</button></div></div>`}
+  if(su==='eq'){const np=S.pl.length,opts=[];for(let k=2;k<=Math.min(4,np);k++)opts.push(k);return`<div class="big xm"><div class="pstripe"></div>${XHEAD()}<div class="ch">Els equips</div><p class="sub">Fets a l'atzar barrejant edats. Si no us agraden, torneu a barrejar. Els noms dels equips es poden canviar al requadre groc.</p><div class="acts nteams">${opts.map(k=>`<button class="${k===S.teams.length?'':'ghost'}" data-nt="${k}">${k} equips</button>`).join('')}</div><div class="tcards rnd">${TORD().map(([t,up])=>`<div class="tcard${up?' up':''}"><b>${esc(t.n)}</b><span>${(t.m||[]).map(m=>esc(m.n)+(m.a?` <small>${m.a}</small>`:'')).join('<br>')}</span></div>`).join('')}</div><div class="acts">${back('pl')}<button class="ghost" id="tMix">🔀 Torna a barrejar</button><button class="ghost" id="howBtn">📖 Com es juga</button><button data-su="era">Endavant ➜</button></div></div>`}
 const mixUI=(kind)=>{const isL=kind==='wl',L=isL?LANGS.slice(0,3):ERAS.slice(0,3),W=S.cfg[kind]||(S.cfg[kind]={...(isL?WL0:WE0)}),tot=L.reduce((s,x)=>s+(+W[x[0]]||0),0)||1;
   return`<div class="mixb">${L.map(([k,i,t])=>`<label class="mrow"><span class="mi">${i}</span><span class="mt">${t}</span><input type="range" min="0" max="100" step="5" value="${W[k]}" data-w="${kind}" data-k="${k}" aria-label="${t}"><b class="mp" data-pk="${kind}${k}">${Math.round((+W[k]||0)/tot*100)}%</b></label>`).join('')}</div>`};
   if(su==='eramix')return`<div class="big xm"><div class="pstripe"></div>${XHEAD()}<div class="ch">Tot barrejat, però a la vostra manera</div><p class="sub">Moveu les barres: com més alta, més cançons d'aquella època. A zero, no en surt cap.</p>${mixUI('we')}<div class="acts">${back('era')}<button data-su="lang">Endavant ➜</button></div></div>`;
@@ -913,7 +914,7 @@ const mixUI=(kind)=>{const isL=kind==='wl',L=isL?LANGS.slice(0,3):ERAS.slice(0,3
  if(G.done)h+=nextBtn(G);
  return h+'</div>'}
 let NXT=null;let TKEY='';function stage(){try{stage0();{const k=JSON.stringify([S.G.ord||null,S.teams.length]);if(k!==TKEY){TKEY=k;try{teams()}catch(e){}}}document.body.classList.toggle('xmbody',S.view==='joc');document.body.classList.toggle('supl',S.view!=='joc'||(S.G.phase==='setup'&&(S.su||'pl')==='pl'));clearTimeout(NXT);if(document.querySelector('#gNext[hidden],#gPlay[hidden]'))NXT=setTimeout(()=>document.querySelectorAll('#gNext[hidden],#gPlay[hidden]').forEach(b=>b.hidden=false),15000);try{readScreen();ambient()}catch(_){}}catch(e){console.error(e);S.G={phase:'setup'};S.teams.forEach(t=>t.p=0);S.view='joc';try{save()}catch(_){}try{teams()}catch(_){}stage0()}}
-function stage0(){$('stage').innerHTML=S.view==='com'?`<div class="intro"><div><h2>Com es juga</h2><p>Les normes pas a pas, amb un exemple a cada pas.</p></div></div><ol class="how">${HOW.map(s=>`<li><b>${s[0]}</b><span>${s[1]}</span><em>${s[2]}</em></li>`).join('')}</ol>`:play()}
+function stage0(){$('stage').innerHTML=S.view==='com'?`${S.fromEq?'<div class="acts howback"><button id="howBack">⬅ Tornar als equips</button></div>':''}<div class="intro"><div><h2>Com es juga</h2><p>Les normes pas a pas, amb un exemple a cada pas.</p></div></div><ol class="how">${HOW.map(s=>`<li><b>${s[0]}</b><span>${s[1]}</span><em>${s[2]}</em></li>`).join('')}</ol>${S.fromEq?'<div class="acts howback"><button id="howBack">⬅ Tornar als equips</button></div>':''}`:play()}
 function all(){teams();nav();stage()}
 function snap(){window.claude?.hot?.snapshot?.(()=>S);try{localStorage.setItem('cantala_state2',JSON.stringify({t:Date.now(),S}))}catch(e){}}
 const up=()=>{stage();scrollTo({top:$('stage').offsetTop-120,behavior:'smooth'})};
@@ -925,7 +926,7 @@ else if(b.id==='pAdd'){if(S.pl.length<24){S.pl.push({n:'',a:''});savePl();stage(
 else if(b.dataset.px!==undefined){S.pl.splice(+b.dataset.px,1);if(!S.pl.length)S.pl.push({n:'',a:''});savePl();stage()}
 else if(b.id==='pDone'){const ok=S.pl.filter(p=>p.n.trim());if(ok.length<2){const m=$('pMsg');if(m)m.textContent='Cal posar com a mínim dos concursants amb nom.';say('Necessito com a mínim dos concursants!');return}S.pl=S.pl.filter(p=>p.n.trim());savePl();makeTeams();S.su='eq';teams();stage()}
 else if(b.dataset.nt){makeTeams(+b.dataset.nt);teams();stage()}
-else if(b.id==='tMix'){makeTeams(S.teams.length);lastRead='';teams();stage()}
+else if(b.id==='howBtn'){S.fromEq=true;S.view='com';nav();stage();scrollTo(0,0)}else if(b.id==='howBack'){S.fromEq=false;S.view='joc';nav();stage();scrollTo(0,0)}else if(b.id==='tMix'){makeTeams(S.teams.length);lastRead='';teams();stage()}
 else if(b.dataset.su){S.su=b.dataset.su;teams();stage()}
 else if(b.dataset.era){S.cfg.era=b.dataset.era;S.su=b.dataset.era==='X'?'eramix':'lang';stage()}
 else if(b.dataset.lang){S.cfg.lang=b.dataset.lang;S.su=b.dataset.lang==='X'?'langmix':'pts';stage()}
@@ -1159,6 +1160,23 @@ new MutationObserver(()=>{const k=!!document.querySelector('#stage .kara iframe'
   if(window.__spOK)play(a.getAttribute('href')).catch(()=>{});
 }).observe(document.getElementById('stage'),{childList:true,subtree:true});
 (async()=>{render();if(!CID)return;await handleCode();render();if(tok)loadSDK()})();
+}
+</script>
+
+<style>body.autost .hero{visibility:hidden}</style>
+<script>
+{
+// En obrir l'app: finestra a tota la pantalla i el joc comença sol (presentació i concursants)
+try{if(matchMedia('(display-mode: standalone),(display-mode: fullscreen),(display-mode: minimal-ui)').matches){window.moveTo(screen.availLeft||0,screen.availTop||0);window.resizeTo(screen.availWidth,screen.availHeight)}}catch(e){}
+const fresh=(()=>{try{if(sessionStorage.getItem('rpl_auto'))return false;sessionStorage.setItem('rpl_auto','1');return true}catch(e){return true}})();
+if(fresh){document.body.classList.add('autost');const t0=Date.now();let hasTok=false;try{hasTok=!!localStorage.getItem('sp_tok')}catch(e){}
+  const go=()=>{document.body.classList.remove('autost');const b=document.getElementById('heroGo');if(b)b.click()};
+  const tick=()=>{if(window.__spOK||!hasTok||Date.now()-t0>7000)go();else setTimeout(tick,250)};setTimeout(tick,400)}
+// La pantalla completa necessita un toc o una tecla: el primer que arribi la posa
+const fs=()=>{if(document.fullscreenElement)return;try{const p=document.documentElement.requestFullscreen();p&&p.catch&&p.catch(()=>{})}catch(e){}};
+addEventListener('keydown',e=>{if(e.key!=='Escape'&&e.key!=='F11')fs()},true);
+// Si el navegador ha bloquejat el so en obrir, el primer toc el desbloqueja
+const unlock=()=>{try{window.AC&&window.AC.state==='suspended'&&window.AC.resume()}catch(e){}};addEventListener('pointerdown',unlock,true);addEventListener('keydown',unlock,true);
 }
 </script>
 </body>

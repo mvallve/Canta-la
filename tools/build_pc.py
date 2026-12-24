@@ -285,6 +285,26 @@ new MutationObserver(()=>{const k=!!document.querySelector('#stage .kara iframe'
 </body>"""
 s = rep(s, "</body>", SP_JS.replace("__CID__", SPOTIFY_CLIENT_ID))
 
+AUTO_JS = r"""
+<style>body.autost .hero{visibility:hidden}</style>
+<script>
+{
+// En obrir l'app: finestra a tota la pantalla i el joc comença sol (presentació i concursants)
+try{if(matchMedia('(display-mode: standalone),(display-mode: fullscreen),(display-mode: minimal-ui)').matches){window.moveTo(screen.availLeft||0,screen.availTop||0);window.resizeTo(screen.availWidth,screen.availHeight)}}catch(e){}
+const fresh=(()=>{try{if(sessionStorage.getItem('rpl_auto'))return false;sessionStorage.setItem('rpl_auto','1');return true}catch(e){return true}})();
+if(fresh){document.body.classList.add('autost');const t0=Date.now();let hasTok=false;try{hasTok=!!localStorage.getItem('sp_tok')}catch(e){}
+  const go=()=>{document.body.classList.remove('autost');const b=document.getElementById('heroGo');if(b)b.click()};
+  const tick=()=>{if(window.__spOK||!hasTok||Date.now()-t0>7000)go();else setTimeout(tick,250)};setTimeout(tick,400)}
+// La pantalla completa necessita un toc o una tecla: el primer que arribi la posa
+const fs=()=>{if(document.fullscreenElement)return;try{const p=document.documentElement.requestFullscreen();p&&p.catch&&p.catch(()=>{})}catch(e){}};
+addEventListener('keydown',e=>{if(e.key!=='Escape'&&e.key!=='F11')fs()},true);
+// Si el navegador ha bloquejat el so en obrir, el primer toc el desbloqueja
+const unlock=()=>{try{window.AC&&window.AC.state==='suspended'&&window.AC.resume()}catch(e){}};addEventListener('pointerdown',unlock,true);addEventListener('keydown',unlock,true);
+}
+</script>
+</body>"""
+s = rep(s, "</body>", AUTO_JS)
+
 out = ROOT / "pc" / "index.html"
 out.write_text(s, encoding="utf-8")
 print("Generat", out.relative_to(ROOT), len(s), "bytes")
