@@ -282,7 +282,11 @@ window.__karaSP=true; // amb Spotify connectat, el karaoke sona per Spotify (sen
 let lastAuto=null,karaSeen=false,lastKar=null;
 new MutationObserver(()=>{const k=!!document.querySelector('#stage .kara iframe');if(k&&!karaSeen&&window.__spOK)pause();karaSeen=k;
   const au=document.querySelector('#stage a[data-auto]');if(au&&window.__spOK)play(au.getAttribute('href')).catch(()=>{});
-  const ka=document.querySelector('#stage a[data-karsp]');if(!ka)lastKar=null;else if(window.__spOK&&ka.getAttribute('href')!==lastKar){lastKar=ka.getAttribute('href');play(lastKar).catch(()=>{})}
+  const ka=document.querySelector('#stage a[data-karsp]');if(!ka)lastKar=null;else if(window.__spOK&&ka.getAttribute('href')!==lastKar){lastKar=ka.getAttribute('href');const hk=lastKar;
+    if(ka.hasAttribute('data-tw')){const t0=Date.now(),still=()=>{const x=document.querySelector('#stage a[data-karsp]');return x&&x.getAttribute('href')===hk};
+      // Duel: primer s'acaba de llegir el repte i després comença la cançó
+      const w=()=>{if(!still())return;const tk=window.__talking&&window.__talking();if((Date.now()-t0<1500||tk)&&Date.now()-t0<40000){setTimeout(w,250);return}setTimeout(()=>{if(still())play(hk).catch(()=>{})},500)};setTimeout(w,250)}
+    else play(hk).catch(()=>{})}
   const a=document.querySelector('#stage a[data-tmus]'),q=document.querySelector('#stage .q3');
   if(!a||!q){lastAuto=null;return}
   const key=q.textContent+'|'+a.getAttribute('href');if(key===lastAuto)return;lastAuto=key;
