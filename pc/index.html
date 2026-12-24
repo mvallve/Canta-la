@@ -134,6 +134,10 @@ body.xmbody .how li{background:#fbf3e4;color:#1a1210;border-color:#f6c400}body.x
 .lyr{width:100%;max-width:960px;background:rgba(0,0,0,.4);border:3px solid #f6c400;border-radius:22px;padding:22px 26px;display:grid;gap:12px;text-align:center;box-shadow:6px 6px 0 #d52b1e}
 .lyr .lyp{color:#fbf3e4;opacity:.45;font-size:clamp(18px,1.8vw,26px);min-height:1.3em}.lyr .lyc{font-family:"Archivo Black",sans-serif;font-size:clamp(28px,3.6vw,56px);line-height:1.15;color:#f6c400;min-height:1.2em}
 .lyr .lyn{color:#fbf3e4;font-size:clamp(20px,2.1vw,32px);font-weight:700;min-height:1.3em}.lyr .lyn2{color:#fbf3e4;opacity:.6;font-size:clamp(18px,1.8vw,26px);min-height:1.3em}.lyw{color:#e9dcc4;font-weight:700}
+.lyr{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:18px;overflow:hidden}
+.lyr>div{flex:none;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.2;height:2.4em;min-height:0!important}
+.lyr .lyc{font-size:clamp(24px,2.5vw,42px)!important}.lyr .lyn{font-size:clamp(19px,1.8vw,30px)!important}.lyr .lyp,.lyr .lyn2,.lyr .lyn3{font-size:clamp(17px,1.5vw,26px)!important}.lyr .lyn3{color:#fbf3e4;opacity:.4}
+.lyr{background:#120b09!important}.lyr .lyc{-webkit-line-clamp:3!important;height:3.6em!important}
 </style>
 
 <style id="pc">
@@ -171,7 +175,7 @@ body.playing .emoplay{padding-top:20px;padding-bottom:20px}
 .splitbox > .colR .qopts,.splitbox > .colR .rank{width:100%}
 .big.win .trophy{max-height:24vh}
 .splitbox.karasplit{grid-template-columns:minmax(0,1.8fr) minmax(0,1fr)}
-.splitbox.karasplit > .colL{align-items:stretch}.splitbox.karasplit .lyr{max-width:none}.splitbox.karasplit > .colL > .gname{align-self:center}
+.splitbox.karasplit > .colL{align-items:stretch}.splitbox.lyrsplit{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);align-items:center}.splitbox.lyrsplit .lyr{max-width:none;width:100%;height:calc((100vh - 300px) / var(--z));min-height:360px}.splitbox.karasplit > .colL > .gname{align-self:center}
 .splitbox.karasplit .kara{max-width:none;width:100%;max-height:calc((100vh - 260px) / var(--z))}
 @media (max-width:900px){.splitbox{grid-template-columns:1fr}}
 kbd.k{display:inline-block;margin-left:12px;padding:2px 9px;border-radius:8px;border:2px solid currentColor;font:800 .55em Archivo,sans-serif;opacity:.65;vertical-align:middle}
@@ -820,15 +824,15 @@ async function lyrFetch(t,a){const A=String(a).split(/\s+(?:i|y|&|feat\.?|ft\.?|
 function lyrGet(t,a){const k=lyrKey(t,a);if(LYR[k])return LYR[k];const o={st:'pending',lines:null};LYR[k]=o;
   lyrFetch(t,a).then(L=>{o.lines=L;o.st=L&&L.length>3?'ok':'none'}).catch(()=>{o.st='none'}).finally(()=>{if(document.querySelector('#stage .lyw'))try{stage()}catch(e){}});return o}
 function lyrBlock(it,kspotNow){const ks=kspotNow?'<p class="kspot" hidden></p>':'';if(!window.__spPos)return ks;const o=lyrGet(it[0],it[1]);
-  if(o.st==='ok')return`<div class="lyr" data-t="${esc(it[0])}" data-a="${esc(it[1])}"><div class="lyp"></div><div class="lyc">♪ Preparats…</div><div class="lyn"></div><div class="lyn2"></div></div>`;
+  if(o.st==='ok')return`<div class="lyr" data-t="${esc(it[0])}" data-a="${esc(it[1])}"><div class="lyp"></div><div class="lyc">♪ Preparats…</div><div class="lyn"></div><div class="lyn2"></div><div class="lyn3"></div></div>`;
   if(o.st==='none')return ks;return'<div class="lyw">🎤 Buscant la lletra…</div>'}
 const LYP={pos:0,at:-1e9,paused:true,ok:false,busy:false};
 setInterval(async()=>{const el=document.querySelector('#stage .lyr');if(!el||!window.__spPos)return;const o=LYR[lyrKey(el.dataset.t,el.dataset.a)];if(!o||!o.lines)return;
   if(!LYP.busy&&performance.now()-LYP.at>900){LYP.busy=true;try{const st=await window.__spPos();if(st){const kk=el.dataset.t+'|'+el.dataset.a;if(LYP.k!==kk){LYP.k=kk;LYP.base=st.name}LYP.ok=!!st.name&&(lnrm(st.name).includes(lnrm(el.dataset.t).slice(0,8))||lnrm(el.dataset.t).includes(lnrm(st.name).slice(0,8))||st.name!==LYP.base);LYP.pos=st.pos;LYP.paused=st.paused;LYP.at=performance.now()}else LYP.ok=false}catch(e){}LYP.busy=false}
   const L=o.lines,pos=LYP.pos+(LYP.paused?0:performance.now()-LYP.at)+300;let i=-1;for(let k=0;k<L.length;k++){if(L[k].ms<=pos)i=k;else break}
   const set=(c,v)=>{const x=el.querySelector(c);if(x&&x.textContent!==v)x.textContent=v};
-  if(!LYP.ok){set('.lyp','');set('.lyc','♪ Preparats…');set('.lyn',L[0]?L[0].tx:'');set('.lyn2',L[1]?L[1].tx:'');return}
-  set('.lyp',i>0?L[i-1].tx:'');set('.lyc',i>=0?(L[i].tx||'♪ ♪ ♪'):'♪ ♪ ♪');set('.lyn',L[i+1]?L[i+1].tx:'');set('.lyn2',L[i+2]?L[i+2].tx:'')},200);
+  if(!LYP.ok){set('.lyp','');set('.lyc','♪ Preparats…');set('.lyn',L[0]?L[0].tx:'');set('.lyn2',L[1]?L[1].tx:'');set('.lyn3',L[2]?L[2].tx:'');return}
+  set('.lyp',i>0?L[i-1].tx:'');set('.lyc',i>=0?(L[i].tx||'♪ ♪ ♪'):'♪ ♪ ♪');set('.lyn',L[i+1]?L[i+1].tx:'');set('.lyn2',L[i+2]?L[i+2].tx:'');set('.lyn3',L[i+3]?L[i+3].tx:'')},200);
 
 let FW=null;function fireworks(on){if(!on){if(FW){FW.stop=true;FW.c.remove();FW=null}return}if(FW)return;if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const c=document.createElement('canvas');c.id='fw';c.setAttribute('aria-hidden','true');document.body.appendChild(c);const x=c.getContext('2d');FW={c,stop:false};const st=FW;
@@ -1114,7 +1118,7 @@ const deco=()=>{
     [...box.children].forEach(c=>{if(getComputedStyle(c).position==='absolute')return;(isLeft(c)?L:R).appendChild(c)});
     if(!L.children.length||!R.children.length){[...L.children,...R.children].forEach(c=>box.appendChild(c));return}
     box.classList.add('splitbox');box.append(L,R)};
-  const gb=stage.querySelector('.emoplay');if(gb&&gb.querySelector(':scope > .kara')){split(gb,c=>c.matches('.kara'));gb.classList.add('karasplit')}else if(gb&&!gb.querySelector(':scope > .wheel'))split(gb,c=>c.matches('.gname,.ch,.bigemo,.hintbox,.sol,.lyr,.lyw'));if(gb&&gb.querySelector('.lyr'))gb.classList.add('karasplit');
+  const gb=stage.querySelector('.emoplay');if(gb&&gb.querySelector(':scope > .kara')){split(gb,c=>c.matches('.kara'));gb.classList.add('karasplit')}else if(gb&&gb.querySelector(':scope > .lyr,:scope > .lyw')){split(gb,c=>!c.matches('.lyr,.lyw'));gb.classList.add('lyrsplit')}else if(gb&&!gb.querySelector(':scope > .wheel'))split(gb,c=>c.matches('.gname,.ch,.bigemo,.hintbox,.sol'));
   split(stage.querySelector('.big.win'),c=>!c.matches('.rank,#gNew'));
   add('#gSpin','Espai');['#gNext','#gPlay','a[data-play3]','#gDoble','#gRespin','#gGo','#gTie'].forEach(q=>add(q,'Intro'));
   const how=stage.querySelector('.how');
@@ -1234,7 +1238,7 @@ new MutationObserver(()=>{const k=!!document.querySelector('#stage .kara iframe'
 try{if(matchMedia('(display-mode: standalone),(display-mode: window-controls-overlay),(display-mode: minimal-ui)').matches){window.moveTo(screen.availLeft||0,screen.availTop||0);window.resizeTo(screen.availWidth,screen.availHeight)}}catch(e){}
 const fs=()=>{if(document.fullscreenElement)return;try{const p=document.documentElement.requestFullscreen({navigationUI:'hide'});p&&p.catch&&p.catch(()=>{})}catch(e){}};
 const L=document.createElement('div');L.id='launch';L.setAttribute('role','dialog');L.setAttribute('aria-label','Comença el joc');
-L.innerHTML='<div class="lst"></div><div class="lr">Reus</div><div class="lrow"><span>París</span><button class="ld" type="button" aria-label="Comença">'+(window.__DISC||'')+'</button><span>Londres</span></div><button class="lgo" type="button">▶ Comença</button><div class="lsp"></div><button class="lcon" type="button" hidden>🎵 Connecta Spotify</button><div class="lver">versió 24/12 13:58</div>';
+L.innerHTML='<div class="lst"></div><div class="lr">Reus</div><div class="lrow"><span>París</span><button class="ld" type="button" aria-label="Comença">'+(window.__DISC||'')+'</button><span>Londres</span></div><button class="lgo" type="button">▶ Comença</button><div class="lsp"></div><button class="lcon" type="button" hidden>🎵 Connecta Spotify</button><div class="lver">versió 24/12 14:09</div>';
 document.body.appendChild(L);
 let hasTok=false;try{hasTok=!!localStorage.getItem('sp_tok')}catch(e){}
 const sp=L.querySelector('.lsp'),con=L.querySelector('.lcon'),tl=Date.now();
