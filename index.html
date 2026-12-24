@@ -602,9 +602,15 @@ const TNAMES=['Reus','París','Londres','Nova York','Roma','Tòquio'];
 const savePl=()=>{try{localStorage.setItem('rpl_players',JSON.stringify(S.pl))}catch(e){}};
 function autoN(n){return n<=3?n:n<=8?2:n<=12?3:4}
 function makeTeams(k){const pl=S.pl.filter(p=>p.n.trim());k=Math.max(2,Math.min(k||autoN(pl.length),pl.length,4));
-  const srt=pl.map(p=>({...p,oa:+p.a||'',a:+p.a||30,j:Math.random()})).sort((x,y)=>y.a-x.a||x.j-y.j),T=Array.from({length:k},()=>[]);
-  const sum=t=>t.reduce((q,m)=>q+m.w,0);for(let i=0;i<srt.length;i+=k){const row=srt.slice(i,i+k),ord=pickN([...Array(k).keys()],k).sort((x,y)=>T[x].length-T[y].length||sum(T[x])-sum(T[y]));row.forEach((p,j)=>T[ord[j]].push({n:p.n.trim(),a:p.oa,w:p.a}))}
-  const nm=pickN(TNAMES.slice(0,Math.max(3,k)),k);S.teams=T.map((m,i)=>({n:nm[i],p:0,m:pickN(m,m.length)}));save()}
+  // Equips a l'atzar però equilibrats: es proven moltes barreges i se'n tria una a l'atzar entre les ben equilibrades
+  const P=pl.map(p=>({n:p.n.trim(),a:+p.a||'',w:+p.a||30})),n=P.length,sz=Array.from({length:k},(_,i)=>Math.floor(n/k)+(i<n%k?1:0));
+  const key=G=>G.map(g=>g.map(m=>m.n).sort().join('+')).sort().join('|');let prev='';try{prev=localStorage.getItem('rpl_lastsplit')||''}catch(e){}
+  const C=[];for(let it=0;it<500;it++){const sh=pickN(P,n),G=[];let o=0;sz.forEach(z=>{G.push(sh.slice(o,o+z));o+=z});
+    const mean=G.map(g=>g.reduce((q,m)=>q+m.w,0)/g.length),kid=G.map(g=>g.filter(m=>m.w<16).length),old=G.map(g=>g.filter(m=>m.w>=60).length);
+    const sc=(Math.max(...mean)-Math.min(...mean))+8*(Math.max(...kid)-Math.min(...kid))+8*(Math.max(...old)-Math.min(...old));C.push({G,sc,kk:key(G)})}
+  const best=Math.min(...C.map(c=>c.sc));let pool=C.filter(c=>c.sc<=best+10);const np=pool.filter(c=>c.kk!==prev);if(np.length)pool=np;
+  const ch=pool[Math.floor(Math.random()*pool.length)];try{localStorage.setItem('rpl_lastsplit',ch.kk)}catch(e){}
+  const nm=pickN(TNAMES.slice(0,Math.max(3,k)),k);S.teams=ch.G.map((m,i)=>({n:nm[i],p:0,m:pickN(m,m.length)}));save()}
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const save=()=>{try{localStorage.setItem('rockcat',JSON.stringify(S.teams))}catch(e){}};
 const TN=i=>esc(S.teams[i]?.n||'');
