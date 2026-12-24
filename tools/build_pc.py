@@ -172,13 +172,12 @@ const deco=()=>{
   document.body.classList.toggle('playing',!!stage.querySelector('.big')&&!stage.querySelector('.how'));
   const add=(q,k)=>{const el=document.querySelector(q);if(el&&!el.querySelector('kbd.k'))el.insertAdjacentHTML('beforeend',`<kbd class="k">${k}</kbd>`)};
   // Dues columnes a les pantalles sense ruleta i a la del guanyador
-  const split=(box,isLeft)=>{if(!box||box.classList.contains('splitbox'))return;
+  const split=(box,isLeft)=>{if(!box||box.classList.contains('splitbox')||box.dataset.nosplit)return;
     const L=document.createElement('div'),R=document.createElement('div');L.className='colL';R.className='colR';
     [...box.children].forEach(c=>{if(getComputedStyle(c).position==='absolute')return;(isLeft(c)?L:R).appendChild(c)});
-    if(!L.children.length||!R.children.length){[...L.children,...R.children].forEach(c=>box.appendChild(c));return}
+    if(!L.children.length||!R.children.length){box.dataset.nosplit='1';[...L.children,...R.children].forEach(c=>box.appendChild(c));return}
     box.classList.add('splitbox');box.append(L,R)};
   const gb=stage.querySelector('.emoplay');if(gb&&gb.querySelector(':scope > .kara')){split(gb,c=>c.matches('.kara'));gb.classList.add('karasplit')}else if(gb&&gb.querySelector(':scope > .lyr,:scope > .lyw')){split(gb,c=>!c.matches('.lyr,.lyw'));gb.classList.add('lyrsplit')}else if(gb&&!gb.querySelector(':scope > .wheel'))split(gb,c=>c.matches('.gname,.ch,.bigemo,.hintbox,.sol'));
-  split(stage.querySelector('.big.win'),c=>!c.matches('.rank,#gNew'));
   add('#gSpin','Espai');['#gNext','#gPlay','a[data-play3]','#gDoble','#gRespin','#gGo','#gTie'].forEach(q=>add(q,'Intro'));
   const how=stage.querySelector('.how');
   if(how&&!stage.querySelector('.pcnote'))how.insertAdjacentHTML('beforebegin','<p class="pcnote">Versió per a ordinador i tele: el joc comença sol en obrir l’app i es posa a pantalla completa amb la primera tecla o el primer clic (no cal F11). Al karaoke en surt sol perquè vegeu Spotify al costat, i hi torna en puntuar. <b>Espai</b> gira la ruleta i <b>Intro</b> passa al següent. Les tecles <b>+</b> i <b>−</b> pugen i baixen el volum de la música. La tecla <b>V</b> canvia la veu del joc (proveu les «Multilingual», que pronuncien bé l’anglès i el castellà). Millor encara: connecteu Spotify amb el botó de dalt a la dreta i les cançons sonaran dins del joc, sense sortir de la pantalla. Si no el connecteu, el navegador obrirà l\'app de Spotify (marqueu «Permetre sempre»). <b>Karaoke:</b> amb Spotify connectat, la cançó sona per Spotify, sense anuncis. Poseu el joc a la meitat esquerra (Windows + ←) i l\'app de Spotify a la dreta (Windows + →), amb la lletra oberta.</p>');
