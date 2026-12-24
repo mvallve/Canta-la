@@ -829,7 +829,7 @@ function lyrBlock(it,kspotNow){const ks=kspotNow?'<p class="kspot" hidden></p>':
 const LYP={pos:0,at:-1e9,paused:true,ok:false,busy:false};
 setInterval(async()=>{const el=document.querySelector('#stage .lyr');if(!el||!window.__spPos)return;const o=LYR[lyrKey(el.dataset.t,el.dataset.a)];if(!o||!o.lines)return;
   if(!LYP.busy&&performance.now()-LYP.at>900){LYP.busy=true;try{const st=await window.__spPos();if(st){const kk=el.dataset.t+'|'+el.dataset.a;if(LYP.k!==kk){LYP.k=kk;LYP.base=st.name}LYP.ok=!!st.name&&(lnrm(st.name).includes(lnrm(el.dataset.t).slice(0,8))||lnrm(el.dataset.t).includes(lnrm(st.name).slice(0,8))||st.name!==LYP.base);LYP.pos=st.pos;LYP.paused=st.paused;LYP.at=performance.now()}else LYP.ok=false}catch(e){}LYP.busy=false}
-  const L=o.lines,pos=LYP.pos+(LYP.paused?0:performance.now()-LYP.at)+300;let i=-1;for(let k=0;k<L.length;k++){if(L[k].ms<=pos)i=k;else break}
+  const L=o.lines,pos=LYP.pos+(LYP.paused?0:performance.now()-LYP.at)+1300;let i=-1;for(let k=0;k<L.length;k++){if(L[k].ms<=pos)i=k;else break}
   const set=(c,v)=>{const x=el.querySelector(c);if(x&&x.textContent!==v)x.textContent=v};
   if(!LYP.ok){set('.lyp','');set('.lyc','♪ Preparats…');set('.lyn',L[0]?L[0].tx:'');set('.lyn2',L[1]?L[1].tx:'');set('.lyn3',L[2]?L[2].tx:'');return}
   set('.lyp',i>0?L[i-1].tx:'');set('.lyc',i>=0?(L[i].tx||'♪ ♪ ♪'):'♪ ♪ ♪');set('.lyn',L[i+1]?L[i+1].tx:'');set('.lyn2',L[i+2]?L[i+2].tx:'');set('.lyn3',L[i+3]?L[i+3].tx:'')},200);
@@ -951,7 +951,7 @@ const mixUI=(kind)=>{const isL=kind==='wl',L=isL?LANGS.slice(0,3):ERAS.slice(0,3
    h+=G.done?res(G):`<div class="turn">Què ha encertat l'equip?</div><div class="acts"><button data-p="3" class="ok">Títol i grup (+${PT[0]})</button><button data-p="1" class="ok">Títol o grup (+${PT[1]})</button><button data-p="0" class="ko">Res (0)</button></div>`}}
  if(G.g===1){const it=item(G,'qui');h+=`<div class="ch">«${it[0]}»</div>`+(G.done?'':'<div class="turn">Trieu el grup · val 2 punts</div>')+(G.done?opts(G,it[1],it[2])+res(G):(()=>{const u=(yt(sq(it[0],it[1][it[2]])).match(/href="([^"]*)"/)||[])[1];return(window.__karaSP?`<a data-auto="1" href="${u}" hidden></a>`:'')+`<div class="opts qopts">${it[1].map((o,j)=>`<a class="optgo" data-o2="${j}" href="${u}">${o}</a>`).join('')}</div><p class="sub">${window.__karaSP?'Escolteu la cançó i trieu qui la canta.':'En triar un grup s\'obrirà la cançó a Spotify. Després torneu al joc.'}</p>`})())}
  if(G.g===2){const it=item(G,'trivial'),qt=(String(it[0]).match(/«([^»]+)»/)||[])[1],tq0=(q=>q&&!(qt&&it[1].some(o=>String(o).toLowerCase()===qt.toLowerCase()))&&!(q[0]==='@'&&it[1].some(o=>TRACKS[String(o).toLowerCase()]===q.slice(1)))?q:'')(reptQ(it[0]));
-  let tq=tq0;if(G.done){const o=String(it[1][it[2]]),ol=o.toLowerCase();if(DBT[ol]||TRACKS[ol])tq=reptQ(`«${o}» `+it[0])||sq(o,(DBT[ol]||{}).a);else if(!tq)tq=/^(Anys|\d)/.test(o)?'':reptQ(it[0]+' '+o)}h+=`<div class="ch q3">${it[0]}</div>`+(tq?yt(tq).replace('class="listen"','class="listen tmus" data-tmus="1"').replace(/>[^<]*<\/a>$/,'>🎵 Posa-hi música</a>'):'')+(G.done?'':'<div class="turn">Trieu una resposta · val 2 punts</div>')+opts(G,it[1],it[2])+(G.done?`<p class="sub">${it[3]}</p>`+res(G):'')}
+  let tq=tq0;if(G.done){const o=String(it[1][it[2]]),ol=o.toLowerCase();if(DBT[ol]||TRACKS[ol]){try{markT(o)}catch(e){}tq=reptQ(`«${o}» `+it[0])||sq(o,(DBT[ol]||{}).a)}else if(!tq)tq=/^(Anys|\d)/.test(o)?'':reptQ(it[0]+' '+o)}h+=`<div class="ch q3">${it[0]}</div>`+(tq?yt(tq).replace('class="listen"','class="listen tmus" data-tmus="1"').replace(/>[^<]*<\/a>$/,'>🎵 Posa-hi música</a>'):'')+(G.done?'':'<div class="turn">Trieu una resposta · val 2 punts</div>')+opts(G,it[1],it[2])+(G.done?`<p class="sub">${it[3]}</p>`+res(G):'')}
  if(G.g===3){const it=escItem(G),lk=yt(sq(it[0],it[1])).replace('Escolta-la a Spotify','Posa la cançó a Spotify').replace('class="listen"','class="listen" data-heard="1"');
   if(G.heard&&!G.shown)h+=`<div class="ch">La cançó ja sona!</div><p class="sub">Quan l'equip hagi dit el títol i el grup, premeu:</p><button id="gShow" class="bigbtn">Resposta</button><div class="turn">Títol i grup: 2 punts · Títol o grup: 1 punt</div>`;
   else{h+=`<div class="ch">Escolta i endevina</div>`+(G.shown?'':(window.__spOK?`<a data-auto="1" href="${(lk.match(/href="([^"]*)"/)||[])[1]}" hidden></a>`:`<p class="sub">Qui presenta prem el botó i posa la cançó <b>sense ensenyar la pantalla</b>. Després torneu al joc: la música continuarà sonant.</p>`+lk));
@@ -1183,7 +1183,7 @@ window.__spIntro=async hs=>{spAct=true;try{player&&player.activateElement&&await
   try{await api('/me/player/play?device_id='+encodeURIComponent(dev),{method:'PUT',body:JSON.stringify({uris})})}catch(e){}};
 window.__musicMid=()=>{};
 window.__spIntroEnd=()=>{volBase=VOL_HI;ducked=false;clearInterval(volTm);const from=volNow;let k=0;volTm=setInterval(()=>{k++;volNow=from*(1-k/12);try{player&&player.setVolume(Math.max(0.01,volNow))}catch(e){}if(k>=12){clearInterval(volTm);pause().then(()=>{volNow=VOL_HI;try{player&&player.setVolume(VOL_HI)}catch(e){}})}},80)};
-let curH='';async function play(h){if(h===curH&&spAct)return;curH=h;spAct=true;try{player&&player.activateElement&&await player.activateElement()}catch(e){}volBase=norm();ducked=!!(window.__talking&&window.__talking());ramp(ducked?VOL_DUCK:volBase);
+let curH='';async function play(h,force){if(h===curH&&spAct&&!force)return;curH=h;spAct=true;try{player&&player.activateElement&&await player.activateElement()}catch(e){}volBase=norm();ducked=!!(window.__talking&&window.__talking());ramp(ducked?VOL_DUCK:volBase);
   let uri=null;if(h.startsWith('spotify:track:'))uri=h;
   else if(h.startsWith('spotify:search:')){const j=await api('/search?'+new URLSearchParams({q:decodeURIComponent(h.slice(15)),type:'track',limit:'1'}));uri=j&&j.tracks&&j.tracks.items&&j.tracks.items[0]&&j.tracks.items[0].uri}
   if(!uri)throw new Error('no uri');
@@ -1211,8 +1211,8 @@ new MutationObserver(()=>{const k=!!document.querySelector('#stage .kara iframe'
   const ka=document.querySelector('#stage a[data-karsp]');if(!ka)lastKar=null;else if(window.__spOK&&ka.getAttribute('href')!==lastKar){lastKar=ka.getAttribute('href');const hk=lastKar;
     if(ka.hasAttribute('data-tw')){const t0=Date.now(),still=()=>{const x=document.querySelector('#stage a[data-karsp]');return x&&x.getAttribute('href')===hk};
       // Duel: primer s'acaba de llegir el repte i després comença la cançó
-      const w=()=>{if(!still())return;const tk=window.__talking&&window.__talking();if((Date.now()-t0<1500||tk)&&Date.now()-t0<40000){setTimeout(w,250);return}setTimeout(()=>{if(!still())return;try{window.__duelGo&&window.__duelGo()}catch(e){}play(hk).catch(()=>{})},400)};setTimeout(w,250)}
-    else play(hk).catch(()=>{})}
+      const w=()=>{if(!still())return;const tk=window.__talking&&window.__talking();if((Date.now()-t0<1500||tk)&&Date.now()-t0<40000){setTimeout(w,250);return}setTimeout(()=>{if(!still())return;try{window.__duelGo&&window.__duelGo()}catch(e){}play(hk,true).catch(()=>{})},400)};setTimeout(w,250)}
+    else play(hk,true).catch(()=>{})}
   const a=document.querySelector('#stage a[data-tmus]'),q=document.querySelector('#stage .q3');
   if(!a||!q){lastAuto=null;return}
   const key=q.textContent+'|'+a.getAttribute('href');if(key===lastAuto)return;lastAuto=key;
@@ -1238,7 +1238,7 @@ new MutationObserver(()=>{const k=!!document.querySelector('#stage .kara iframe'
 try{if(matchMedia('(display-mode: standalone),(display-mode: window-controls-overlay),(display-mode: minimal-ui)').matches){window.moveTo(screen.availLeft||0,screen.availTop||0);window.resizeTo(screen.availWidth,screen.availHeight)}}catch(e){}
 const fs=()=>{if(document.fullscreenElement)return;try{const p=document.documentElement.requestFullscreen({navigationUI:'hide'});p&&p.catch&&p.catch(()=>{})}catch(e){}};
 const L=document.createElement('div');L.id='launch';L.setAttribute('role','dialog');L.setAttribute('aria-label','Comença el joc');
-L.innerHTML='<div class="lst"></div><div class="lr">Reus</div><div class="lrow"><span>París</span><button class="ld" type="button" aria-label="Comença">'+(window.__DISC||'')+'</button><span>Londres</span></div><button class="lgo" type="button">▶ Comença</button><div class="lsp"></div><button class="lcon" type="button" hidden>🎵 Connecta Spotify</button><div class="lver">versió 24/12 14:09</div>';
+L.innerHTML='<div class="lst"></div><div class="lr">Reus</div><div class="lrow"><span>París</span><button class="ld" type="button" aria-label="Comença">'+(window.__DISC||'')+'</button><span>Londres</span></div><button class="lgo" type="button">▶ Comença</button><div class="lsp"></div><button class="lcon" type="button" hidden>🎵 Connecta Spotify</button><div class="lver">versió 24/12 14:23</div>';
 document.body.appendChild(L);
 let hasTok=false;try{hasTok=!!localStorage.getItem('sp_tok')}catch(e){}
 const sp=L.querySelector('.lsp'),con=L.querySelector('.lcon'),tl=Date.now();
