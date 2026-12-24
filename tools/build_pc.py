@@ -68,7 +68,7 @@ body.playing .emoplay{padding-top:20px;padding-bottom:20px}
 .splitbox > .colR .qopts,.splitbox > .colR .rank{width:100%}
 .big.win .trophy{max-height:24vh}
 .splitbox.karasplit{grid-template-columns:minmax(0,1.8fr) minmax(0,1fr)}
-.splitbox.karasplit > .colL{align-items:stretch}
+.splitbox.karasplit > .colL{align-items:stretch}.splitbox.karasplit .lyr{max-width:none}.splitbox.karasplit > .colL > .gname{align-self:center}
 .splitbox.karasplit .kara{max-width:none;width:100%;max-height:calc((100vh - 260px) / var(--z))}
 @media (max-width:900px){.splitbox{grid-template-columns:1fr}}
 kbd.k{display:inline-block;margin-left:12px;padding:2px 9px;border-radius:8px;border:2px solid currentColor;font:800 .55em Archivo,sans-serif;opacity:.65;vertical-align:middle}
@@ -177,7 +177,7 @@ const deco=()=>{
     [...box.children].forEach(c=>{if(getComputedStyle(c).position==='absolute')return;(isLeft(c)?L:R).appendChild(c)});
     if(!L.children.length||!R.children.length){[...L.children,...R.children].forEach(c=>box.appendChild(c));return}
     box.classList.add('splitbox');box.append(L,R)};
-  const gb=stage.querySelector('.emoplay');if(gb&&gb.querySelector(':scope > .kara')){split(gb,c=>c.matches('.kara'));gb.classList.add('karasplit')}else if(gb&&!gb.querySelector(':scope > .wheel'))split(gb,c=>c.matches('.gname,.ch,.bigemo,.hintbox,.sol'));
+  const gb=stage.querySelector('.emoplay');if(gb&&gb.querySelector(':scope > .kara')){split(gb,c=>c.matches('.kara'));gb.classList.add('karasplit')}else if(gb&&!gb.querySelector(':scope > .wheel'))split(gb,c=>c.matches('.gname,.ch,.bigemo,.hintbox,.sol,.lyr,.lyw'));if(gb&&gb.querySelector('.lyr'))gb.classList.add('karasplit');
   split(stage.querySelector('.big.win'),c=>!c.matches('.rank,#gNew'));
   add('#gSpin','Espai');['#gNext','#gPlay','a[data-play3]','#gDoble','#gRespin','#gGo','#gTie'].forEach(q=>add(q,'Intro'));
   const how=stage.querySelector('.how');
@@ -267,7 +267,7 @@ document.addEventListener('click',e=>{if(!window.__spOK)return;
 },true);
 // En girar la ruleta, la música s'atura
 // La música continua mentre gira la ruleta; s'atura quan l'agulla cau en un joc
-window.__spPause=()=>{if(window.__spOK)pause()};window.__spLogin=()=>{try{LS.del('tok')}catch(e){}tok=null;login()};window.__spHasTok=()=>!!tok;window.__spActivate=()=>{try{player&&player.activateElement&&player.activateElement()}catch(e){}};window.__spPlayH=h=>{if(window.__spOK)play(h).catch(()=>{})};
+window.__spPause=()=>{if(window.__spOK)pause()};window.__spPos=async()=>{try{const st=player&&await player.getCurrentState();if(!st)return null;const tr=st.track_window&&st.track_window.current_track;return{pos:st.position,paused:st.paused,name:tr?tr.name:''}}catch(e){return null}};window.__spLogin=()=>{try{LS.del('tok')}catch(e){}tok=null;login()};window.__spHasTok=()=>!!tok;window.__spActivate=()=>{try{player&&player.activateElement&&player.activateElement()}catch(e){}};window.__spPlayH=h=>{if(window.__spOK)play(h).catch(()=>{})};
 // Trivial: si la pregunta parla d'un grup o d'una cançó, la música comença sola
 window.__karaSP=true; // amb Spotify connectat, el karaoke sona per Spotify (sense anuncis)
 let lastAuto=null,karaSeen=false,lastKar=null;

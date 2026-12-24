@@ -131,6 +131,9 @@ body.xmbody .how li{background:#fbf3e4;color:#1a1210;border-color:#f6c400}body.x
 #bye{position:fixed;inset:0;z-index:400;background:#140c0a;background-image:radial-gradient(circle at 50% 40%,rgba(213,43,30,.4),transparent 65%);color:#fbf3e4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;text-align:center;padding:5vw}
 #bye .byer{font-family:"Archivo Black",sans-serif;font-size:clamp(70px,12vw,180px);line-height:.85;color:#f6c400;text-shadow:0 6px 0 #d52b1e}#bye .byet{font-family:"Archivo Black",sans-serif;font-size:clamp(28px,4vw,56px)}#bye p{font-size:clamp(16px,1.6vw,22px);color:#e9dcc4}
 .rank li{gap:16px}
+.lyr{width:100%;max-width:960px;background:rgba(0,0,0,.4);border:3px solid #f6c400;border-radius:22px;padding:22px 26px;display:grid;gap:12px;text-align:center;box-shadow:6px 6px 0 #d52b1e}
+.lyr .lyp{color:#fbf3e4;opacity:.45;font-size:clamp(18px,1.8vw,26px);min-height:1.3em}.lyr .lyc{font-family:"Archivo Black",sans-serif;font-size:clamp(28px,3.6vw,56px);line-height:1.15;color:#f6c400;min-height:1.2em}
+.lyr .lyn{color:#fbf3e4;font-size:clamp(20px,2.1vw,32px);font-weight:700;min-height:1.3em}.lyr .lyn2{color:#fbf3e4;opacity:.6;font-size:clamp(18px,1.8vw,26px);min-height:1.3em}.lyw{color:#e9dcc4;font-weight:700}
 </style>
 
 <style id="pc">
@@ -168,7 +171,7 @@ body.playing .emoplay{padding-top:20px;padding-bottom:20px}
 .splitbox > .colR .qopts,.splitbox > .colR .rank{width:100%}
 .big.win .trophy{max-height:24vh}
 .splitbox.karasplit{grid-template-columns:minmax(0,1.8fr) minmax(0,1fr)}
-.splitbox.karasplit > .colL{align-items:stretch}
+.splitbox.karasplit > .colL{align-items:stretch}.splitbox.karasplit .lyr{max-width:none}.splitbox.karasplit > .colL > .gname{align-self:center}
 .splitbox.karasplit .kara{max-width:none;width:100%;max-height:calc((100vh - 260px) / var(--z))}
 @media (max-width:900px){.splitbox{grid-template-columns:1fr}}
 kbd.k{display:inline-block;margin-left:12px;padding:2px 9px;border-radius:8px;border:2px solid currentColor;font:800 .55em Archivo,sans-serif;opacity:.65;vertical-align:middle}
@@ -806,6 +809,27 @@ const TORD=()=>{const P=['Londres','París','Nova York','Roma','Tòquio'],r=S.te
 const XHEAD=()=>'<div class="xhead"><div class="xreus">Reus</div><div class="xrow"><span>París</span><div class="xdisc">'+DISC+HAT+'</div><span>Londres</span></div></div>';
 const XEM=['🎄','🎅','⭐','🎁','❄️','🔔','☃️','🦌','🎶','🍬'],XEND=['👏','👏','👏','🙌','🎉','🥳','⭐','🏆'];setInterval(()=>{const endP=S.G&&S.G.phase==='end'&&S.view==='joc';for(let q=0;q<(endP?2:1);q++){const full=document.body.classList.contains('xmbody'),bx=full?document.body:document.querySelector('.big.xm');if(!bx||document.hidden)return;let l=full?document.getElementById('xbgf'):bx.querySelector(':scope>.xbg');if(!l){l=document.createElement('div');l.className='xbg';l.setAttribute('aria-hidden','true');if(full){l.id='xbgf';document.body.prepend(l)}else bx.prepend(l)}const e=document.createElement('span');const EL=endP?XEND:XEM;e.textContent=EL[Math.floor(Math.random()*EL.length)];e.style.left=(2+Math.random()*92)+'%';e.style.fontSize=(30+Math.random()*34)+'px';e.style.animationDuration=(4+Math.random()*2)+'s';l.appendChild(e);setTimeout(()=>e.remove(),6200)}},500);
 window.__DISC=DISC+HAT;
+// ===== Lletra del karaoke dins del joc (LRCLIB, sincronitzada amb Spotify) =====
+const LYR={},lyrKey=(t,a)=>(String(t)+'|'+String(a)).toLowerCase(),lnrm=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
+function lyrParse(txt){const out=[];String(txt||'').split(/\r?\n/).forEach(l=>{const tags=[...l.matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]/g)];if(!tags.length)return;const tx=l.replace(/\[[^\]]*\]/g,'').trim();tags.forEach(m=>out.push({ms:(+m[1]*60+ +m[2])*1000,tx}))});return out.sort((a,b)=>a.ms-b.ms)}
+async function lyrFetch(t,a){const A=String(a).split(/\s+(?:i|y|&|feat\.?|ft\.?|amb|con|and|x)\s+|,\s*|\s*\/\s*/i)[0].trim(),T=String(t).replace(/\s*\(.*?\)\s*/g,' ').trim();
+  const H={'Lrclib-Client':'ReusParisLondres 1.0 (https://mvallve.github.io/Canta-la/)'},tm=u=>Promise.race([fetch(u,{headers:H}),new Promise((_,j)=>setTimeout(()=>j(new Error('temps')),7000))]);
+  try{const r=await tm('https://lrclib.net/api/get?'+new URLSearchParams({track_name:T,artist_name:A}));if(r.ok){const j=await r.json();if(j&&j.syncedLyrics)return lyrParse(j.syncedLyrics)}}catch(e){}
+  for(const q of [{track_name:T,artist_name:A},{q:T+' '+A}]){try{const r=await tm('https://lrclib.net/api/search?'+new URLSearchParams(q));if(r.ok){const j=await r.json();const f=(j||[]).find(x=>x&&x.syncedLyrics&&(!q.q||lnrm(x.trackName).includes(lnrm(T).slice(0,6))));if(f)return lyrParse(f.syncedLyrics)}}catch(e){}}
+  return null}
+function lyrGet(t,a){const k=lyrKey(t,a);if(LYR[k])return LYR[k];const o={st:'pending',lines:null};LYR[k]=o;
+  lyrFetch(t,a).then(L=>{o.lines=L;o.st=L&&L.length>3?'ok':'none'}).catch(()=>{o.st='none'}).finally(()=>{if(document.querySelector('#stage .lyw'))try{stage()}catch(e){}});return o}
+function lyrBlock(it,kspotNow){const ks=kspotNow?'<p class="kspot" hidden></p>':'';if(!window.__spPos)return ks;const o=lyrGet(it[0],it[1]);
+  if(o.st==='ok')return`<div class="lyr" data-t="${esc(it[0])}" data-a="${esc(it[1])}"><div class="lyp"></div><div class="lyc">♪ Preparats…</div><div class="lyn"></div><div class="lyn2"></div></div>`;
+  if(o.st==='none')return ks;return'<div class="lyw">🎤 Buscant la lletra…</div>'}
+const LYP={pos:0,at:-1e9,paused:true,ok:false,busy:false};
+setInterval(async()=>{const el=document.querySelector('#stage .lyr');if(!el||!window.__spPos)return;const o=LYR[lyrKey(el.dataset.t,el.dataset.a)];if(!o||!o.lines)return;
+  if(!LYP.busy&&performance.now()-LYP.at>900){LYP.busy=true;try{const st=await window.__spPos();if(st){const kk=el.dataset.t+'|'+el.dataset.a;if(LYP.k!==kk){LYP.k=kk;LYP.base=st.name}LYP.ok=!!st.name&&(lnrm(st.name).includes(lnrm(el.dataset.t).slice(0,8))||lnrm(el.dataset.t).includes(lnrm(st.name).slice(0,8))||st.name!==LYP.base);LYP.pos=st.pos;LYP.paused=st.paused;LYP.at=performance.now()}else LYP.ok=false}catch(e){}LYP.busy=false}
+  const L=o.lines,pos=LYP.pos+(LYP.paused?0:performance.now()-LYP.at)+300;let i=-1;for(let k=0;k<L.length;k++){if(L[k].ms<=pos)i=k;else break}
+  const set=(c,v)=>{const x=el.querySelector(c);if(x&&x.textContent!==v)x.textContent=v};
+  if(!LYP.ok){set('.lyp','');set('.lyc','♪ Preparats…');set('.lyn',L[0]?L[0].tx:'');set('.lyn2',L[1]?L[1].tx:'');return}
+  set('.lyp',i>0?L[i-1].tx:'');set('.lyc',i>=0?(L[i].tx||'♪ ♪ ♪'):'♪ ♪ ♪');set('.lyn',L[i+1]?L[i+1].tx:'');set('.lyn2',L[i+2]?L[i+2].tx:'')},200);
+
 let FW=null;function fireworks(on){if(!on){if(FW){FW.stop=true;FW.c.remove();FW=null}return}if(FW)return;if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const c=document.createElement('canvas');c.id='fw';c.setAttribute('aria-hidden','true');document.body.appendChild(c);const x=c.getContext('2d');FW={c,stop:false};const st=FW;
   const fit=()=>{c.width=innerWidth;c.height=innerHeight};fit();addEventListener('resize',fit);const COL=['#f6c400','#d52b1e','#ffffff','#ff7ab6','#6fd3ff','#7dff8a','#ffb347'];let P=[],R=[],t=0;
@@ -913,7 +937,7 @@ const mixUI=(kind)=>{const isL=kind==='wl',L=isL?LANGS.slice(0,3):ERAS.slice(0,3
   if(G.sp==='extra')h+=`<div class="ch">Regal de la ruleta!</div>`+res(G);
   if(G.sp==='roba'){if(G.done)h+=`<div class="ch">${G.msg}</div>`;else{const o=S.teams.map((t,i)=>i).filter(i=>i!==cur(G)&&S.teams[i].p>0);h+=`<div class="ch">A quin equip li traieu 3 punts?</div><div class="acts">${o.map(i=>`<button class="rb" data-steal="${i}">${TN(i)} (${S.teams[i].p})</button>`).join('')}</div>`}}
   if(G.sp==='duel'){if(G.rival==null){const o=S.teams.map((t,i)=>i).filter(i=>i!==cur(G));h+=`<div class="ch">Amb quin equip voleu fer el duel?</div><p class="sub">Tots dos equips cantaran la mateixa cançó a la vegada, com al karaoke. Guanyar el duel val 1 punt.</p><div class="acts">${o.map(i=>`<button class="rb" data-rival="${i}">${TN(i)}</button>`).join('')}</div>`}
-   else{const it=dSong(G),u=(yt(sq(it[0],it[1])).match(/href="([^"]*)"/)||[])[1];h+=`<div class="turn">${TN(cur(G))} contra ${TN(G.rival)}</div><div class="ch">Canteu «${esc(it[0])}»!<span class="kart">${esc(it[1])}</span></div>`+(G.done?'':(window.__spOK&&window.__karaSP?`${G.dgo?'<p class="kspot" hidden></p>':''}<a data-karsp="1" data-tw="1" href="${u}" hidden></a>`:yt(sq(it[0],it[1])).replace('Escolta-la a Spotify','🎵 Posa-la a Spotify i canteu!')));h+=G.done?`<div class="who">${G.msg}</div>`:`<p class="sub">Tots dos equips canten a la vegada, cadascú amb el seu micròfon. Les lletres, a Spotify. La resta de la taula decideix qui ho ha fet millor.</p><div class="acts"><button class="ok" data-dw="${cur(G)}">Guanya ${TN(cur(G))} (+1)</button><button class="ok" data-dw="${G.rival}">Guanya ${TN(G.rival)} (+1)</button><button class="ok" data-dw="-2">Empat bo (+1 tots dos)</button><button class="hintb" data-dw="-1">Empat dolent (cap punt)</button></div>`}}
+   else{const it=dSong(G),u=(yt(sq(it[0],it[1])).match(/href="([^"]*)"/)||[])[1];h+=`<div class="turn">${TN(cur(G))} contra ${TN(G.rival)}</div><div class="ch">Canteu «${esc(it[0])}»!<span class="kart">${esc(it[1])}</span></div>`+(G.done?'':(window.__spOK&&window.__karaSP?`${lyrBlock(it,!!G.dgo)}<a data-karsp="1" data-tw="1" href="${u}" hidden></a>`:yt(sq(it[0],it[1])).replace('Escolta-la a Spotify','🎵 Posa-la a Spotify i canteu!')));h+=G.done?`<div class="who">${G.msg}</div>`:`<p class="sub">Tots dos equips canten a la vegada, cadascú amb el seu micròfon. Les lletres, a Spotify. La resta de la taula decideix qui ho ha fet millor.</p><div class="acts"><button class="ok" data-dw="${cur(G)}">Guanya ${TN(cur(G))} (+1)</button><button class="ok" data-dw="${G.rival}">Guanya ${TN(G.rival)} (+1)</button><button class="ok" data-dw="-2">Empat bo (+1 tots dos)</button><button class="hintb" data-dw="-1">Empat dolent (cap punt)</button></div>`}}
   if(G.done)h+=nextBtn(G);return h+'</div>'}
  if(G.g>=0)h+=`<div class="gname" style="--c:${GC[G.g]};--tc:${GT[G.g]}">${GI[G.g]} ${GAMES[G.g]}${G.mult>1?' · ×2':''}</div>`;
  if(G.g===0){const it=item(G,'emojis'),PT=emoPts(G),d=DB.find(x=>x.t.toLowerCase()===String(it[2]).toLowerCase()),yr=d?d.y:caY(it[2],it[3]),u=(yt(sq(it[2],it[3])).match(/href="([^"]*)"/)||[])[1];
@@ -934,8 +958,8 @@ const mixUI=(kind)=>{const isL=kind==='wl',L=isL?LANGS.slice(0,3):ERAS.slice(0,3
   if(!G.drawn){h+=`<div class="turn">Val 2 punts si la taula aplaudeix</div><a class="ansgo" data-draw="1" href="spotify:track:${SILENCE}">Treure repte</a><p class="sub">En treure el repte, Spotify posarà un silenci per aturar la cançó anterior. Després torneu al joc.</p>`}
   else{const q=reptQ(it);h+=`<div class="ch">${esc(it)}</div>`+(q&&!G.done?(window.__karaSP?`<a data-auto="1" href="${(yt(q).match(/href="([^"]*)"/)||[])[1]}" hidden></a>`:yt(q).replace('Escolta-la a Spotify','🎵 Posa-la a Spotify')):'')+`<div class="turn">Jurat: la resta de la taula</div>`;h+=G.done?res(G):`<div class="acts"><button id="gOk" class="ok">Molt bé (+2)</button><button id="gOk1" class="ok">Bé (+1)</button><button id="gKo" class="ko">No ha convençut (0)</button></div>`}}
  if(G.g===5&&window.__spOK&&window.__karaSP){const L=LSG();if(!G.o.ksp)G.o.ksp=pshuf('songs',L.length);const base=G.c.karaoke||0,us=G.used||[],opt=[];for(let k=0;k<L.length&&opt.length<3;k++){const x=G.o.ksp[(base+k)%L.length]%L.length;if(!us.includes(String(L[x][0]).toLowerCase())||k>=L.length-3)opt.push(x)}
-  if(G.kpick==null){h+=`<div class="ch">Trieu la cançó que voleu cantar</div><div class="turn">${TN(cur(G))}, escolliu-ne una de les tres</div><div class="opts kopts">${opt.map((x,k)=>`<button data-kp="${x}">Cançó ${k+1}: «${esc(L[x][0])}»<small>${esc(L[x][1])}</small></button>`).join('')}</div>`}
-  else{const it=L[G.kpick]||L[opt[0]],u=(yt(sq(it[0],it[1])).match(/href="([^"]*)"/)||[])[1];h+=`<div class="ch">Canteu «${esc(it[0])}»!<span class="kart">${esc(it[1])}</span></div>`+(G.done?'':`<p class="kspot" hidden></p><a data-karsp="1" href="${u}" hidden></a>`)+'<div class="turn">Jurat: la resta de la taula</div>';h+=G.done?res(G):`<div class="acts"><button id="gOk" class="ok">Molt bé (+2)</button><button id="gOk1" class="ok">Bé (+1)</button><button id="gKo" class="ko">No ha convençut (0)</button></div>`}}
+  if(G.kpick==null){if(window.__spPos)opt.forEach(x=>lyrGet(L[x][0],L[x][1]));h+=`<div class="ch">Trieu la cançó que voleu cantar</div><div class="turn">${TN(cur(G))}, escolliu-ne una de les tres</div><div class="opts kopts">${opt.map((x,k)=>`<button data-kp="${x}">Cançó ${k+1}: «${esc(L[x][0])}»<small>${esc(L[x][1])}</small></button>`).join('')}</div>`}
+  else{const it=L[G.kpick]||L[opt[0]],u=(yt(sq(it[0],it[1])).match(/href="([^"]*)"/)||[])[1];h+=`<div class="ch">Canteu «${esc(it[0])}»!<span class="kart">${esc(it[1])}</span></div>`+(G.done?'':`${lyrBlock(it,true)}<a data-karsp="1" href="${u}" hidden></a>`)+'<div class="turn">Jurat: la resta de la taula</div>';h+=G.done?res(G):`<div class="acts"><button id="gOk" class="ok">Molt bé (+2)</button><button id="gOk1" class="ok">Bé (+1)</button><button id="gKo" class="ko">No ha convençut (0)</button></div>`}}
  else if(G.g===5&&POOL&&!POOL.karaoke){const L=LSG(),it=L[(G.o.ksp||(G.o.ksp=pshuf('songs',L.length)))[(G.c.karaoke||0)%L.length]%L.length];h+=`<div class="ch">Canteu «${esc(it[0])}»!<span class="kart">${esc(artB(it[1]))}</span></div>`+(G.done?'':`<div class="acts">${yt(sq(it[0],it[1])).replace('Escolta-la a Spotify','🎵 Posa-la a Spotify i canteu!')}</div>`)+'<div class="turn">Jurat: la resta de la taula</div>';h+=G.done?res(G):'<div class="acts"><button id="gOk" class="ok">Molt bé (+2)</button><button id="gOk1" class="ok">Bé (+1)</button><button id="gKo" class="ko">No ha convençut (0)</button></div>'}
  else if(G.g===5){const it=item(G,'karaoke');h+=`<div class="ch">Canteu «${esc(it[0])}»!</div><div class="turn">${esc(it[1])} · canteu per sobre del videoclip oficial</div>`+(G.done?'':`<div class="kara"><iframe src="https://www.youtube-nocookie.com/embed/${it[2]}?autoplay=1&rel=0&playsinline=1" title="Videoclip oficial: ${esc(it[0])}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`)+'<div class="turn">Jurat: la resta de la taula</div>';h+=G.done?res(G):'<div class="acts"><button id="gOk" class="ok">Molt bé (+2)</button><button id="gOk1" class="ok">Bé (+1)</button><button id="gKo" class="ko">No ha convençut (0)</button></div>'}
  if(G.done)h+=nextBtn(G);
@@ -1090,7 +1114,7 @@ const deco=()=>{
     [...box.children].forEach(c=>{if(getComputedStyle(c).position==='absolute')return;(isLeft(c)?L:R).appendChild(c)});
     if(!L.children.length||!R.children.length){[...L.children,...R.children].forEach(c=>box.appendChild(c));return}
     box.classList.add('splitbox');box.append(L,R)};
-  const gb=stage.querySelector('.emoplay');if(gb&&gb.querySelector(':scope > .kara')){split(gb,c=>c.matches('.kara'));gb.classList.add('karasplit')}else if(gb&&!gb.querySelector(':scope > .wheel'))split(gb,c=>c.matches('.gname,.ch,.bigemo,.hintbox,.sol'));
+  const gb=stage.querySelector('.emoplay');if(gb&&gb.querySelector(':scope > .kara')){split(gb,c=>c.matches('.kara'));gb.classList.add('karasplit')}else if(gb&&!gb.querySelector(':scope > .wheel'))split(gb,c=>c.matches('.gname,.ch,.bigemo,.hintbox,.sol,.lyr,.lyw'));if(gb&&gb.querySelector('.lyr'))gb.classList.add('karasplit');
   split(stage.querySelector('.big.win'),c=>!c.matches('.rank,#gNew'));
   add('#gSpin','Espai');['#gNext','#gPlay','a[data-play3]','#gDoble','#gRespin','#gGo','#gTie'].forEach(q=>add(q,'Intro'));
   const how=stage.querySelector('.how');
@@ -1174,7 +1198,7 @@ document.addEventListener('click',e=>{if(!window.__spOK)return;
 },true);
 // En girar la ruleta, la música s'atura
 // La música continua mentre gira la ruleta; s'atura quan l'agulla cau en un joc
-window.__spPause=()=>{if(window.__spOK)pause()};window.__spLogin=()=>{try{LS.del('tok')}catch(e){}tok=null;login()};window.__spHasTok=()=>!!tok;window.__spActivate=()=>{try{player&&player.activateElement&&player.activateElement()}catch(e){}};window.__spPlayH=h=>{if(window.__spOK)play(h).catch(()=>{})};
+window.__spPause=()=>{if(window.__spOK)pause()};window.__spPos=async()=>{try{const st=player&&await player.getCurrentState();if(!st)return null;const tr=st.track_window&&st.track_window.current_track;return{pos:st.position,paused:st.paused,name:tr?tr.name:''}}catch(e){return null}};window.__spLogin=()=>{try{LS.del('tok')}catch(e){}tok=null;login()};window.__spHasTok=()=>!!tok;window.__spActivate=()=>{try{player&&player.activateElement&&player.activateElement()}catch(e){}};window.__spPlayH=h=>{if(window.__spOK)play(h).catch(()=>{})};
 // Trivial: si la pregunta parla d'un grup o d'una cançó, la música comença sola
 window.__karaSP=true; // amb Spotify connectat, el karaoke sona per Spotify (sense anuncis)
 let lastAuto=null,karaSeen=false,lastKar=null;
@@ -1210,7 +1234,7 @@ new MutationObserver(()=>{const k=!!document.querySelector('#stage .kara iframe'
 try{if(matchMedia('(display-mode: standalone),(display-mode: window-controls-overlay),(display-mode: minimal-ui)').matches){window.moveTo(screen.availLeft||0,screen.availTop||0);window.resizeTo(screen.availWidth,screen.availHeight)}}catch(e){}
 const fs=()=>{if(document.fullscreenElement)return;try{const p=document.documentElement.requestFullscreen({navigationUI:'hide'});p&&p.catch&&p.catch(()=>{})}catch(e){}};
 const L=document.createElement('div');L.id='launch';L.setAttribute('role','dialog');L.setAttribute('aria-label','Comença el joc');
-L.innerHTML='<div class="lst"></div><div class="lr">Reus</div><div class="lrow"><span>París</span><button class="ld" type="button" aria-label="Comença">'+(window.__DISC||'')+'</button><span>Londres</span></div><button class="lgo" type="button">▶ Comença</button><div class="lsp"></div><button class="lcon" type="button" hidden>🎵 Connecta Spotify</button><div class="lver">versió 24/12 13:52</div>';
+L.innerHTML='<div class="lst"></div><div class="lr">Reus</div><div class="lrow"><span>París</span><button class="ld" type="button" aria-label="Comença">'+(window.__DISC||'')+'</button><span>Londres</span></div><button class="lgo" type="button">▶ Comença</button><div class="lsp"></div><button class="lcon" type="button" hidden>🎵 Connecta Spotify</button><div class="lver">versió 24/12 13:58</div>';
 document.body.appendChild(L);
 let hasTok=false;try{hasTok=!!localStorage.getItem('sp_tok')}catch(e){}
 const sp=L.querySelector('.lsp'),con=L.querySelector('.lcon'),tl=Date.now();
