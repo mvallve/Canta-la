@@ -181,7 +181,7 @@ const deco=()=>{
   split(stage.querySelector('.big.win'),c=>!c.matches('.rank,#gNew'));
   add('#gSpin','Espai');['#gNext','#gPlay','a[data-play3]','#gDoble','#gRespin','#gGo','#gTie'].forEach(q=>add(q,'Intro'));
   const how=stage.querySelector('.how');
-  if(how&&!stage.querySelector('.pcnote'))how.insertAdjacentHTML('beforebegin','<p class="pcnote">Versió per a ordinador i tele: el joc es posa sol a pantalla completa en començar (no cal F11). Al karaoke en surt sol perquè vegeu Spotify al costat, i hi torna en puntuar. <b>Espai</b> gira la ruleta i <b>Intro</b> passa al següent. Les tecles <b>+</b> i <b>−</b> pugen i baixen el volum de la música. La tecla <b>V</b> canvia la veu del joc (proveu les «Multilingual», que pronuncien bé l’anglès i el castellà). Millor encara: connecteu Spotify amb el botó de dalt a la dreta i les cançons sonaran dins del joc, sense sortir de la pantalla. Si no el connecteu, el navegador obrirà l\'app de Spotify (marqueu «Permetre sempre»). <b>Karaoke:</b> amb Spotify connectat, la cançó sona per Spotify, sense anuncis. Poseu el joc a la meitat esquerra (Windows + ←) i l\'app de Spotify a la dreta (Windows + →), amb la lletra oberta.</p>');
+  if(how&&!stage.querySelector('.pcnote'))how.insertAdjacentHTML('beforebegin','<p class="pcnote">Versió per a ordinador i tele: el joc comença sol en obrir l’app i es posa a pantalla completa amb la primera tecla o el primer clic (no cal F11). Al karaoke en surt sol perquè vegeu Spotify al costat, i hi torna en puntuar. <b>Espai</b> gira la ruleta i <b>Intro</b> passa al següent. Les tecles <b>+</b> i <b>−</b> pugen i baixen el volum de la música. La tecla <b>V</b> canvia la veu del joc (proveu les «Multilingual», que pronuncien bé l’anglès i el castellà). Millor encara: connecteu Spotify amb el botó de dalt a la dreta i les cançons sonaran dins del joc, sense sortir de la pantalla. Si no el connecteu, el navegador obrirà l\'app de Spotify (marqueu «Permetre sempre»). <b>Karaoke:</b> amb Spotify connectat, la cançó sona per Spotify, sense anuncis. Poseu el joc a la meitat esquerra (Windows + ←) i l\'app de Spotify a la dreta (Windows + →), amb la lletra oberta.</p>');
 };
 new MutationObserver(()=>{deco();requestAnimationFrame(fit)}).observe(stage,{childList:true,subtree:true});deco();fit();
 }
@@ -286,13 +286,13 @@ new MutationObserver(()=>{const k=!!document.querySelector('#stage .kara iframe'
 s = rep(s, "</body>", SP_JS.replace("__CID__", SPOTIFY_CLIENT_ID))
 
 AUTO_JS = r"""
-<style>body.autost .hero{visibility:hidden}</style>
+<style>.hero{display:none!important}body.autost #stage{visibility:hidden}
+@media (display-mode: window-controls-overlay){body{padding-top:env(titlebar-area-height,0px)}body.xmbody::before{top:env(titlebar-area-height,0px)}body.xmbody .big .xcorner{top:calc(env(titlebar-area-height,0px) + 24px)!important}}</style>
 <script>
 {
 // En obrir l'app: finestra a tota la pantalla i el joc comença sol (presentació i concursants)
 try{if(matchMedia('(display-mode: standalone),(display-mode: fullscreen),(display-mode: minimal-ui)').matches){window.moveTo(screen.availLeft||0,screen.availTop||0);window.resizeTo(screen.availWidth,screen.availHeight)}}catch(e){}
-const fresh=(()=>{try{if(sessionStorage.getItem('rpl_auto'))return false;sessionStorage.setItem('rpl_auto','1');return true}catch(e){return true}})();
-if(fresh){document.body.classList.add('autost');const t0=Date.now();let hasTok=false;try{hasTok=!!localStorage.getItem('sp_tok')}catch(e){}
+{document.body.classList.add('autost');const t0=Date.now();let hasTok=false;try{hasTok=!!localStorage.getItem('sp_tok')}catch(e){}
   const go=()=>{document.body.classList.remove('autost');const b=document.getElementById('heroGo');if(b)b.click()};
   const tick=()=>{if(window.__spOK||!hasTok||Date.now()-t0>7000)go();else setTimeout(tick,250)};setTimeout(tick,400)}
 // La pantalla completa necessita un toc o una tecla: el primer que arribi la posa
