@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="ca" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reus, París, Londres · El gran joc de la música</title>
+<meta name="claude:search" content="Joc musical per jugar en família a la taula de Nadal sobre la història de la música en català, des de la Nova Cançó dels anys seixanta fins al pop d'avui. Equips per torns que giren una ruleta amb agulla de 24 caselles: endevinar cançons amb emojis, qui la canta, trivial, escolta i endevina, reptes per cantar i caselles especials (punt extra, robar un punt, duel i punts dobles). Partides a 10, 20, 30, 50 o 100 punts, amb marcador automàtic i enllaços a Spotify. Estil de cartell de concert nocturn amb groc i vermell.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff8e6,#120d0b);--ink:light-dark(#1a1210,#fbf3e4);--card:light-dark(#ffffff,#221916);--y:#f6c400;--r:#d52b1e;--mut:light-dark(#6b5a50,#bfae9f);--line:light-dark(#ecdcc0,#3a2d27)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Archivo Black",Archivo,sans-serif;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:12px;border:0}
+button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#intro{position:fixed;inset:0;z-index:100;overflow:hidden;background:#140c0a;background-image:radial-gradient(circle at 50% 40%,rgba(213,43,30,.35),transparent 65%);color:#fbf3e4;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4vh 5vw;gap:3vh}
+#intro .it{font-family:"Archivo Black",sans-serif;font-size:clamp(28px,6vw,72px);line-height:1.05;color:#f6c400;text-shadow:0 4px 0 #d52b1e}
+#intro .il{font-family:"Archivo Black",sans-serif;font-size:clamp(22px,4.2vw,54px);line-height:1.15;min-height:2.4em;max-width:22ch;animation:ipop .35s ease-out}
+#intro .il.dog{color:#f6c400}#intro .isong{font:700 clamp(16px,2vw,24px) Archivo,sans-serif;color:#f6c400;opacity:.9}#intro .il.fin{color:#f6c400;font-size:clamp(30px,6.5vw,84px)}
+#intro{transition:background-color .08s}#intro.bt{background-color:#3a1712}#intro .it{transition:transform .08s}#intro.bt .it{transform:scale(1.07) rotate(-2deg)}
+#intro .it,#intro .il,#intro .ieq,#intro .isong{position:relative;z-index:2}#intro .iem{z-index:1;opacity:.55;position:absolute;bottom:-10vh;font-size:clamp(30px,5vw,64px);animation:iup 1.8s ease-out forwards;pointer-events:none}@keyframes iup{to{transform:translateY(-105vh) rotate(25deg);opacity:.2}}
+#intro .isk{position:absolute;right:3vw;bottom:3vh;background:transparent;border:2px solid #fbf3e4;color:#fbf3e4;border-radius:999px;padding:8px 18px;font:700 16px Archivo,sans-serif;cursor:pointer;min-height:0}
+#intro .ieq{display:flex;gap:8px;height:60px;align-items:flex-end}#intro .ieq i{width:14px;background:#d52b1e;border-radius:4px;animation:ieq .5s ease-in-out infinite alternate}
+#intro .ieq i:nth-child(2n){background:#f6c400;animation-duration:.38s}#intro .ieq i:nth-child(3n){animation-duration:.62s}
+@keyframes ieq{from{height:10px}to{height:60px}}@keyframes ipop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){#intro .il,#intro .ieq i{animation:none}}
+.plist{display:grid;gap:10px;max-width:560px;margin:14px auto}.prow{display:grid;grid-template-columns:1fr 90px 44px;gap:8px}
+.prow input{font:600 18px Archivo,sans-serif;padding:10px 12px;border:2px solid #1a1210;border-radius:12px;background:#fff;min-width:0}
+.prow .x{border:2px solid #1a1210;border-radius:12px;background:#fff;font-size:22px;min-height:0;padding:0}
+.tcards{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:14px 0}.tcard{background:#fff;border:3px solid #1a1210;border-radius:16px;padding:12px 18px;min-width:150px;text-align:left;box-shadow:4px 4px 0 #d52b1e}
+.tcard b{display:block;font-family:"Archivo Black",sans-serif;font-size:22px;margin-bottom:6px;color:#d52b1e}.tcard span{font-size:17px;line-height:1.5;color:#1a1210}.tcard small{opacity:.55;font-size:13px;color:#1a1210}
+.choice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px auto;max-width:760px;width:100%}@media(max-width:520px){.choice{grid-template-columns:1fr}}.choice button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:18px 12px;font-size:20px}
+.choice .ci{font-size:34px;line-height:1}.choice small{font-size:13px;opacity:.75;font-weight:500}
+.team small.tm{display:block;font-size:11px;opacity:.7;max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tmh{font-weight:700;padding:8px 4px}
+.nteams button{min-height:0;padding:8px 14px}
+.undo{display:block;margin:10px auto 0;background:transparent;border:none;color:inherit;opacity:.45;font:600 14px Archivo,sans-serif;text-decoration:underline;min-height:0;padding:4px 8px;cursor:pointer}.undo:hover{opacity:.9}
+.rans{font-size:18px;margin:10px auto;max-width:640px;background:rgba(246,196,0,.15);border-radius:12px;padding:10px 14px}
+.mixb{max-width:640px;margin:18px auto;display:grid;gap:14px}.mrow{display:grid;grid-template-columns:48px 1fr 2fr 56px;align-items:center;gap:10px;background:rgba(255,255,255,.07);border-radius:14px;padding:10px 14px;font-weight:700;font-size:18px}
+.mrow .mi{font-size:22px;white-space:nowrap;letter-spacing:-4px}.mrow input{width:100%;accent-color:#f6c400;height:28px}.mrow .mp{text-align:right;color:#f6c400;font-size:20px}
+@media(max-width:520px){.mrow{grid-template-columns:32px 1fr 52px}.mrow input{grid-column:1/-1;grid-row:2}}
+[hidden]{display:none!important}
+.bigpts{font-family:"Archivo Black",sans-serif;font-size:clamp(64px,9vw,120px);line-height:1;color:#1f9d55;margin:10px 0 0;text-shadow:0 4px 0 rgba(0,0,0,.15)}.bigpts.no{color:#d52b1e}.bigpts small{font-size:.4em;margin-left:.15em}
+.whoS{font-size:22px;font-weight:800;margin-top:4px}
+.ptsbox{background:#1a1210;color:#fbf3e4;border-radius:24px;padding:28px 28px 22px;position:relative;overflow:hidden}.ptsbox .ch{color:#f6c400}.ptsbox .sub{color:#e9dcc4}
+.pstripe{position:absolute;left:0;right:0;top:0;height:14px;background:repeating-linear-gradient(90deg,#f6c400 0 30px,#d52b1e 30px 60px)}
+.ptgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:18px 0 10px}@media(max-width:640px){.ptgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ptb{display:flex;flex-direction:column;align-items:center;gap:6px;background:#f6c400;color:#1a1210;border:3px solid #1a1210;border-radius:20px;padding:16px 10px;box-shadow:5px 5px 0 #d52b1e;cursor:pointer;min-height:0}
+.ptb:hover{transform:translateY(-3px)}.ptb b{font-family:"Archivo Black",sans-serif;font-size:24px}.ptb small{font-weight:700;font-size:14px}.ptb .clk{width:84px;height:84px}
+.ptsbox .ghost{color:#fbf3e4;border-color:#fbf3e4}
+#intro .istripe{position:absolute;left:0;right:0;top:0;height:3vh;min-height:14px;background:repeating-linear-gradient(90deg,#f6c400 0 4vw,#d52b1e 4vw 8vw);z-index:2}
+#intro .ieb{position:relative;z-index:2;font:800 clamp(13px,1.6vw,20px) Archivo,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#f6c400}
+#intro .ireus{position:relative;z-index:2;font-family:"Archivo Black",sans-serif;font-size:clamp(80px,17vw,230px);line-height:.85;color:#f6c400;letter-spacing:-.03em;text-shadow:0 6px 0 #d52b1e;transition:transform .08s}#intro.bt .ireus{transform:scale(1.04)}
+#intro .irow{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:clamp(16px,4vw,60px)}
+#intro .ipl{font-family:"Archivo Black",sans-serif;font-size:clamp(30px,5.5vw,76px);color:#fbf3e4}
+#intro .idisc{position:relative;width:clamp(120px,20vw,260px);aspect-ratio:1}#intro .dsvg{width:100%;height:100%;animation:dspin 4s linear infinite}#intro .hat{position:absolute;width:50%;left:-8%;top:-12%;transform:rotate(-22deg)}
+@keyframes dspin{to{transform:rotate(360deg)}}
+#intro .iem{z-index:1!important;opacity:.95!important;bottom:-12vh!important;animation-name:iup2!important;animation-timing-function:linear!important}@keyframes iup2{from{transform:translateY(0) rotate(-10deg)}to{transform:translateY(-125vh) rotate(25deg)}}
+#intro .il{font-size:clamp(20px,3.2vw,42px)!important;min-height:1.3em!important;max-width:30ch!important}
+@media (prefers-reduced-motion:reduce){#intro .dsvg,#intro .iem{animation:none!important}#intro .iem{display:none}}
+@media(max-width:640px){#intro .ireus{font-size:31vw}#intro .ipl{font-size:9vw}#intro .idisc{width:34vw}}
+.ptb[data-n="50"]{background:#d52b1e;color:#fbf3e4;box-shadow:5px 5px 0 #f6c400}
+
+.big.xm{position:relative;overflow:hidden;background:#140c0a;background-image:radial-gradient(circle at 50% 30%,rgba(213,43,30,.35),transparent 65%);padding-top:34px}
+.big.xm>*:not(.xbg):not(.pstripe){position:relative;z-index:2}.big.xm .ch{color:#f6c400}.big.xm .sub{color:#e9dcc4}
+.xbg{position:absolute;inset:0;z-index:1;pointer-events:none}.xbg span{position:absolute;bottom:-70px;opacity:.75;animation:xup linear forwards}@keyframes xup{from{transform:translateY(0) rotate(-10deg)}to{transform:translateY(-130vh) rotate(25deg)}}
+.xhead{display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1}
+.xreus{font-family:"Archivo Black",sans-serif;font-size:clamp(64px,10vw,120px);line-height:.9;color:#f6c400;letter-spacing:-.03em;text-shadow:0 5px 0 #d52b1e}
+.xrow{display:flex;align-items:center;gap:clamp(12px,3vw,36px)}.xrow span{font-family:"Archivo Black",sans-serif;font-size:clamp(22px,3.4vw,40px);color:#fbf3e4}
+.xdisc{position:relative;width:clamp(70px,9vw,110px);aspect-ratio:1}.xdisc .dsvg{width:100%;height:100%;animation:dspin 4s linear infinite}.xdisc .hat{position:absolute;width:50%;left:-8%;top:-12%;transform:rotate(-22deg)}
+.big.xm .tcard{background:#f6c400;border-color:#1a1210}.big.xm .tcard b{color:#d52b1e}
+.big.xm .ghost{color:#fbf3e4;border-color:#fbf3e4}
+.big.xm .prow input,.big.xm .prow .x{background:#fbf3e4}
+@media (prefers-reduced-motion:reduce){.xbg{display:none}.xdisc .dsvg{animation:none}}
+.big.xm .ord li{background:#f6c400;color:#1a1210;border:3px solid #1a1210;box-shadow:4px 4px 0 #d52b1e;font-family:"Archivo Black",sans-serif;font-size:22px}
+.big.xm>.xcorner{position:absolute!important;top:26px;right:14px;width:clamp(54px,7vw,84px);aspect-ratio:1;z-index:1!important;opacity:.95}.xcorner .dsvg{width:100%;height:100%;animation:dspin 4s linear infinite}.xcorner .hat{position:absolute;width:50%;left:-8%;top:-12%;transform:rotate(-22deg)}
+@media (prefers-reduced-motion:reduce){.xcorner .dsvg{animation:none}}
+
+/* ===== Tota la pantalla amb l'estil de l'entrada ===== */
+body.xmbody{background:#140c0a;background-image:radial-gradient(ellipse at 50% 35%,rgba(213,43,30,.32),transparent 70%);background-attachment:fixed;color:#fbf3e4}
+body.xmbody .hero,body.xmbody .note{display:none}
+body.xmbody::before{content:"";position:fixed;left:0;right:0;top:0;height:12px;z-index:6;background:repeating-linear-gradient(90deg,#f6c400 0 4vw,#d52b1e 4vw 8vw)}
+#xbgf{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}#xbgf span{position:absolute;bottom:-70px;opacity:.7;animation:xup linear forwards}
+body.xmbody .score,body.xmbody nav.rounds,body.xmbody main{position:relative;z-index:1}
+body.xmbody .score{position:sticky;top:12px!important;background:transparent;box-shadow:none;margin-top:22px}
+body.xmbody .score .team{background:#f6c400;border:2px solid #1a1210;box-shadow:3px 3px 0 #d52b1e}
+body.xmbody .score .rst{color:#fbf3e4}
+body.xmbody nav.rounds{background:transparent}
+body.xmbody .big.xm{background:transparent;background-image:none;border-radius:0;box-shadow:none}
+body.xmbody .big.xm>.pstripe,body.xmbody .big.xm>.xbg{display:none}
+body.xmbody .prog,body.xmbody .goal{color:#e9dcc4}body.xmbody .prog em{color:#f6c400}body.xmbody .prog .newg{color:#e9dcc4}
+@media (prefers-reduced-motion:reduce){#xbgf{display:none}}
+@media(min-width:700px){body.xmbody .score .wrap{padding-right:210px}}
+
+/* Rodones: equips, èpoques i tipus de música */
+.tcards.rnd{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:clamp(10px,2.5vw,34px);margin:22px 0 44px}
+.tcards.rnd .tcard{width:clamp(150px,21vw,240px);aspect-ratio:1;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:14px;min-width:0;transform:translateY(46px);background:#f6c400;border:4px solid #1a1210;box-shadow:6px 6px 0 #d52b1e}
+.tcards.rnd .tcard.up{transform:none}
+.tcards.rnd .tcard b{font-size:clamp(24px,2.6vw,34px);color:#d52b1e;margin-bottom:4px}
+.tcards.rnd .tcard span{font-size:clamp(16px,1.7vw,21px);font-weight:700;line-height:1.3}
+.tcards.rnd .tcard small{font-size:.75em}
+.big.xm .choice{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:clamp(10px,2.5vw,30px);max-width:none;margin:16px auto 50px}
+.big.xm .choice button{width:clamp(140px,18vw,210px);aspect-ratio:1;border-radius:50%;padding:12px;justify-content:center;border:4px solid #1a1210;box-shadow:6px 6px 0 #d52b1e;font-size:clamp(17px,1.8vw,22px);line-height:1.15}
+.big.xm .choice button:nth-child(even){transform:translateY(46px)}
+.big.xm .choice button:hover{filter:brightness(1.06)}
+.big.xm .choice small{font-size:clamp(11px,1.1vw,14px);max-width:12ch}
+@media(max-width:640px){.tcards.rnd,.big.xm .choice{width:100%;justify-self:stretch}.tcards.rnd .tcard{width:38vw}.big.xm .choice button{width:38vw}.big.xm .choice{gap:10px 14px}}
+.tcards.rnd .tcard{width:clamp(150px,24vw,260px)}
+@media(max-width:640px){body.xmbody .score{position:relative;top:0!important}.tcards.rnd .tcard.up{order:-1;flex:0 0 38vw;margin:0 calc(50% - 19vw)}.tcards.rnd .tcard{transform:none}}
+body.xmbody .big .xcorner{position:absolute!important;width:clamp(80px,12vw,170px)!important;aspect-ratio:1;top:20px;right:10px;z-index:1!important}
+@media(min-width:700px){body.xmbody .big .xcorner{position:fixed!important;top:24px;right:2.5vw;z-index:7!important}body.xmbody .score .wrap{padding-right:calc(2.5vw + 12vw + 10px)}}
+body.xmbody .big.xm{overflow:visible}@media(max-width:699px){body.xmbody .big .xcorner{top:-118px!important;right:4px!important;width:96px!important}}
+
+/* Marcador amb rodones */
+body.xmbody .score .wrap{flex-wrap:nowrap;gap:clamp(8px,1.6vw,22px);align-items:flex-start;padding-top:6px;padding-bottom:6px}
+body.xmbody .score .team{flex:0 1 150px;min-width:0;width:150px;max-width:150px;aspect-ratio:1;border-radius:50%;flex-direction:column;justify-content:center;gap:0;padding:6px;text-align:center;font-size:inherit}
+body.xmbody .score .team input{width:100%;text-align:center;font:800 18px Archivo,sans-serif;padding:0;color:#d52b1e}
+body.xmbody .score .team b{font-size:50px;line-height:1;min-width:0}
+body.xmbody .score .team small.tm{font-size:13px;max-width:90%;white-space:normal;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-align:center;opacity:.85}
+body.xmbody .score .tmh{color:#fbf3e4}
+@media(max-width:699px){body.xmbody .score .wrap{padding-right:16px;justify-content:flex-start}body.xmbody .score .team{width:21vw;flex-basis:21vw}body.xmbody .score .team input{font-size:12px}body.xmbody .score .team b{font-size:28px}body.xmbody .score .team small.tm{font-size:9px}}
+body.xmbody nav.rounds{display:none}.howback{margin:16px 0}
+body.xmbody .how li{background:#fbf3e4;color:#1a1210;border-color:#f6c400}body.xmbody .intro h2{color:#f6c400}body.xmbody .intro p{color:#e9dcc4}
+#fw{position:fixed;inset:0;z-index:0;pointer-events:none}
+.big.win .wmem{font:800 clamp(18px,2vw,26px) Archivo,sans-serif;color:#fbf3e4;margin:0}
+.endacts{gap:16px}.big .quitb{background:transparent;color:#fbf3e4;border:3px solid #fbf3e4}
+#bye{position:fixed;inset:0;z-index:400;background:#140c0a;background-image:radial-gradient(circle at 50% 40%,rgba(213,43,30,.4),transparent 65%);color:#fbf3e4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;text-align:center;padding:5vw}
+#bye .byer{font-family:"Archivo Black",sans-serif;font-size:clamp(70px,12vw,180px);line-height:.85;color:#f6c400;text-shadow:0 6px 0 #d52b1e}#bye .byet{font-family:"Archivo Black",sans-serif;font-size:clamp(28px,4vw,56px)}#bye p{font-size:clamp(16px,1.6vw,22px);color:#e9dcc4}
+.rank li{gap:16px}
+.lyr{width:100%;max-width:960px;background:rgba(0,0,0,.4);border:3px solid #f6c400;border-radius:22px;padding:22px 26px;display:grid;gap:12px;text-align:center;box-shadow:6px 6px 0 #d52b1e}
+.lyr .lyp{color:#fbf3e4;opacity:.45;font-size:clamp(18px,1.8vw,26px);min-height:1.3em}.lyr .lyc{font-family:"Archivo Black",sans-serif;font-size:clamp(28px,3.6vw,56px);line-height:1.15;color:#f6c400;min-height:1.2em}
+.lyr .lyn{color:#fbf3e4;font-size:clamp(20px,2.1vw,32px);font-weight:700;min-height:1.3em}.lyr .lyn2{color:#fbf3e4;opacity:.6;font-size:clamp(18px,1.8vw,26px);min-height:1.3em}.lyw{color:#e9dcc4;font-weight:700}
+.lyr{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:18px;overflow:hidden}
+.lyr>div{flex:none;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.2;height:2.4em;min-height:0!important}
+.lyr .lyc{font-size:clamp(24px,2.5vw,42px)!important}.lyr .lyn{font-size:clamp(19px,1.8vw,30px)!important}.lyr .lyp,.lyr .lyn2,.lyr .lyn3{font-size:clamp(17px,1.5vw,26px)!important}.lyr .lyn3{color:#fbf3e4;opacity:.4}
+.lyr{background:#120b09!important}.lyr .lyc{-webkit-line-clamp:3!important;height:3.6em!important}
+.clapi{display:inline-block;font-style:normal;animation:clapm .28s ease-in-out infinite;transform-origin:50% 70%}
+@keyframes clapm{0%,100%{transform:scale(1,1) rotate(0)}45%{transform:scale(.62,1.06) rotate(-8deg)}55%{transform:scale(.6,1.08) rotate(-8deg)}}
+@media (prefers-reduced-motion:reduce){.clapi{animation:none}}
+.big.win{text-align:center;align-items:center;justify-items:center}.big.win .endacts{justify-content:center}
+.clap2{position:relative;display:inline-block;width:1.25em;height:1.2em;font-weight:400}
+.clap2 i{position:absolute;bottom:0;width:.56em;height:.85em;font-style:normal;animation-timing-function:ease-in-out;animation-iteration-count:infinite;transform-origin:50% 100%}
+.clap2 i svg{width:100%;height:100%;display:block}
+.clap2 .hl{left:.1em;animation-name:clapL}.clap2 .hr{right:.1em;animation-name:clapR}.clap2 .hr svg{transform:scaleX(-1)}.clap2 .hl{z-index:2}
+.clap2 .spk{left:.33em;bottom:.62em;width:.6em;height:.6em;animation-name:clapS;transform-origin:50% 50%}
+@keyframes clapL{0%,100%{transform:translateX(-.08em) rotate(-32deg)}50%{transform:translateX(.15em) rotate(0deg)}}
+@keyframes clapR{0%,100%{transform:translateX(.08em) rotate(32deg)}50%{transform:translateX(-.15em) rotate(0deg)}}
+@keyframes clapS{0%,35%,70%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1)}}
+.clapi{animation:clapb .5s ease-in-out infinite}@keyframes clapb{50%{transform:translateY(-.12em) scale(1.08)}}
+@media (prefers-reduced-motion:reduce){.clap2 i,.clapi{animation:none}}
+.difrow{display:flex;justify-content:center;gap:clamp(10px,2vw,22px);flex-wrap:wrap;margin:10px 0 22px}
+.difb{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:clamp(130px,14vw,190px);padding:12px 16px;border-radius:999px;background:transparent;color:#fbf3e4;border:3px solid #fbf3e4;cursor:pointer}
+.difb span{font-size:26px}.difb b{font-family:"Archivo Black",sans-serif;font-size:20px}.difb small{font-size:13px;opacity:.85}
+.difb.on{background:#f6c400;color:#1a1210;border-color:#1a1210;box-shadow:5px 5px 0 #d52b1e}
+.big.xm .difb{background:transparent!important;color:#fbf3e4!important;border:3px solid #fbf3e4!important;box-shadow:none!important}
+.big.xm .difb.on{background:#f6c400!important;color:#1a1210!important;border-color:#1a1210!important;box-shadow:5px 5px 0 #d52b1e!important;transform:scale(1.06)}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:#120d0b;color:#fbf3e4;position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center;padding-top:36px;padding-bottom:36px}
+.hero h1{font-size:clamp(34px,7vw,56px)}
+.hero h1 span{color:var(--y)}
+.hero p{color:#d9c9b8;max-width:46ch}
+.stripes{position:absolute;inset:0 0 auto auto;width:100%;height:10px;background:repeating-linear-gradient(90deg,var(--y) 0 40px,var(--r) 40px 80px)}
+.vinyl{width:100%;max-width:320px;justify-self:center;aspect-ratio:1}
+@media(max-width:640px){.hero .wrap{grid-template-columns:1fr}.vinyl{max-width:200px;order:-1}}
+</style>
+<header class="hero">
+<div class="stripes"></div>
+<div class="wrap">
+<div>
+<h1>Reus, París, Londres <span>El gran joc de la música</span></h1>
+<p>Cançons en català, en castellà i d'arreu del món, des dels anys 70 fins avui. Apunteu-vos, el joc fa els equips i que guanyi qui més se'n sàpiga.</p>
+<button id="heroGo" class="herob">Començar a jugar</button>
+</div>
+<svg class="vinyl" viewBox="0 0 200 200" role="img" aria-label="Disc de vinil amb una estrella de Nadal">
+<circle cx="100" cy="100" r="96" fill="#000"/>
+<g fill="none" stroke="#2c2c2c" stroke-width="1.2"><circle cx="100" cy="100" r="86"/><circle cx="100" cy="100" r="76"/><circle cx="100" cy="100" r="66"/><circle cx="100" cy="100" r="56"/><circle cx="100" cy="100" r="46"/></g>
+<path d="M40 60 A70 70 0 0 1 90 32" stroke="#fff" stroke-opacity=".18" stroke-width="5" fill="none" stroke-linecap="round"/>
+<circle cx="100" cy="100" r="34" fill="#f6c400"/>
+<g fill="#d52b1e"><rect x="66" y="80" width="68" height="6"/><rect x="66" y="92" width="68" height="6"/><rect x="66" y="104" width="68" height="6"/><rect x="66" y="116" width="68" height="6"/></g>
+<circle cx="100" cy="100" r="34" fill="none" stroke="#000" stroke-opacity=".15"/>
+<circle cx="100" cy="100" r="4" fill="#000"/>
+<path d="M158 22 l5 12 13 1 -10 8 3 13 -11 -7 -11 7 3 -13 -10 -8 13 -1z" fill="#f6c400"/>
+</svg>
+</div>
+</header>
+
+<style>
+.score{position:sticky;top:0;z-index:5;background:var(--y);color:#1a1210;box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.score .wrap{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:8px;padding-bottom:8px}
+.team{display:flex;align-items:center;gap:6px;background:#fff;border-radius:12px;padding:4px 6px 4px 10px}
+.team input{font:600 16px Archivo,sans-serif;border:0;background:transparent;width:8.5em;color:#1a1210}
+.team b{font-family:"Archivo Black";font-size:22px;min-width:1.6em;text-align:center}
+.team button{width:40px;min-height:40px;background:#1a1210;color:#fff;font-weight:800}
+.team button.m{background:#e8dcc6;color:#1a1210}
+.score .add{background:#1a1210;color:#fff;padding:0 14px}
+.score .rst{background:transparent;color:#1a1210;text-decoration:underline;padding:0 8px}
+</style>
+<div class="score" aria-label="Marcador">
+<div class="wrap" id="teams"></div>
+</div>
+
+<style>
+nav.rounds{background:var(--r)}
+nav.rounds .wrap{display:flex;gap:8px;overflow-x:auto;padding-top:10px;padding-bottom:10px}
+nav.rounds button{flex:none;background:rgba(255,255,255,.15);color:#fff;padding:0 16px;font-weight:600}
+nav.rounds button[aria-current=true]{background:#fff;color:var(--r)}
+main{padding:28px 0 56px}
+.intro{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between;margin-bottom:18px}
+.intro h2{font-size:clamp(26px,5vw,38px)}
+.intro p{margin:6px 0 0;color:var(--mut);max-width:60ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:14px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.card .n{font-weight:800;color:var(--r);font-size:14px}
+.card .q{font-size:18px;font-weight:600}
+.card .emo{font-size:44px;line-height:1.2;letter-spacing:4px}
+.card .hint{color:var(--mut);font-size:14px}
+.opts{display:grid;gap:6px}
+.opts button,.opts a.optgo{background:var(--bg);color:var(--ink);border:2px solid var(--line);text-align:left;padding:8px 12px;border-radius:12px;min-height:44px;display:flex;align-items:center;text-decoration:none;font-weight:600}
+.opts button.ok{background:#1f9d55;border-color:#1f9d55;color:#fff}
+.opts button.ko{background:var(--r);border-color:var(--r);color:#fff}
+.rev{background:var(--ink);color:var(--bg);font-weight:600;margin-top:auto}
+.ans{display:none;border-top:2px dashed var(--line);padding-top:10px}
+.card.open .ans{display:block}.card.open .rev{display:none}
+.ans strong{display:block;font-size:18px}
+.ans span{color:var(--mut);font-size:14px}
+.big{display:grid;place-items:center;text-align:center;gap:18px;background:#120d0b;color:#fbf3e4;border-radius:22px;padding:36px 20px;min-height:320px}
+.big .ch{font-size:clamp(22px,4.5vw,34px);font-family:"Archivo Black";max-width:24ch}
+.big .who{color:var(--y);font-weight:800}
+.big button{background:var(--y);color:#1a1210;padding:0 22px;font-weight:800}
+.note{font-size:13px;color:var(--mut);margin-top:22px}
+.emoplay{gap:14px}
+.cnt{font-size:14px;color:#bfae9f;font-weight:600}
+.bigemo{font-size:clamp(64px,16vw,120px);line-height:1.15;letter-spacing:.08em}
+.hintbox{background:var(--y);color:#1a1210;font-weight:700;border-radius:12px;padding:10px 16px;font-size:18px}
+.turn{font-size:20px}.turn b{color:var(--y)}
+.msg{color:#ffb4ab;font-weight:600}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.big button.ok{background:#1f9d55;color:#fff}.big button.ko{background:var(--r);color:#fff}
+.big button.ghost{background:transparent;color:#bfae9f;text-decoration:underline;font-weight:600}
+.sol strong{display:block;font-family:"Archivo Black";font-size:clamp(28px,6vw,44px);color:var(--y)}
+.sol span{color:#d9c9b8}
+.prog{display:grid;gap:8px;margin-bottom:14px}
+.prog>span{font-family:"Archivo Black";font-size:clamp(22px,4vw,30px)}
+.steps{display:flex;flex-wrap:wrap;gap:6px}
+.steps i{font-style:normal;font-size:14px;font-weight:600;padding:6px 10px;border-radius:999px;background:var(--card);border:2px solid var(--line);color:var(--mut)}
+.steps i.past{opacity:.55}.steps i.now{background:var(--r);border-color:var(--r);color:#fff}
+.sub{color:#d9c9b8;max-width:46ch;margin:0}
+.big .rb{background:#fbf3e4}
+.q3{font-size:clamp(20px,4vw,28px);max-width:30ch}
+.qopts{width:100%;max-width:440px}
+.qopts a.optgo{background:#2a201c;color:#fbf3e4;border-color:#3a2d27;font-size:18px}
+.qopts button{background:#2a201c;color:#fbf3e4;border-color:#3a2d27;font-size:18px}
+.qopts button:disabled{cursor:default}
+.rank{list-style:none;padding:0;margin:0;width:100%;max-width:380px;display:grid;gap:8px}
+.rank li{display:flex;justify-content:space-between;background:#2a201c;border-radius:12px;padding:10px 16px;font-size:18px}
+.rank li:first-child{background:var(--y);color:#1a1210}
+.go{background:var(--r);color:#fff;padding:0 20px;font-weight:800}
+.peek{background:#fbf3e4;color:#1a1210;border-radius:14px;padding:12px 16px;display:grid;gap:4px;max-width:440px}
+.peek small{color:#d52b1e;font-weight:700}.peek strong{font-size:20px}
+.peek .ghost{color:#6b5a50!important}
+.big button.peekbtn{border:2px dashed #5a4a42;text-decoration:none}
+.prog em{font-style:normal;color:var(--r)}
+.big button.hintb{background:#2a201c;color:#fbf3e4;border:2px solid var(--y)}
+.who.no{color:#bfae9f}
+.team button.x{background:var(--r);color:#fff}
+.big.win{position:relative;overflow:hidden;padding-top:28px}
+.confetti{position:absolute;inset:0;pointer-events:none}
+.confetti i{position:absolute;top:-20px;width:10px;height:16px;border-radius:2px;animation:fall linear infinite}
+@keyframes fall{to{top:110%;transform:rotate(720deg)}}
+.trophy{width:clamp(110px,22vw,160px);height:auto;animation:pop .8s ease-out}
+@keyframes pop{from{transform:scale(.3)}60%{transform:scale(1.15)}to{transform:scale(1)}}
+.champ{font-family:"Archivo Black";font-size:clamp(44px,11vw,88px);line-height:1;color:var(--y);text-shadow:4px 4px 0 var(--r);word-break:break-word}
+.sub.up{font-weight:800;letter-spacing:.04em;color:#fbf3e4}
+.listen{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;background:#1db954;color:#0b0b0b;font-weight:800;text-decoration:none}
+.listen::before{content:'';border-left:12px solid #0b0b0b;border-top:7px solid transparent;border-bottom:7px solid transparent}
+.listen:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.big button.bigbtn{font-size:clamp(26px,6vw,36px);min-height:88px;padding:0 48px;border-radius:20px}
+.listen.small{min-height:40px;font-size:14px;padding:0 14px;opacity:.85}
+a.ansgo{display:inline-flex;justify-content:center;align-items:center;min-height:44px;padding:0 18px;border-radius:12px;background:var(--y);color:#1a1210;font-weight:800;text-decoration:none}
+a.ansgo.bigbtn{font-size:clamp(22px,5vw,28px);min-height:80px;padding:0 30px;border-radius:20px}
+a.ansgo:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.herob{background:var(--y);color:#1a1210;font-weight:800;padding:0 26px;font-size:18px;margin-top:6px}
+.prog{position:relative}
+.prog .newg{justify-self:start;background:transparent;color:var(--mut);text-decoration:underline;padding:0;min-height:32px}
+.askrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-weight:600}
+.askrow .yes{background:var(--r);color:#fff;padding:0 14px}.askrow .nob{background:var(--card);color:var(--ink);border:2px solid var(--line);padding:0 14px}
+.ord li{justify-content:flex-start;gap:10px}.ord{counter-reset:o}.ord li::before{counter-increment:o;content:counter(o) '.';font-weight:800}
+.how{list-style:none;padding:0;margin:0;display:grid;gap:12px;counter-reset:s}
+.how li{counter-increment:s;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px 18px 16px 64px;position:relative;display:grid;gap:4px}
+.how li::before{content:counter(s);position:absolute;left:16px;top:14px;width:34px;height:34px;border-radius:50%;background:var(--r);color:#fff;font-family:"Archivo Black";display:grid;place-items:center}
+.wheel{width:100%;max-width:380px;height:auto;display:block;filter:drop-shadow(0 8px 18px rgba(0,0,0,.45))}
+.wheel .wl{font:800 7.4px Archivo,sans-serif;letter-spacing:.01em}
+.wheel .wi{font-size:19px}.wheel .wd{font:900 17px "Archivo Black",sans-serif;fill:#f6c400}
+.wheel .hubt{font:800 8px "Archivo Black",sans-serif;letter-spacing:.06em}
+.wheel #hub.live{cursor:pointer}
+.wheel .sl{transition:opacity .4s}.wheel .sl.dim{opacity:.3}.wheel .sl.hit path{stroke:#fff;stroke-width:2.2}
+.landed,.gname{background:var(--c);color:var(--tc);border-radius:14px;padding:8px 18px;font-family:"Archivo Black",sans-serif;font-size:clamp(22px,5vw,30px);border:2px solid #f6c400;animation:pop .5s ease-out}
+.gname{font-size:16px;padding:6px 14px;animation:none}
+.big button.rb{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 18px;min-height:56px}
+.rb small{font-size:12px;font-weight:600;opacity:.7}
+.goal{color:var(--mut);font-weight:600;font-size:14px}
+.x2{background:var(--r);color:#fff;border-radius:999px;padding:2px 10px;font:800 14px Archivo,sans-serif;vertical-align:middle}
+.big button:disabled{opacity:.6;cursor:default}
+.kart{display:block;font-size:.55em;color:var(--y);margin-top:8px}
+.big button.kskip{background:transparent;color:#d9c9b8;border:1px solid #6b5a50;font-size:15px;min-height:40px;padding:0 14px;margin-top:6px}
+.kopts{display:grid;gap:10px;width:100%}
+.big .kopts button{background:#2b211d;color:#fbf3e4;border:2px solid #e0457b;border-radius:14px;padding:12px 18px;font-weight:800;font-size:20px;text-align:left;display:flex;flex-direction:column;align-items:flex-start}
+.big .kopts button small{font-weight:600;font-size:15px;color:var(--y)}
+.kspot{background:#1f9d55;color:#fff;border-radius:14px;padding:12px 18px;font-weight:700;max-width:40ch}
+.kara{width:100%;max-width:820px;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;margin:8px auto}
+.kara iframe{width:100%;height:100%;border:0;display:block}
+.how b{font-size:18px}.how em{font-style:normal;background:var(--bg);border-left:0;border-radius:10px;padding:8px 12px;font-size:15px;color:var(--mut)}
+</style>
+<nav class="rounds"><div class="wrap" id="nav"></div></nav>
+<main><div class="wrap" id="stage"></div>
+<p class="wrap note">Els punts se sumen sols quan marqueu si l'equip ha encertat o ha fallat. Els equips s'afegeixen abans de començar la partida.</p>
+</main>
+
+<script>
+{
+const HOW=[
+['Prepareu la partida','Una persona fa de presentadora i prem els botons. En començar sona «Reus» de Whiskyn\'s fins que comença la ruleta. Escriviu el nom i l\'edat de cada concursant i premeu «Fer els equips»: el joc els fa a l\'atzar barrejant edats (es poden tornar a barrejar i triar quants equips). Després trieu l\'època (anys 70 i 80, anys 90 i 2000, del 2010 a avui o tot barrejat), el tipus de música (catalana, espanyola, internacional o un mix) i a quants punts voleu jugar.','Exemple: avis, pares i nets s\'apunten amb la seva edat; surten els equips Reus, París i Londres. Trien tot barrejat, un mix de música i 30 punts.'],
+
+['La ruleta','Un sorteig decideix l\'ordre dels equips. Per torns, cada equip prem «Gira l\'agulla!»: l\'agulla roda ràpid, es va alentint i s\'atura en una casella. L\'equip juga al joc d\'aquella casella i després gira el següent equip. La ruleta té 16 caselles: a dalt, a baix i als dos costats hi ha les 4 caselles especials, i a cada quart hi ha 3 jocs. El karaoke i l\'Escolta hi surten tres vegades; Endevina i Qui la canta, dues; el Trivial i el Repte, una.','Exemple: Els Sopa giren i l\'agulla s\'atura a «Qui canta?». Després giren Els Pets i cau a «Trivial». Després, Les Oques…'],
+['Joc 1: Endevina la cançó','Surten uns emojis grans i dos botons: «Pista» i «Resposta». Quan l\'equip diu un títol, premeu «Resposta»: s\'obre la cançó a Spotify perquè la canteu tots junts. Torneu al joc i ja hi veureu la solució. Llavors marqueu què ha encertat: títol i grup, 5 punts; només el títol o només el grup, 4 punts; res, 0. Hi ha dues pistes: la primera és una frase; la segona diu l\'idioma, l\'època i la primera lletra del títol. Cada pista resta 1 punt. Si després de les dues pistes encara no la saben, «Escolta-la» posa la cançó i llavors val 1 punt.','Exemple: 🤪 ➡️ 🫵. Els Sopa diuen «Boig per tu, de Sau», premem «Resposta»: títol i grup sense pista, 3 punts.'],
+['Joc 2: Qui la canta?','Surt un títol i quatre grups. L\'equip en tria un i la presentadora el toca: s\'obre la cançó a Spotify i, en tornar al joc, es veu si era el bo. Verd: 1 punt. Vermell: cap punt, i es veu en verd la bona. Només hi ha una oportunitat.','Exemple: «Jenifer». Els Sopa diuen Manel: vermell, 0 punts. La bona era Els Catarres.'],
+['Joc 3: Trivial','Surt una pregunta amb quatre respostes. L\'equip en tria una: si és la bona, 2 punts. Només hi ha una oportunitat.','Exemple: «De quina ciutat són Sopa de Cabra?» Vic, Girona, Reus o Manresa. Diuen Girona: verd, 2 punts.'],
+['Joc 4: Escolta i endevina','Quan l\'agulla cau a «Escolta», qui presenta prem «A jugar! Posa la cançó»: s\'obre directament la cançó a Spotify. No ensenyeu la pantalla (Spotify hi mostra el títol!). Torneu al joc (amb «◀ Safari»): la música continua sonant i el joc ja mostra el botó gran «Resposta». Quan l\'equip ho digui, premeu «Resposta» i marqueu: títol i grup, 2 punts; només el títol o només el grup, 1 punt; res, 0 punts.','Exemple: sona una cançó; Els Sopa diuen «Agost, d\'Els Pets»: 2 punts.'],
+['Joc 5: Repte','En prémer «A jugar!» surt el repte directament i el joc el llegeix en veu alta. Si el repte parla d\'una cançó que no coneixen, hi ha un botó opcional per posar-la a Spotify: sense Spotify val 2 punts, i amb Spotify, 1 punt. La resta de la taula puntua: molt bé, 2 punts; bé, 1 punt; no ha convençut, cap.','Exemple: Els Sopa canten «Boig per tu» en mode òpera i tothom aplaudeix: 2 punts.'],
+['Joc 6: Karaoke','A la tele surt el videoclip oficial d\'una cançó i l\'equip la canta per sobre, de memòria (el vídeo no porta la lletra). La resta de la taula puntua: molt bé, 2 punts; bé, 1 punt; no ha convençut, cap.','Exemple: surt «Volcans» de Buhos. Els Pets canten la tornada a tot pulmó i la taula aplaudeix: 2 punts.'],
+['Caselles especials','⭐ 3 punts de regal: se sumen sols i el mateix equip torna a girar. 🦹 Roba 3 punts: trieu un equip i li traieu 3 punts (o els que tingui, si en té menys). Vosaltres no en sumeu, però torneu a girar. ⚔️ Duel: trieu un equip rival i tots dos canten a la vegada la mateixa cançó, en mode karaoke amb la lletra a Spotify. La taula decideix qui guanya (1 punt; si hi ha empat i ho han fet bé tots dos, 1 punt per a cada equip; si ho han fet malament, cap punt). 2× Punts dobles: el mateix equip torna a girar directament i el joc que surti val el doble.','Exemple: Les Oques cauen a «Roba 3 punts» i li prenen 3 punts a Els Pets, que van primers.'],
+['Qui guanya','Quan un equip arriba als punts triats, s\'acaba la volta perquè tots els equips hagin girat les mateixes vegades. Guanya qui en tingui més. Si hi ha empat, els equips empatats tornen a girar fins que en quedi un. Per tornar a jugar, «Nova partida» a la pantalla final.','Exemple: juguem a 30. Els Pets arriben a 31; Les Oques, que giren després, acaben amb 29. Guanyen Els Pets!']];
+const R=[
+{id:'emojis',t:'1. Endevina la cançó',d:'Títol i grup: 5 punts. Títol o grup: 4. Cada pista resta 1 punt. Si l\'heu d\'escoltar, 1 punt.',items:[
+['🤪 ➡️ 🫵','Quan algú et fa perdre el cap','Boig per tu','Sau (1990)'],
+['🌬️ 🏖️ 🍷','Una comarca gironina','L\'Empordà','Sopa de Cabra'],
+['☀️ 👋','Com saludes al matí','Bon dia','Els Pets'],
+['🪂 🫵','Una ordre per atrevir-se','Llença\'t','Lax\'n\'Busto'],
+['🌊 🏊 ❗','Amb signe d\'exclamació','Al mar!','Manel'],
+['🫵👥 🏞️','Nosaltres som… aigua que corre','Som riu','Txarango'],
+['🔥','Una sola paraula, i crema','La flama','Obrint Pas'],
+['🌋 🌋','En plural','Volcans','Buhos'],
+['👩‍🦰 📛','Un nom de noia que va arrasar el 2011','Jenifer','Els Catarres'],
+['😄 🎉','Un estat d\'ànim, des de Mallorca','Alegria','Antònia Font'],
+['🌴 🏖️ 🇺🇸','Una platja de Florida','Miami Beach','Lax\'n\'Busto'],
+['🥚 ⚠️ 📦','El que posa a les caixes delicades','Fràgil','Sopa de Cabra'],
+['🌍 = 🌊','La meva terra és…','La meva terra és el mar','Lax\'n\'Busto'],
+['☀️ ⬇️ 🌅','Quan arriba el vespre','Cau el sol','Sopa de Cabra'],
+['🎸 🛣️','Toca a la plaça amb la gorra a terra','Músic de carrer','Txarango'],
+['❤️ 👥 ✨','Els que més t\'importen','La gent que estimo','Oques Grasses'],
+['🛤️ 🛤️ 🛤️','Per on es va d\'un lloc a l\'altre','Camins','Sopa de Cabra'],
+['🤪 🏙️','Un personatge que viu a la ciutat','El boig de la ciutat','Sopa de Cabra'],
+['🌧️ ☀️','Quan el temps no es decideix','Plou i fa sol','Sopa de Cabra'],
+['0️⃣ 🤷','Quan ja no et queda res a…','Res a perdre','Sau'],
+['👋 👋','Una manera de dir adeu en anglès','Bye bye','Oques Grasses'],
+['🏃 🌾','Una cursa pel mig del camp','Córrer pels camps','Oques Grasses'],
+['🔥 🌙','Quan la festa s\'allarga fins tard','Crema la nit','Txarango i Alfred García'],
+['🧺 🌼 ✨','Les petites coses de la vida','Les coses senzilles','Txarango'],
+['😎 👍 👍','Més que bé','Massa bé','Doctor Prats'],
+['🚶 🚶 🌄','Fer camí plegats i anar lluny','Caminem lluny','Doctor Prats'],
+['🚲 👥','Una bici per a dos','Tàndem','The Tyets'],
+['👩 ☀️ 🏖️','Una noia que ha pres el sol','La Marina sta morena','Figa Flawas'],
+['📱 🔗 🫂','Units, encara que sigui per la xarxa','Connectats','Buhos'],
+['🫶 👥','Per a la gent que s\'ho mereix','Per la bona gent','Manel'],
+['🦶 ⚔️','A punt per a la batalla','En peu de guerra','Els Catarres'],
+['🕊️','Un nom de noi que també vol dir calma','Pau','Els Pets'],
+['📅 ☀️ 🏖️','El mes de les vacances','Agost','Els Pets'],
+['🌍 😍','Com és la vida? Doncs…','La vida és bonica','Els Pets'],
+['📅 🎉','El dia de festa abans del diumenge','Dissabte','Els Pets'],
+['🔊 💥','El contrari del silenci','Soroll','Els Pets'],
+['🩳 🦵 🩹','Roba d\'estiu i caigudes de quan érem petits','Pantalons curts i genolls pelats','Els Pets'],
+['🧍 ➡️ 🐦','Un home que vol volar','El vol de l\'home ocell','Sangtraït'],
+['💭 🌫️','Somiar quan hi ha boira','Somnis entre boires','Sangtraït'],
+['👑 🧊','Una reina molt freda','La reina del gel','Sangtraït'],
+['👴 👴 🪨','Uns senyors molt antics, de roca','Els senyors de les pedres','Sangtraït'],
+['🌙 🎉','De nit, en anglès','In the night','Oques Grasses'],
+['🍀 🫵','Quina sort tenir-te','Sort de tu','Oques Grasses'],
+['🐦 🐦 🔜','Algun dia volarem','Serem ocells','Oques Grasses'],
+['🌕 💧','La lluna reflectida','Una lluna a l\'aigua','Txarango'], ['🥳 🎉','Una festa per brindar tots junts','Celebrem','Miki Núñez'], ['🌈 ❤️','Mirar sempre el costat bo de tot','La vida és bella','Noa'], ['😊 🌍','Quan tu rius, el món també riu','Quan somrius','Col·lectiva'], ['🏙️ 🍾','Una ciutat del Baix Camp, la del vermut','Reus','Whiskyn\'s'], ['🚫 🫵 💔','No sé viure si no hi ets','Sense tu','Teràpia de Shock'], ['📅 🎄 🙏','Que cada dia sigui 25 de desembre','Jo voldria que tot l\'any fos com Nadal','Glaucs'],
+['👋 🍀 👍','Un desig de comiat: que tot et vagi…','Que tot et vagi bé','Txarango'],
+['💪 🛡️','Que ningú no pot vèncer','Invencibles','Els Catarres'],
+['💎 💎','Pedres precioses','Diamants','Els Catarres'],
+['🎡 💰','La bona sort, amb article','La fortuna','Els Catarres'],
+['⬇️ 💡 ☀️','A la claror del dia','Sota la llum del sol','Els Catarres'],
+['🏃 🏃 🏃','Anar molt de pressa, en plural','Corren','Gossos'],
+['🆓 🌬️','Tan lliure com el vent','Lliure com l\'aire','Gossos'],
+['🧭 ❓','Quan no saps on ets','Perdut','Lax\'n\'Busto'],
+['🌧️ 🌴','Pluja de països calents','La pluja tropical','Buhos'],
+['🏆 📸 ❤️','Els instants que no oblidaràs','Millors moments de la vida','Buhos'],
+['🪵 ⛓️','Un pal on estàs lligat i que cal fer caure','L\'Estaca','Lluís Llach'],
+['💬 ❤️','El que es diuen els enamorats','Paraules d\'amor','Joan Manuel Serrat'],
+['🎉 🏘️ 🎆','La festa grossa del poble','Festa Major','La Trinca'],
+['🌬️ 😮','Cap on bufa l\'aire','Al vent','Raimon'],
+['🚢 🏝️','Un viatge a una illa grega','Viatge a Itaca','Lluís Llach'],
+['🍀 🙏','Un desig per a tothom','Que tinguem sort','Lluís Llach'],
+['🌙 ➡️ ☀️','A qualsevol hora pot sortir…','Qualsevol nit pot sortir el sol','Jaume Sisa'],
+['👧 🏺','Una noia fràgil com un gerro','Noia de porcellana','Pau Riba'],
+['🥔','Un tubercle','La patata','La Trinca'],
+['🌭 👨‍🌾','Un embotit de la gent del camp','Botifarra de pagès','La Trinca'],
+['🗣️ 📖','Les dificultats de parlar bé','Coses de l\'idioma','La Trinca'],
+['💰 💃','Una noia amb molts diners','Milionària','Rosalía'],
+['🎵 🌅','Una cançó per a primera hora del dia','Cançó de matinada','Joan Manuel Serrat'],
+['🗺️ 🤏','Una terra no gaire gran','País petit','Lluís Llach'],
+['🗣️ 🙅','Dir-ho tots junts, i dir que no','Diguem no','Raimon'],
+['👨 👦','Una cançó dedicada al pare','Pare','Joan Manuel Serrat'],
+['2️⃣0️⃣ 🎂','Quan fas dues desenes d\'anys','Ara que tinc vint anys','Joan Manuel Serrat'],
+['🎸 🌾 🇺🇸','Un estat dels EUA i els camps de cotó','Louisiana o els camps de cotó','Els Amics de les Arts']]},
+{id:'qui',t:'2. Qui la canta?',d:'Llegiu el títol i les quatre opcions. Cada equip tria; toqueu una opció per comprovar-ho.',items:[
+['Boig per tu',['Sopa de Cabra','Sau','Els Pets','Gossos'],1],
+['Celebrem',['Miki Núñez','Txarango','Oques Grasses','Lildami'],0],
+['La vida és bella',['Suu','Noa','Gemma Humet','Ginestà'],1],
+['Quan somrius',['Manel','Gossos','Col·lectiva','Sau'],2],
+['Reus',['Els Pets','Whiskyn\'s','Gossos','Lax\'n\'Busto'],1],
+['Sense tu',['Teràpia de Shock','Lax\'n\'Busto','Els Pets','Txarango'],0],
+['Jo voldria que tot l\'any fos com Nadal',['Els Pets','Glaucs','Manel','Sopa de Cabra'],1],
+['El far del sud',['Lax\'n\'Busto','Sangtraït','Sopa de Cabra','Manel'],2],
+['Al mar!',['Manel','Txarango','Antònia Font','Els Catarres'],0],
+['Llença\'t',['Els Pets','Lax\'n\'Busto','Sau','Buhos'],1],
+['La flama',['Txarango','Obrint Pas','Oques Grasses','Gossos'],1],
+['Jenifer',['Els Amics de les Arts','Manel','Els Catarres','Doctor Prats'],2],
+['Som riu',['Txarango','La Pegatina','Buhos','Els Pets'],0],
+['Volcans',['Oques Grasses','Buhos','Sopa de Cabra','Lax\'n\'Busto'],1],
+['Temps de sega',['Sau','Sopa de Cabra','Sangtraït','Els Pets'],1],
+['Benvolgut',['Manel','Antònia Font','Els Catarres','Sau'],0],
+['La gent que estimo',['Txarango','Els Catarres','Oques Grasses','Manel'],2],
+['El senyal que esperaves',['Els Pets amb Sau','Els Amics de les Arts amb Sopa de Cabra','Manel amb Gossos','Buhos amb Lax\'n\'Busto'],1],
+['Camins',['Sau','Gossos','Sopa de Cabra','Els Pets'],2],
+['Res a perdre',['Sau','Lax\'n\'Busto','Txarango','Manel'],0],
+['Bye bye',['Els Catarres','Oques Grasses','Doctor Prats','Buhos'],1],
+['Crema la nit',['Txarango i Alfred García','Manel i Sau','Buhos i Els Pets','Oques Grasses i Gossos'],0],
+['Massa bé',['The Tyets','Gertrudis','Doctor Prats','Els Amics de les Arts'],2],
+['Tàndem',['Figa Flawas','The Tyets','La Fúmiga','Manel'],1],
+['La Marina sta morena',['Oques Grasses','La Pegatina','Txarango','Figa Flawas'],3],
+['Connectats',['Buhos','Els Catarres','Sopa de Cabra','Doctor Prats'],0],
+['Per la bona gent',['Antònia Font','Els Pets','Manel','Gossos'],2],
+['En peu de guerra',['Obrint Pas','Els Catarres','Sangtraït','Lax\'n\'Busto'],1],
+['Si tothom calla',['Gertrudis','Txarango','Els Amics de les Arts','The Tyets'],0],
+['Miami Beach',['Sau','Sopa de Cabra','Lax\'n\'Busto','Buhos'],2],
+['Plou i fa sol',['Els Pets','Sopa de Cabra','Manel','Gossos'],1],
+['Finals',['La Fúmiga','Figa Flawas','Oques Grasses','Buhos'],0],
+['Millor amb ell',['Doctor Prats','The Tyets','La Ludwig Band','Gertrudis'],2],
+['Caminem lluny',['Txarango','Doctor Prats','Els Catarres','Sau'],1],
+['Córrer pels camps',['Oques Grasses','Manel','Lax\'n\'Busto','La Fúmiga'],0],
+['La meva terra és el mar',['Sopa de Cabra','Sau','Gossos','Lax\'n\'Busto'],3],
+['Pau',['Lax\'n\'Busto','Txarango','Els Pets','The Tyets'],2],
+['Agost',['Els Pets','Sau','Buhos','Doctor Prats'],0],
+['La vida és bonica',['Sopa de Cabra','Els Pets','La Fúmiga','Txarango'],1],
+['No t\'enyoro',['La Fúmiga','Doctor Prats','Els Pets','Sopa de Cabra'],2],
+['Dissabte',['Sau','Els Pets','Sangtraït','Figa Flawas'],1],
+['S\'ha acabat',['Els Pets','Txarango','Lax\'n\'Busto','Doctor Prats'],0],
+['El vol de l\'home ocell',['Doctor Prats','Manel','Sangtraït','Sau'],2],
+['La reina del gel',['Sopa de Cabra','Els Pets','Sangtraït','Doctor Prats'],2],
+['Somnis entre boires',['The Tyets','Doctor Prats','Oques Grasses','Sangtraït'],3],
+['In the night',['Gossos','Obrint Pas','Antònia Font','Oques Grasses'],3],
+['Sort de tu',['Manel','Lax\'n\'Busto','Oques Grasses','Els Catarres'],2],
+['Torno a ser jo',['Oques Grasses','Manel','Els Pets','Obrint Pas'],0],
+['Una lluna a l\'aigua',['The Tyets','Buhos','Gossos','Txarango'],3],
+['Que tot et vagi bé',['Txarango','Sopa de Cabra','La Fúmiga','Sau'],0],
+['Coti x coti',['Sau','Buhos','The Tyets','Antònia Font'],2],
+['Mussegu',['Figa Flawas','The Tyets','Els Catarres','Manel'],0],
+['Que no s\'acabi',['Els Catarres','Figa Flawas','Sopa de Cabra','The Tyets'],1],
+['Teresa Rampell',['Manel','Txarango','Sangtraït','Figa Flawas'],0],
+['Invencibles',['Manel','La Fúmiga','Figa Flawas','Els Catarres'],3],
+['La fortuna',['Els Catarres','Manel','Antònia Font','Oques Grasses'],0],
+['Diamants',['Oques Grasses','Buhos','Els Catarres','Manel'],2],
+['Corren',['Gossos','Sau','Oques Grasses','Sopa de Cabra'],0],
+['Quan et sentis de marbre',['Oques Grasses','Obrint Pas','Gossos','Els Pets'],2],
+['Perdut',['Els Pets','Sopa de Cabra','Lax\'n\'Busto','Txarango'],2],
+['Rockamboleska',['Doctor Prats','La Fúmiga','Buhos','Sangtraït'],0],
+['La pluja tropical',['Buhos','Antònia Font','Manel','Figa Flawas'],0],
+['El temporal',['Obrint Pas','Sau','Buhos','Lax\'n\'Busto'],2],
+['L\'Estaca',['Maria del Mar Bonet','Lluís Llach','Pi de la Serra','Marina Rossell'],1],
+['Paraules d\'amor',['Raimon','Joan Manuel Serrat','La Trinca','Maria del Mar Bonet'],1],
+['Festa Major',['Pau Riba','Marina Rossell','Lluís Llach','La Trinca'],3],
+['Al vent',['Joan Manuel Serrat','Marina Rossell','Raimon','Lluís Llach'],2],
+['Viatge a Itaca',['Pi de la Serra','Joan Manuel Serrat','La Trinca','Lluís Llach'],3],
+['Que tinguem sort',['Lluís Llach','Marina Rossell','Maria del Mar Bonet','Jaume Sisa'],0],
+['Qualsevol nit pot sortir el sol',['Jaume Sisa','Joan Manuel Serrat','Pi de la Serra','Pau Riba'],0],
+['Noia de porcellana',['Maria del Mar Bonet','Pau Riba','Ovidi Montllor','Jaume Sisa'],1],
+['La patata',['Pau Riba','La Trinca','Joan Manuel Serrat','Lluís Llach'],1],
+['Botifarra de pagès',['Ovidi Montllor','La Trinca','Lluís Llach','Pau Riba'],1],
+['Coses de l\'idioma',['Maria del Mar Bonet','Lluís Llach','Marina Rossell','La Trinca'],3],
+['La faixa',['Ovidi Montllor','La Trinca','Pau Riba','Joan Manuel Serrat'],1],
+['Cançó de matinada',['Joan Manuel Serrat','Raimon','Jaume Sisa','La Trinca'],0],
+['País petit',['La Trinca','Marina Rossell','Lluís Llach','Raimon'],2],
+['Diguem no',['Joan Manuel Serrat','Pi de la Serra','Raimon','Marina Rossell'],2],
+['Jo vinc d\'un silenci',['Jaume Sisa','Ovidi Montllor','La Trinca','Raimon'],3],
+['L\'home del carrer',['La Trinca','Lluís Llach','Joan Manuel Serrat','Pi de la Serra'],3],
+['Què volen aquesta gent?',['Joan Manuel Serrat','Lluís Llach','Raimon','Maria del Mar Bonet'],3],
+['Pare',['Pau Riba','Maria del Mar Bonet','Joan Manuel Serrat','Jaume Sisa'],2],
+['Ara que tinc vint anys',['Maria del Mar Bonet','Joan Manuel Serrat','Marina Rossell','Lluís Llach'],1],
+['Milionària',['Sopa de Cabra','Manel','Rosalía','Els Pets'],2],
+['Louisiana o els camps de cotó',['Els Amics de les Arts','Txarango','Oques Grasses','Els Catarres'],0]]},
+{id:'trivial',t:'Trivial',d:'',items:[
+['Quin dia es va fer el mític concert del Palau Sant Jordi amb Sau, Sopa de Cabra, Els Pets i Sangtraït?',['14 de juny de 1991','23 d\'abril de 1992','11 de setembre de 1989','31 de desembre de 1990'],0,'Hi van anar unes 22.000 persones: el concert de sala tancada més gran d\'Europa.'],
+['Quins quatre grups formaven el «grup dels quatre» del Sant Jordi del 91?',['Sau, Lax\'n\'Busto, Gossos i Els Pets','Sau, Sopa de Cabra, Els Pets i Sangtraït','Sopa de Cabra, Manel, Sangtraït i Sau','Els Pets, Obrint Pas, Sau i Antònia Font'],1,'Els grans noms del rock català de principis dels 90.'],
+['Molt nadalenc: quan van tocar per primera vegada Els Pets?',['La nit de Sant Joan de 1987','Cap d\'any de 1990','La nit de Nadal de 1985','La Diada de 1983'],2,'El grup va néixer a Constantí, amb Lluís Gavaldà a la veu.'],
+['De quina ciutat són Sopa de Cabra?',['Vic','Girona','Reus','Manresa'],1,'Es van formar el 1986, amb Gerard Quintana com a cantant.'],
+['Qui eren les dues ànimes de Sau?',['Carles Sabater i Pep Sala','Gerard Quintana i Pep Sala','Lluís Gavaldà i Carles Sabater','Pemi Fortuny i Gerard Quintana'],0,'Carles Sabater era la veu i Pep Sala, la guitarra.'],
+['Quin estil feia Sangtraït, el grup de la Jonquera?',['Rumba catalana','Pop electrònic','Ska i reggae','Hard rock i heavy metal'],3,'Amb aire medieval i fantàstic. Es van acomiadar el 2001 a Razzmatazz.'],
+['Lax\'n\'Busto són d\'una vila del Baix Penedès. Quina?',['Constantí','El Vendrell','La Jonquera','Olot'],1,'Es van fer famosos de joves amb una cançó sobre el seu professor de mates.'],
+['Quants Palaus Sant Jordi va omplir Sopa de Cabra en el retorn del 2011?',['Un','Dos','Tres','Cinc'],2,'Més de 54.000 persones en tres nits de setembre.'],
+['Quin grup va omplir el Sant Jordi el gener del 2023 per celebrar deu anys de carrera?',['Els Catarres','Txarango','Manel','Oques Grasses'],3,'Omplir el Sant Jordi en català és cada cop més habitual.'],
+['D\'on eren Obrint Pas i Antònia Font, que van debutar el mateix any?',['País Valencià i Mallorca','Mallorca i Andorra','Lleida i País Valencià','Girona i Menorca'],0,'Obrint Pas, del País Valencià; Antònia Font, de Mallorca.'],
+['Calla i balla, Agost, Som i Bon dia: de qui són aquests discos?',['Sau','Lax\'n\'Busto','Els Pets','Sopa de Cabra'],2,'Són els quatre discos que Els Pets van triar per a la gira dels 40 anys.'],
+['Quantes persones van anar al concert del Sant Jordi del 1991?',['Unes 5.000','Unes 22.000','Unes 60.000','Unes 100.000'],1,'Va ser el moment de màxima popularitat del rock català.'],
+['De quina ciutat és el grup Gossos?',['Girona','Lleida','Manresa','Tarragona'],2,'Un dels grups de rock català amb més èxit dels anys 2000.'],
+['Quin any es van formar Els Catarres?',['2000','2005','2010','2015'],2,'Eren un trio: Èric Vergés, Jan Riera i Roser Cruells.'],
+['Com es deia el primer disc d\'Els Catarres?',['Postals','Cançons 2011','Paracaigudistes','Jenifer'],1,'Va sortir a finals del 2011.'],
+['Quantes persones formaven Els Catarres quan van començar?',['Dues','Tres','Quatre','Cinc'],1,'Veu i guitarra, guitarra i percussió, i contrabaix.'],
+['Quina cançó de Buhos va guanyar el Premi Enderrock a la millor cançó de pop-rock del 2019?',['Connectats','Volcans','No és Miami','Bye bye'],1,'Aquell any Els Catarres van ser els grans triomfadors dels premis.'],
+['De quina comarca són Oques Grasses?',['El Maresme','Osona','El Baix Llobregat','La Garrotxa'],1,'Són un grup osonenc.'],
+['On van anunciar Oques Grasses quatre concerts de comiat per a l\'octubre del 2026?',['Al Palau Sant Jordi','Al Camp Nou','A l\'Estadi Olímpic','Al Liceu'],2,'Quatre concerts a l\'Estadi Olímpic per acomiadar-se.'],
+['Qui era el guitarrista i compositor de Sopa de Cabra, al costat de Gerard Quintana?',['Pep Sala','Josep Thió','Lluís Gavaldà','Adrià Puntí'],1,'Després va seguir la carrera en solitari.'],
+['Entre quins anys va estar en actiu Sopa de Cabra en la seva primera etapa?',['1980-1995','1986-2001','1990-2005','1995-2010'],1,'Van tornar el 2011 omplint tres Sant Jordis.'],
+['Quin disc de Sangtraït del 1991 va vendre unes 90.000 còpies?',['L\'últim segell','Contes i llegendes','Eclipsi','Noctàmbulus'],0,'Aquell any van fer 120 concerts.'],
+['Quin any es va formar Sangtraït?',['1978','1982','1988','1994'],1,'Van començar a la Jonquera.'],
+['Quin any es va dissoldre Sangtraït, amb un concert de comiat a Razzmatazz?',['1995','1999','2001','2008'],2,'El concert de comiat va ser el 20 de desembre del 2001.'],
+['Amb quin cantant van fer Txarango la cançó «Crema la nit»?',['Miki Núñez','Alfred García','Joan Dausà','Gerard Quintana'],1,'Va estar nominada als Premis Enderrock 2020.'],
+['Quin grup de Manresa fa reggae des del 2002?',['Plouen Catximbes','La Pegatina','Txarango','Gossos'],0,'Manresa també té tradició de reggae en català.'],
+['Quin any es va formar Lax\'n\'Busto al Vendrell?',['1980','1986','1992','1998'],1,'El mateix any que Sopa de Cabra.'],
+['Quin any va sortir «El far del sud» de Sopa de Cabra?',['1989','1993','1998','2004'],2,'Va ser un nou esclat del grup a finals dels 90.'],
+['Quin any van debutar Obrint Pas, Antònia Font i Dusminguet?',['1991','1995','1998','2003'],2,'Un any clau per a la música en català.'],
+['Quin any va escriure Lluís Llach «L\'Estaca»?',['1958','1968','1978','1988'],1,'Ha esdevingut la cançó catalana amb més ressò arreu del món.'],
+['Com es deia l\'article de Lluís Serrahima (1959) considerat el manifest de la Nova Cançó?',['Ens calen cançons d\'ara','Cantem en català','La cançó del poble','Veus noves'],0,'Va aplegar els primers autors i cantants del moviment.'],
+['Quin grup pioner de la Nova Cançó es va fundar el 1961?',['La Trinca','Els Setze Jutges','Els Pets','Sau'],1,'El van fundar Miquel Porter, Remei Margarit i Josep Maria Espinàs.'],
+['D\'on ve el nom d\'Els Setze Jutges?',['D\'un embarbussament','D\'un poble de Lleida','D\'un llibre','D\'una sardana'],0,'«Setze jutges d\'un jutjat mengen fetge d\'un penjat».'],
+['Quin grup de la Nova Cançó va ser el màxim venedor de discos del país, amb un estil humorístic i satíric?',['Els Setze Jutges','La Trinca','Lax\'n\'Busto','Sopa de Cabra'],1,'Van ser els grans cronistes divertits del seu temps.'],
+['Quin any es va dissoldre La Trinca?',['1979','1985','1989','1999'],2,'Abans, el juny del 1981, van tocar al Camp Nou.'],
+['Quina cançó de Sisa (1975) es va convertir en l\'himne de la sala Zeleste?',['Qualsevol nit pot sortir el sol','Noia de porcellana','Al vent','Festa Major'],0,'Va ser el primer disc del segell Zeleste/Edigsa.'],
+['Quina és la cançó en català més escoltada a Spotify de la història?',['La gent que estimo','Milionària','Coti x coti','Una lluna a l\'aigua'],1,'La de Rosalía supera els 86 milions de reproduccions.'],
+['Qui va cantar «Al vent», una de les cançons emblema de la Nova Cançó?',['Raimon','Joan Manuel Serrat','Lluís Llach','Ovidi Montllor'],0,'Raimon és de Xàtiva, al País Valencià.'],
+['Qui canta «Paraules d\'amor»?',['Lluís Llach','Joan Manuel Serrat','Pau Riba','Pi de la Serra'],1,'Una de les cançons d\'amor més conegudes en català.']]},
+{id:'reptes',t:'4. Repte final: a cantar!',d:'Cada equip treu un repte a l\'atzar. Si el jurat (la resta de la taula) aplaudeix, 2 punts.',items:[
+'Canteu la tornada de «Boig per tu» com si fóssiu cantants d\'òpera.',
+'Taral·legeu una cançó de Sopa de Cabra sense dir cap paraula: la resta ha d\'endevinar quina és.',
+'Canteu «Bon dia» d\'Els Pets xiuxiuejant, com si encara dormís tothom.',
+'Feu de cor de grades: tota la taula ha de cantar «Al mar!» de Manel picant de mans.',
+'Canteu una cançó de Lax\'n\'Busto amb la boca plena de torró (o fent veure que la teniu).',
+'Imiteu un solo de guitarra de Sangtraït amb una guitarra imaginària durant 15 segons.',
+'Canteu «Som riu» de Txarango, però cada vers ho fa una persona diferent de l\'equip.',
+'Canteu una cançó en català a ritme de nadala.',
+'Feu el ball de «Jenifer» mentre algú de l\'equip en canta la tornada.',
+'Dediqueu una cançó d\'Oques Grasses a algú de la taula, i expliqueu per què.',
+'Digueu cinc grups de música en català en 15 segons sense repetir-ne cap.',
+'Canteu una cançó d\'Antònia Font com si fóssiu un robot.',
+'Canteu «Bye bye» d\'Oques Grasses fent adeu a cada persona de la taula.',
+'Feu una conga al voltant de la taula cantant una cançó de Txarango.',
+'Canteu una cançó en català amb to de presentador de telenotícies.',
+'Convenceu la taula, en 30 segons, que la vostra cançó en català preferida és la millor de la història.',
+'Comenceu una cançó de Sau i, a la meitat, passeu a una de Sopa de Cabra sense parar.',
+'Feu un playback exagerat d\'una cançó de Doctor Prats mentre la taula la canta.',
+'Digueu tres cançons d\'Els Pets en 15 segons.',
+'Canteu «Camins» de Sopa de Cabra com si fos una cançó de bressol.',
+'Interpreteu una cançó de Manel només amb gestos, sense fer cap so: la taula l\'ha d\'endevinar.',
+'Canteu una cançó de The Tyets fent veure que aneu en tàndem.',
+'Improviseu un rap de quatre versos sobre el sopar d\'avui.',
+'Canteu una cançó en català a duo amb la persona més gran de la taula.',
+'Canteu «Volcans» de Buhos i salteu cada vegada que arribi la tornada.',
+'Digueu cinc cançons en català que tinguin el nom d\'un lloc al títol.',
+'Canteu una cançó de Lax\'n\'Busto amb veu de dibuixos animats.',
+'Feu de DJ: taral·legeu tres cançons seguides i la taula les ha d\'endevinar.',
+'Tota la taula, agafats de les mans, canteu la tornada de «L\'Estaca» de Lluís Llach.',
+'Canteu «Festa Major» de La Trinca picant de mans i de peus.',
+'Dediqueu «Paraules d\'amor» de Joan Manuel Serrat a algú de la taula, mirant-lo als ulls.',
+'Canteu «La patata» de La Trinca fent els gestos de la cançó.']}
+,
+{id:'karaoke',t:'6. Karaoke',d:'Videoclips oficials dels grups per cantar-hi per sobre.',items:[
+['Jenifer','Els Catarres','FhJR6OO1X8Y'],
+['La gent que estimo','Oques Grasses i Rita Payés','yGO3UPPuVKs'],
+['Una lluna a l\'aigua','Txarango','BeH2eH9iPw4'],
+['Que tot et vagi bé','Txarango, Gerard Quintana i Natxo Tarrés','zo157YvpaTI'],
+['Volcans','Buhos','uKQlPO3wY0E'],
+['Caminem lluny','Doctor Prats','9iQwWp3ykRc'],
+['Massa bé','Doctor Prats','o1G-nLjveww']]}
+];const GAMES=['Endevina la cançó','Qui la canta?','Trivial','Escolta i endevina','Repte','Karaoke'];
+let LS=[];const LSG=()=>{if(POOL&&POOL.songs)return POOL.songs;return LSG0()};const LSG0=()=>{if(!LS.length){const m=new Map();const add=(t,a)=>{const k=t.toLowerCase();if(TRACKS[k]&&!m.has(k))m.set(k,[t,a])};IT('emojis').forEach(e=>add(e[2],e[3]));IT('qui').forEach(q=>add(q[0],q[1][q[2]]));LS=[...m.values()]}return LS};
+const SONGS_RAW="es|1972|Libre|Nino Bravo|🕊️ 🆓|Sense cadenes, com un ocell|p\nes|1972|Un beso y una flor|Nino Bravo|💋 🌹|Dues coses que es regalen en marxar|p\nes|1973|Eres tú|Mocedades|🫵 ❤️|Dues paraules: «ets tu»\nes|1977|Gavilán o paloma|Pablo Abraira|🦅 ❓ 🕊️|Dos ocells i una pregunta\nes|1978|Me olvidé de vivir|Julio Iglesias|🧠❌ 🌱|Tant treballar que no he viscut|p\nes|1971|Soy rebelde|Jeanette|😤 🙋‍♀️|Una noia que no obeeix\nes|1974|Porque te vas|Jeanette|❓ 🫵 🚶‍♀️|Una pregunta a qui se'n va\nes|1976|Hoy tengo ganas de ti|Miguel Gallardo|📅 😍 🫵|Avui et desitjo\nes|1971|Mediterráneo|Joan Manuel Serrat|🌊 🏖️|El nostre mar\nes|1969|Cuéntame|Fórmula V|🗣️ 👂|Explica-m'ho\nes|1980|La chica de ayer|Nacha Pop|👧 📅⬅️|Una noia d'ahir\nes|1983|Cadillac solitario|Loquillo y los Trogloditas|🚗 😔|Un cotxe americà tot sol\nes|1981|Hoy no me puedo levantar|Mecano|🛏️ 😩|El dilluns al matí\nes|1986|Hijo de la luna|Mecano|👶 🌙|Fill d'un astre de nit\nes|1982|Me colé en una fiesta|Mecano|🕵️ 🎉|Entrar sense invitació\nes|1985|Sufre mamón|Hombres G|😫 👊|Patir, en to de broma\nes|1985|Devuélveme a mi chica|Hombres G|🔙 👧|Torna-me-la!|p\nes|1984|Lobo hombre en París|La Unión|🐺 🧔 🗼|Un home llop a França\nes|1985|Ni tú ni nadie|Alaska y Dinarama|🚫🫵 🚫👥|Ningú de ningú\nes|1986|A quién le importa|Alaska y Dinarama|🤷 ❓|I què, si soc així?\nes|1986|La puerta de Alcalá|Ana Belén y Víctor Manuel|🚪 🏛️|Un monument de Madrid|p\nes|1984|Escuela de calor|Radio Futura|🏫 🔥|Una escola calenta\nes|1980|Enamorado de la moda juvenil|Radio Futura|😍 👕|Boig per la moda jove\nes|1982|Bailando|Alaska y los Pegamoides|💃|Una sola paraula, ballant\nes|1983|Embrujada|Tino Casal|🧙‍♀️ ✨|Encisada\nes|1970|Un rayo de sol|Los Diablos|☀️ 🌟|Un raig de llum|p\nes|1973|Eva María|Fórmula V|👩 🧳 🏖️|Se'n va a la platja amb la maleta\nes|1972|Algo de mí|Camilo Sesto|🧩 🙋|Un tros de mi\nes|1978|Vivir así es morir de amor|Camilo Sesto|💔 ☠️|Viure així és morir...|p\nes|1984|Amante bandido|Miguel Bosé|❤️ 🦹|Un amant lladre|p\nes|1981|Como una ola|Rocío Jurado|🌊 💪|Com una onada\nes|1981|El baile de los pajaritos|María Jesús y su Acordeón|🐦 💃|El ball dels ocellets|p\nes|1967|Mi gran noche|Raphael|🌙 🎉|La meva gran nit\nes|1976|Libertad sin ira|Jarcha|🕊️ 😌|Llibertat sense ràbia\nes|1986|Cruz de navajas|Mecano|✝️ 🔪|Una creu de ganivets\nes|1990|Entre dos tierras|Héroes del Silencio|🌍 ↔️ 🌍|Entre dues terres\nes|1990|Maldito duende|Héroes del Silencio|😈 🧚|Un follet maleït\nes|1996|La flaca|Jarabe de Palo|👩 🦴|Una noia ben prima\nes|2003|Bonito|Jarabe de Palo|😍 ✨|Tot és bonic\nes|1993|Macarena|Los del Río|💃 🙋‍♀️|Un nom de noia que tothom balla|p\nes|2002|Aserejé|Las Ketchup|🎶 ❓ 🍅|Una paraula inventada\nes|1997|Corazón partío|Alejandro Sanz|❤️ 💔|Cor partit|p\nes|2000|Cuando nadie me ve|Alejandro Sanz|🙈 👀❌|Quan ningú no em mira\nes|1999|19 días y 500 noches|Joaquín Sabina|1️⃣9️⃣ ☀️ 5️⃣0️⃣0️⃣ 🌙|Dies i nits\nes|2002|Salir|Extremoduro|🚪 ➡️|Sortir\nes|1996|So payaso|Extremoduro|🤡|Insult de pallasso\nes|2002|La madre de José|El Canto del Loco|👩 👦|La mare d'en Josep\nes|2005|Zapatillas|El Canto del Loco|👟 👟|Calçat esportiu|p\nes|2003|20 de enero|La Oreja de Van Gogh|2️⃣0️⃣ 📅 ❄️|Una data d'hivern\nes|2003|Rosas|La Oreja de Van Gogh|🌹 🌹|Flors vermelles\nes|2002|A Dios le pido|Juanes|🙏 ☁️|Una pregària\nes|2004|La camisa negra|Juanes|👕 ⚫|Una peça de roba fosca\nes|1995|María|Ricky Martin|👩 💃|Un nom de noia\nes|1998|La copa de la vida|Ricky Martin|🏆 ⚽|Himne del Mundial de França\nes|1999|Como Camarón|Estopa|🦐 🎤|Com un cantaor\nes|1999|La raja de tu falda|Estopa|👗 ✂️ 🚗|Distret conduint\nes|1998|Ojos así|Shakira|👀 ✨|Uns ulls així\nes|2005|La tortura|Shakira i Alejandro Sanz|😖 ⛓️|Una tortura\nes|2004|Bulería|David Bisbal|💃 🎸|Un pal flamenc\nes|2002|Ave María|David Bisbal|🙏 👩|Una oració|p\nes|2002|Torero|Chayanne|🐂 🔴|A la plaça de toros\nes|1997|Clavado en un bar|Maná|🍺 📌|Clavat a la barra\nes|2001|Sin miedo a nada|Álex Ubago|🙅 😨|Sense por de res\nes|1991|Bailar pegados|Sergio Dalma|💃🕺 🧲|Ballar ben enganxats\nes|1996|El talismán|Rosana|🍀 ✨|Un amulet\nes|1993|Sin documentos|Los Rodríguez|📄❌|Sense papers\nes|2003|No es lo mismo|Alejandro Sanz|🟰❌|No és igual\nes|1998|Molinos de viento|Mägo de Oz|🌬️ 🏚️|Com els del Quixot\nes|2004|Gasolina|Daddy Yankee|⛽|Combustible\nes|2017|Despacito|Luis Fonsi i Daddy Yankee|🐢 🐌|A poc a poc|p\nes|2014|Bailando|Enrique Iglesias|💃 🕺|Ballant|p\nes|2013|Vivir mi vida|Marc Anthony|🎉 🧬|Viure la meva vida|p\nes|2016|La bicicleta|Carlos Vives i Shakira|🚲|Dues rodes\nes|2016|Chantaje|Shakira i Maluma|😏 💰|Xantatge\nes|2018|Malamente|Rosalía|😈 ❌|Malament\nes|2019|Con altura|Rosalía i J Balvin|✈️ ⬆️|Amb altura\nes|2022|Despechá|Rosalía|💔 💃|Desenganyada però ballant|p\nes|2019|Tusa|Karol G i Nicki Minaj|🌽 😢|Pena d'amor a Colòmbia\nes|2022|Provenza|Karol G|🌻 💜|Una regió francesa\nes|2023|Ella baila sola|Eslabon Armado i Peso Pluma|👩 💃 1️⃣|Balla sola\nes|2022|Me porto bonito|Bad Bunny i Chencho Corleone|😇|Em porto bé\nes|2022|Tití me preguntó|Bad Bunny|👩 ❓|La tieta em va preguntar\nes|2020|Hawái|Maluma|🌺 🏝️|Unes illes del Pacífic\nes|2017|Felices los 4|Maluma|😊 4️⃣|Feliços en quatre\nes|2017|Mi gente|J Balvin i Willy William|👥 🎉|La meva gent\nes|2017|Échame la culpa|Luis Fonsi i Demi Lovato|👉 😅|Culpa meva?\nes|2017|Súbeme la radio|Enrique Iglesias|📻 ⬆️|Apuja-la!\nes|2013|Propuesta indecente|Romeo Santos|💌 😳|Una proposta atrevida\nes|2015|La gozadera|Gente de Zona i Marc Anthony|🎉 🇨🇺|Una gran festa\nes|2016|Duele el corazón|Enrique Iglesias|💔 🤕|Fa mal el cor\nes|2018|Lo malo|Aitana i Ana Guerra|😈|El dolent\nes|2017|Telefonía|Jorge Drexler|📞 📡|Trucades\nes|2021|Mon amour|Zzoilo i Aitana|❤️ 🇫🇷|«Amor meu» en francès|p\nes|2016|Cómo te atreves|Morat|😠 ❓|Com goses?\nes|2022|SloMo|Chanel|🐢 🎥|A càmera lenta\nes|2024|Zorra|Nebulossa|🦊|Un animal astut\nes|2021|Tacones rojos|Sebastián Yatra|👠 🔴|Sabates de taló\nes|2017|Robarte un beso|Carlos Vives i Sebastián Yatra|🦹 💋|Robar un petó\nes|2017|Me enamoré|Shakira|😍 💘|M'he enamorat\nes|2010|Waka Waka|Shakira|⚽ 🌍|Himne del Mundial de Sud-àfrica\nes|2010|Danza Kuduro|Don Omar i Lucenzo|💃 🔁|Una dansa d'Angola|p\nes|2022|Quédate|Bizarrap i Quevedo|🧍 ⏸️|Queda't\nen|1975|Bohemian Rhapsody|Queen|👑 🎭 🎸|Rapsòdia bohèmia\nen|1977|We Will Rock You|Queen|👏 👏 🫵|Pica de peus i de mans|p\nen|1978|Don't Stop Me Now|Queen|🛑❌ 🚀|No m'aturis|p\nen|1976|Dancing Queen|ABBA|💃 👑|Reina del ball|p\nen|1975|Mamma Mia|ABBA|👩 😱|Mare meva!|p\nen|1976|Hotel California|Eagles|🏨 🌴|Un hotel a l'oest\nen|1977|Stayin' Alive|Bee Gees|🕺 ❤️‍🩹|Seguir viu\nen|1982|Billie Jean|Michael Jackson|👩 👖|Un nom de noia\nen|1982|Thriller|Michael Jackson|🧟 🌕|Terror i zombis|p\nen|1982|Beat It|Michael Jackson|🥁 ➡️|Fot el camp!\nen|1984|Like a Virgin|Madonna|👰 ✨|Com una verge|p\nen|1989|Like a Prayer|Madonna|🙏|Com una pregària|p\nen|1983|Girls Just Want to Have Fun|Cyndi Lauper|👧👧 🎉|Les noies només volen divertir-se|p\nen|1987|Sweet Child O' Mine|Guns N' Roses|🍬 👶|Dolç fill meu\nen|1986|Livin' on a Prayer|Bon Jovi|🙏 🏠|Vivint d'una pregària|p\nen|1982|Africa|Toto|🌍 🦁|Un continent|p\nen|1985|Take On Me|a-ha|🤝 ➡️ 🙋|Agafa'm\nen|1983|Every Breath You Take|The Police|🌬️ 👀|Cada vegada que respires|p\nen|1978|I Will Survive|Gloria Gaynor|💪 🧍‍♀️|Sobreviuré|p\nen|1978|Y.M.C.A.|Village People|🙆 🏋️|Quatre lletres amb els braços|p\nen|1971|Imagine|John Lennon|💭 🌍|Imagina't|p\nen|1979|Another Brick in the Wall|Pink Floyd|🧱 🧱 🏫|Un altre maó a la paret\nen|1979|Highway to Hell|AC/DC|🛣️ 🔥|Carretera cap a l'infern|p\nen|1984|Wake Me Up Before You Go-Go|Wham!|⏰ 🏃|Desperta'm abans de marxar|p\nen|1984|Last Christmas|Wham!|🎄 ⏮️|El Nadal passat|p\nen|1984|Careless Whisper|George Michael|🎷 🤫|Un saxo inoblidable\nen|1982|Eye of the Tiger|Survivor|👁️ 🐯|La de Rocky\nen|1986|The Final Countdown|Europe|🔟 ⏳ 🚀|El compte enrere\nen|1981|Don't Stop Believin'|Journey|🙏 ✋|No deixis de creure|p\nen|1987|I Wanna Dance with Somebody|Whitney Houston|💃 🧑|Vull ballar amb algú|p\nen|1983|Sweet Dreams (Are Made of This)|Eurythmics|🍭 💤|Dolços somnis\nen|1984|Footloose|Kenny Loggins|🦶 🔓|Peus lliures\nen|1978|September|Earth, Wind & Fire|🍂 📅|Un mes de tardor\nen|1984|Material Girl|Madonna|💎 👧|Una noia materialista\nen|1991|Smells Like Teen Spirit|Nirvana|👃 🧒 👻|Fa olor d'esperit adolescent\nen|1995|Wonderwall|Oasis|😮 🧱|Una paret meravellosa|p\nen|1991|Losing My Religion|R.E.M.|⛪ ❌|Perdent la fe|p\nen|1998|...Baby One More Time|Britney Spears|👶 ☝️|Nena, una vegada més\nen|1996|Wannabe|Spice Girls|🌶️ 👧|Les noies picants|p\nen|1999|I Want It That Way|Backstreet Boys|🙋 ➡️|Ho vull així\nen|1997|My Heart Will Go On|Céline Dion|❤️ 🚢|La del Titanic|p\nes|1999|Livin' la Vida Loca|Ricky Martin|🤪 🎉|Vivint la vida boja|p\nen|2003|Crazy in Love|Beyoncé|🤪 ❤️|Bojament enamorada\nen|2003|Hey Ya!|OutKast|👋 📸|Sacseja-ho com una foto\nen|2004|Mr. Brightside|The Killers|☀️ 👨|El senyor del costat brillant\nen|2007|Umbrella|Rihanna|☂️|Per quan plou\nen|2008|Poker Face|Lady Gaga|🃏 😐|Cara de jugador de cartes\nen|2009|Bad Romance|Lady Gaga|😈 💕|Un mal romanç\nen|2009|I Gotta Feeling|The Black Eyed Peas|🎉 ✨|Aquesta nit serà una bona nit|p\nen|2006|Hips Don't Lie|Shakira|💃 🚫🤥|Els malucs no menteixen\nen|2003|Toxic|Britney Spears|☠️ 🧪|Tòxic\nen|2002|Lose Yourself|Eminem|🔍 🫵|Deixa't anar\nen|2000|In the End|Linkin Park|🔚|Al final\nen|2002|Clocks|Coldplay|⏰ ⏰ 🎹|Rellotges\nen|2008|Viva la Vida|Coldplay|🎉 👑|Visca la vida|p\nen|2000|Yellow|Coldplay|💛 ⭐|Un color\nen|2003|Seven Nation Army|The White Stripes|7️⃣ 🪖|L'exèrcit de set nacions\nen|1994|Zombie|The Cranberries|🧟|Un mort vivent\nen|1992|Rhythm Is a Dancer|Snap!|🥁 💃|El ritme és un ballarí\nen|1993|What Is Love|Haddaway|❓ ❤️|Què és l'amor?\nen|1998|Blue (Da Ba Dee)|Eiffel 65|🔵 🔵|Tot és d'un color\nen|1997|Barbie Girl|Aqua|👱‍♀️ 🎀|Una nina famosa\nen|1997|Torn|Natalie Imbruglia|💔 📄|Esquinçada\nen|1997|Bitter Sweet Symphony|The Verve|🍋🍬 🎻|Simfonia agredolça\nen|2000|It's My Life|Bon Jovi|🫵 🧬|És la meva vida|p\nen|2008|Single Ladies (Put a Ring on It)|Beyoncé|💍 👩|Les solteres\nen|2010|Rolling in the Deep|Adele|🌊 ⬇️|Rodolant al fons|p\nen|2011|Someone Like You|Adele|👤 🫵|Algú com tu|p\nen|2017|Shape of You|Ed Sheeran|🔷 🫵|La teva silueta|p\nen|2017|Perfect|Ed Sheeran|💯|Perfecte|p\nen|2014|Uptown Funk|Mark Ronson i Bruno Mars|🏙️ 🕺|Funk del barri alt\nen|2013|Happy|Pharrell Williams|😊|Feliç\nen|2013|Get Lucky|Daft Punk|🍀|Tenir sort\nen|2019|Blinding Lights|The Weeknd|💡 😎|Llums que enlluernen\nen|2019|Bad Guy|Billie Eilish|😈 👦|El dolent\nen|2018|Shallow|Lady Gaga i Bradley Cooper|🏊 ⬇️|Poc profund\nen|2019|Dance Monkey|Tones and I|💃 🐒|Balla, mico!\nen|2020|Levitating|Dua Lipa|🧘 ⬆️|Levitant\nen|2019|Don't Start Now|Dua Lipa|🛑 ⏱️|No comencis ara\nen|2023|Flowers|Miley Cyrus|💐|Flors\nen|2022|As It Was|Harry Styles|⏪|Com era abans\nen|2019|Watermelon Sugar|Harry Styles|🍉 🍬|Sucre de síndria\nen|2014|Shake It Off|Taylor Swift|🫨 ❌|Treu-te-ho de sobre\nen|2022|Anti-Hero|Taylor Swift|🦸 🚫|L'antiheroi\nen|2013|Counting Stars|OneRepublic|🔢 ⭐|Comptant estrelles\nen|2012|Radioactive|Imagine Dragons|☢️|Radioactiu\nen|2017|Believer|Imagine Dragons|🙏|Creient\nen|2014|Thinking Out Loud|Ed Sheeran|💭 📢|Pensant en veu alta\nen|2013|All of Me|John Legend|💯 🙋|Tot de mi\nen|2016|Can't Stop the Feeling!|Justin Timberlake|🛑❌ 😊|No puc aturar aquesta sensació\nen|2015|Sorry|Justin Bieber|🙏 😔|Perdó|p\nen|2019|Old Town Road|Lil Nas X|🤠 🐴 🛣️|El camí del poble vell\nen|2021|Stay|The Kid LAROI i Justin Bieber|🧍 ⏸️|Queda't\nen|2021|drivers license|Olivia Rodrigo|🚗 🪪|El carnet de conduir\nen|2024|Espresso|Sabrina Carpenter|☕|Un cafè curt\nen|2019|Cruel Summer|Taylor Swift|😈 ☀️|Un estiu cruel\nen|2013|Wake Me Up|Avicii|⏰ ⬆️|Desperta'm|p\nen|2011|Titanium|David Guetta i Sia|🛡️ 💪|Un metall molt dur\nen|2013|Let It Go|Idina Menzel|❄️ 👋|Allibera't\nes|1998|Suavemente|Elvis Crespo|🤫 💋|Amb suavitat... besa'm|p\nes|2003|Soldadito marinero|Fito & Fitipaldis|🪖 ⚓|Un soldat del mar\nes|1988|Insurrección|El Último de la Fila|✊ 🔥|Una revolta\nen|2012|Gangnam Style|PSY|🐴 🕺 🇰🇷|El ball del cavall coreà\nes|1990|La bilirrubina|Juan Luis Guerra|🩺 🟡|Una malaltia d'amor... groga|p\nen|1992|I Will Always Love You|Whitney Houston|♾️ ❤️ 🫵|T'estimaré sempre|p\nes|1990|Burbujas de amor|Juan Luis Guerra|🫧 ❤️ 🐟|Bombolles d'amor|p\nes|1998|La vida es un carnaval|Celia Cruz|🎭 🎉|La vida és una festa de disfresses\nes|1990|Rayando el sol|Maná|☀️ ✏️|Ratllant el sol\nes|2002|Sin ti no soy nada|Amaral|🫵❌ 0️⃣|Sense tu no soc res\nes|2005|Princesas|Pereza|👸 👸|Moltes princeses|p\nen|1996|Freed from Desire|Gala|🔓 😍|Lliure del desig\nes|2001|Color esperanza|Diego Torres|🎨 🍀|El color de l'esperança\nes|1987|No puedo vivir sin ti|Los Ronaldos|❌ 🫁 🫵|No puc viure sense tu\nen|1998|Iris|Goo Goo Dolls|👁️ 🌈|Una part de l'ull\nen|2015|See You Again|Wiz Khalifa i Charlie Puth|👀 🔁|Ens tornarem a veure\nes|2024|Si antes te hubiera conocido|Karol G|⏮️ 🤝 💘|Si t'hagués conegut abans|p\nen|2024|Birds of a Feather|Billie Eilish|🐦 🪶|Ocells de la mateixa ploma\nes|1989|Ojalá que llueva café|Juan Luis Guerra|🌧️ ☕|Tant de bo plogués cafè|p\nes|1994|Cuando zarpa el amor|Camela|⛵ ❤️|Quan salpa l'amor\nes|1998|Qué tiene ella que no tenga yo|Camela|👩 ❓ 🙋‍♀️|Què té ella que no tingui jo?\nes|2025|Bonito Bonito|Thiago Navarro|😍 😍|Dues vegades bonic|p\nes|1988|Como un burro amarrado en la puerta del baile|El Último de la Fila|🫏 🪢 🚪 💃|Un ruc lligat a la porta del ball|p\nca|2026|Xavier, el tècnic de so|La Ludwig Band|🎚️ 🎧 👨‍🔧|Un homenatge a qui porta la taula de so|p\nca|2018|T'he trobat a faltar|Buhos|🔍 🫵 😢|Et vaig enyorar|p\nca|2022|Barcelona s'il·lumina|Buhos|🏙️ 💡 ✨|La ciutat s'encén de llums|p\nca|2019|Les nits no moren mai|Doctor Prats|🌙 ♾️|Les nits són eternes|p\nca|2013|Vull estar amb tu|Els Catarres|🙋 ➡️ 🫵|Desig de companyia|p\nca|1997|Digue'm que m'estimes|Els Pets|🗣️ ❤️ ❓|Demana una declaració d'amor|p\nca|1995|Vine a la festa|Els Pets|👉 🎉|Una invitació a la gresca|p\nca|1984|La masovera|La Trinca|👩‍🌾 🏡|La dona del mas, de festa en festa|p\nca|1980|El baró de Bidet|La Trinca|🎩 🚽|Un noble ben especial|p\nca|1998|Més que la meva sang|Lax'n'Busto|➕ 🩸|Més important que la família|p\nca|1996|Mai trobaràs|Sopa de Cabra|🚫 🔍|Ningú com jo|p\nca|2008|Ai, Dolors|Manel|😩 👩 💃|Porta-la al ball|p\nca|2019|Elefants|Oques Grasses|🐘 🐘|Animals molt grossos|p\nca|2019|Sta guai|Oques Grasses|😎 👍|Està bé!|p\nca|1990|El tren de mitjanit|Sau|🚂 🌙 🕛|Un tren nocturn|p\nca|1991|És inútil continuar|Sau|🚫 ➡️|No té sentit seguir|p\nca|2016|El tren del temps|Txarango|🚂 ⏳|Un viatge pels anys|p\nca|2019|Somriurem|Txarango|😊 😊|Ho farem amb un somriure|p\nca|2020|Escriurem|Miki Núñez|✍️ 📝 🎶|Ho deixarem per escrit, en plural|p\nca|2025|Guapíssima|Banda Neon|😍 💅 ✨|Més que guapa: superlatiu|p\nes|1988|Resistiré|Dúo Dinámico|💪 🧱 ⏳|Aguantaré passi el que passi|p\nes|1989|Volare|Gipsy Kings|🕊️ ✈️ 🎸|Volar, en italià i amb rumba|p\nes|1986|Cien gaviotas|Duncan Dhu|💯 🐦 🌊|Moltes aus marines|p\nes|1987|La Bamba|Los Lobos|💃 🎸 🇲🇽|Un clàssic mexicà per ballar|p\nes|1991|20 de abril|Celtas Cortos|2️⃣0️⃣ 📅 ✉️|Una carta amb data de primavera|p\nes|2010|Todos los días sale el sol|Bongo Botrako|☀️ 🌅 🔁|Cada dia surt...|p\nes|1991|Quiero tener tu presencia|Seguridad Social|🙋 ➡️ 🫵 👤|Vull que hi siguis|p\nes|1981|Déjame|Los Secretos|🙏 🚶|Deixa'm estar|p\nes|1979|Salta|Tequila|🦘 ⬆️ 🎸|Un verb per botar|p\nes|1966|Jóvenes|Los Mustang|🧒 👦 🎸|Gent jove dels anys seixanta|p\nes|1978|Soy un truhán, soy un señor|Julio Iglesias|🦹 🎩|Pillastre i cavaller alhora|p\nes|1981|Hoy puede ser un gran día|Joan Manuel Serrat|📅 ☀️ 👍|Avui pot ser un dia genial|p\nes|1965|La escoba|Los Sírex|🧹|Per escombrar|p\nes|1968|La, la, la|Massiel|🎶 🎶 🎶 🏆|La guanyadora d'Eurovisió|p\nes|1979|Un velero llamado Libertad|José Luis Perales|⛵ 🕊️|Un veler amb nom de llibertat|p\nes|1965|La chica ye-yé|Concha Velasco|👧 💃 🎶|La noia dels seixanta|p\nes|1992|Amigos para siempre|Los Manolos|🤝 ♾️ 🏟️|Himne dels Jocs de Barcelona|p\nes|1991|All My Loving|Los Manolos|❤️ 🪕 🇬🇧|Els Beatles a la rumba catalana|p\nen|1989|Lambada|Kaoma|💃 🕺 🇧🇷|El ball de l'estiu del 89|p\nca|1967|Remena nena|Guillermina Motta|🥄 👧|Fes-ho bellugar, nena|p\nen|1985|Conga|Gloria Estefan|💃 🥁 🇨🇺|Un ball en filera per tota la sala|p\nen|1987|Barcelona|Freddie Mercury i Montserrat Caballé|🏙️ 🎤 🎭|Rock i òpera per a la nostra ciutat|p\nen|1985|Live Is Life|Opus|❤️ 🔁 🙌|Na-na-na-na-na!|p\nen|1982|Words|F.R. David|💬 💬|Paraules que no surten fàcils|p\nes|1976|Sarandonga|Lolita|💃 🔥 🌴|Una rumba per moure's|p\nes|2024|Superestrella|Aitana|⭐ 🌟 💫|Una estrella entre les estrelles|p";
+const CAY={"Lluís Llach": 1975, "Joan Manuel Serrat": 1968, "Raimon": 1963, "La Trinca": 1975, "Jaume Sisa": 1975, "Pau Riba": 1970, "Pi de la Serra": 1965, "Maria del Mar Bonet": 1967, "Sangtraït": 1991, "Sopa de Cabra": 1992, "Sau": 1991, "Els Pets": 1997, "Lax'n'Busto": 1995, "Gossos": 2000, "Antònia Font": 1999, "Obrint Pas": 2007, "Manel": 2011, "Els Amics de les Arts": 2012, "Txarango": 2014, "Oques Grasses": 2016, "Els Catarres": 2013, "Buhos": 2016, "Doctor Prats": 2017, "The Tyets": 2020, "Figa Flawas": 2021, "Miki Núñez": 2019, "Noa": 2021, "Col·lectiva": 2021, "Whiskyn's": 2005, "Teràpia de Shock": 2008, "Glaucs": 2018, "Rosalía": 2019, "Gertrudis": 2007, "La Fúmiga": 2019, "La Ludwig Band": 2019, "Lluís Llach i Marina Rossell": 1980, "Marina Rossell": 1980},CAT={"l'empordà": 1989, "boig per tu": 1990, "al mar!": 2008, "louisiana o els camps de cotó": 2009, "crema la nit": 2016, "el senyal que esperaves": 2012, "camins": 1990};
+const NOYEAR=new Set(['Superestrella','Sarandonga','Jóvenes','Déjame','Bonito Bonito','Qué tiene ella que no tenga yo','Como un burro amarrado en la puerta del baile']);
+const DB=SONGS_RAW.split('\n').map(l=>{const [l2,y,t,a,e,h,pr]=l.split('|');return{l:l2,y:+y,t,a,e,h,p:pr==='p'}});
+const DBK=new Set(DB.map(d=>d.t.toLowerCase()+'|'+d.a));const DBT={};DB.forEach(d=>{DBT[d.t.toLowerCase()]=DBT[d.t.toLowerCase()]||d});
+const lgLbl=(t,a)=>{const d=DB.find(x=>x.t.toLowerCase()===String(t).toLowerCase()&&(x.a===a||artB(x.a)===artB(a)));return!d||d.l==='ca'?'🟨🟥 Cançó en català':d.l==='es'?'🇪🇸 Cançó en castellà':'🌍 Cançó internacional'};
+const artB=a=>String(a||'').replace(/\s*\(.*?\)\s*/g,'').trim();
+const caY=(t,a)=>{const k=String(t).toLowerCase();if(CAT[k])return CAT[k];const m=String(a).match(/\((\d{4})\)/);if(m)return+m[1];a=artB(a);return CAY[a]||CAY[a.split(/ i | amb /)[0]]||2000};
+const ERAS=[['A','🕺','Anys 70 i 80','I els clàssics d\'abans'],['B','📼','Anys 90 i 2000','Del 1990 al 2009'],['C','📱','Del 2010 a avui','Els èxits d\'ara'],['X','🎛️','Tot barrejat','Totes les èpoques']];
+const LANGS=[['ca','🟨🟥','Catalana','Seixanta anys de cançons en català'],['es','🇪🇸','Espanyola','Els grans èxits en castellà'],['en','🌍','Internacional','Les més escoltades del món'],['X','🎛️','Un mix de tot','Català, castellà i internacional']];
+const eraOk=(e,y)=>e==='X'||(e==='A'&&y<1990)||(e==='B'&&y>=1990&&y<2010)||(e==='C'&&y>=2010);
+const lgOk=(g,l)=>g==='X'||g===l;
+let POOL=null;const CAPRIO=new Set(["volcans", "el temporal", "millors moments de la vida", "quan somrius", "caminem lluny", "jenifer", "invencibles", "en peu de guerra", "bon dia", "s'ha acabat", "pantalons curts i genolls pelats", "jo voldria que tot l'any fos com nadal", "corren", "ara que tinc vint anys", "paraules d'amor", "xavier, el tècnic de so", "la patata", "llença't", "miami beach", "l'empordà", "el boig de la ciutat", "l'estaca", "país petit", "que tinguem sort", "al mar!", "què volen aquesta gent?", "celebrem", "la vida és bella", "la flama", "la gent que estimo", "sort de tu", "serem ocells", "al vent", "jo vinc d'un silenci", "milionària", "boig per tu", "sense tu", "coti x coti", "tàndem", "una lluna a l'aigua", "reus"]),CAREM=new Set(["els senyors de les pedres", "la reina del gel", "somnis entre boires"]);const caOK=t=>!CAREM.has(String(t).toLowerCase());const WL0={ca:34,es:33,en:33},WE0={A:34,B:33,C:33};
+const bkt=y=>y<1990?'A':y<2010?'B':'C';
+function wOrder(meta,f){const wl=f.lang==='X'?(f.wl||WL0):null,we=f.era==='X'?(f.we||WE0):null,n=meta.length;
+  const w=m=>(wl&&m.l?(+wl[m.l]||0):1)*(we&&m.b?(+we[m.b]||0):1);
+  const pass=pri=>{const groups={};meta.forEach((m,i)=>{if(!!m.p!==pri)return;const k=(m.l||'-')+(m.b||'-');(groups[k]=groups[k]||{w:w(m),q:[]}).q.push(i)});
+    const G=Object.values(groups).filter(g=>g.w>0);G.forEach(g=>{g.q=pickN(g.q,g.q.length)});const out=[];let live=G.filter(g=>g.q.length);
+    while(live.length){const tot=live.reduce((s,g)=>s+g.w,0);let x=Math.random()*tot,g=live[0];for(const h of live){x-=h.w;if(x<=0){g=h;break}}out.push(g.q.shift());live=live.filter(h=>h.q.length)}return out};
+  const out=[...pass(true),...pass(false)];return out.length?out:shuf(n)}
+const DEC=y=>y<1970?'Anys 60':y<1980?'Anys 70':y<1990?'Anys 80':y<2000?'Anys 90':y<2010?'Anys 2000':y<2020?'Anys 2010':'Anys 2020';
+const pickN=(a,n)=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,n)};
+const REPT=[t=>`Canteu la tornada de ${t} com si fóssiu cantants d'òpera.`,t=>`Canteu ${t} com si fóssiu robots, amb veu i moviments de màquina.`,t=>`Canteu ${t} xiuxiuejant, com si tothom dormís.`,t=>`Canteu ${t} en mode heavy metal, amb guitarra imaginària inclosa.`,t=>`Canteu ${t} com si fos una cançó de bressol.`,t=>`Canteu ${t} canviant totes les vocals per la A.`,t=>`Canteu ${t} com si fos l'anunci de la tele més exagerat del món.`,t=>`Canteu ${t} ballant com en una discoteca dels anys 80.`,t=>`Canteu ${t} com si fóssiu un locutor de futbol cantant un gol.`,t=>`Canteu ${t} tots junts, però cadascú en un to diferent.`,t=>`Canteu ${t} en mode rap, amb ritme i gestos de rapero.`,t=>`Canteu ${t} amb accent francès, ben exagerat.`,t=>`Canteu ${t} fent esquats a cada frase.`,t=>`Canteu ${t} com si fóssiu a una òpera… però amb la boca plena d'aire, inflant les galtes.`,t=>`Canteu ${t} com un presentador de telenotícies que dona una notícia molt seriosa.`,t=>`Feu un concert de superestrella amb ${t}: saludeu el públic, presenteu la banda i acabeu de genolls!`,t=>`Balleu ${t} com si fos un vals, ben elegants i agafats per parelles.`,t=>`Balleu ${t} com si fos un tango, amb una rosa imaginària a la boca.`,t=>`Balleu ${t} com si fos una sardana, en rotllana i agafats de les mans.`,t=>`Canteu ${t} per parelles cara a cara: un fa moviments i l'altre l'imita com un mirall.`];
+function buildPool(f){if(!f)return POOL=null;const E=f.era||'X',Lg=f.lang||'X',P={};
+  const ca=Lg==='X'||Lg==='ca',nw0=DB.filter(d=>lgOk(Lg,d.l)&&eraOk(E,d.y)),nw=[...nw0.filter(d=>d.p),...nw0.filter(d=>!d.p)],npn=nw.filter(d=>d.p).length;P.np={};
+  const caS=ca?LSG0().filter(([t,a])=>caOK(t)&&eraOk(E,caY(t,a))):[];
+  P.songs=[...caS,...nw.map(d=>[d.t,d.a])];P.np.songs=caS.length+npn;const M={};const mca=(y,t)=>({l:'ca',b:y==null?null:bkt(y),p:t==null?true:CAPRIO.has(String(t).toLowerCase())}),mnw=d=>({l:d.l,b:bkt(d.y),p:d.p});M.songs=[...caS.map(([t,a])=>mca(caY(t,a),t)),...nw.map(mnw)];P.meta=M;P.cfg=f;
+  P.emojis=[...(ca?R.find(x=>x.id==='emojis').items.filter(x=>caOK(x[2])&&eraOk(E,caY(x[2],x[3]))):[]),...nw.map(d=>[d.e,d.h,d.t,d.a])];P.np.emojis=P.emojis.length-nw.length+npn;M.emojis=[...P.emojis.slice(0,P.emojis.length-nw.length).map(x=>mca(caY(x[2],x[3]),x[2])),...nw.map(mnw)];
+  const bk=y=>y<1990?0:y<2010?1:2;const gq=nw.map(d=>{const same=[...new Set(DB.filter(x=>x.l===d.l&&artB(x.a)!==artB(d.a)&&bk(x.y)===bk(d.y)).map(x=>x.a))],oth=pickN(d.l==='ca'?[...new Set(LSG0().map(x=>artB(x[1])).filter(a=>a!==d.a))]:same.length>=3?same:[...new Set(DB.filter(x=>x.l===d.l&&x.a!==d.a).map(x=>x.a))],3),o=pickN([d.a,...oth],4);return[d.t,o,o.indexOf(d.a)]});
+  P.qui=[...(ca?R.find(x=>x.id==='qui').items.filter(x=>caOK(x[0])&&eraOk(E,caY(x[0],x[1][x[2]]))):[]),...gq];P.np.qui=P.qui.length-gq.length+npn;M.qui=[...P.qui.slice(0,P.qui.length-gq.length).map(x=>mca(caY(x[0],x[1][x[2]]),x[0])),...nw.map(mnw)];
+  const all=[...caS.map(([t,a])=>({t,a,l:'ca'})),...nw];const tv=[];
+  let ntp=0;const tvm=[];nw.forEach(d=>{if(NOYEAR.has(d.t)||d.l==='ca')return;if(d.p)ntp++;tvm.push(mnw(d));const dc=DEC(d.y),ds=pickN(['Anys 70','Anys 80','Anys 90','Anys 2000','Anys 2010','Anys 2020'].filter(x=>x!==dc&&!(dc==='Anys 60'&&x==='Anys 70')),3),o=pickN([dc,...ds],4);tv.push([`De quina època és «${d.t}», ${deA(d.a)}?`,o,o.indexOf(dc),`Va sortir l'any ${d.y}.`])});
+  pickN(all,40).forEach(d=>{const ot=pickN(all.filter(x=>artB(x.a)!==artB(d.a)&&x.l===d.l),3).map(x=>x.t);if(ot.length<3)return;const o=pickN([d.t,...ot],4);tv.push([`Quina d'aquestes cançons és ${deA(artB(d.a))}?`,o,o.indexOf(d.t)]);tvm.push(d.l==='ca'?mca(caY(d.t,d.a),d.t):{...mnw(d),p:false})});
+  const ctv=ca?R.find(x=>x.id==='trivial').items:[];P.trivial=[...ctv,...tv];P.np.trivial=ctv.length+ntp;M.trivial=[...ctv.map(()=>mca(null)),...tvm];
+  const crp=ca?R.find(x=>x.id==='reptes').items:[],rsrc=[...pickN(nw.filter(d=>d.p),40),...pickN([...caS.map(([t,a])=>({t,a,l:'ca'})),...nw.filter(d=>!d.p)],60-Math.min(40,npn))];const BL=BALLS.filter(b=>lgOk(Lg,b[3]));P.np.reptes=crp.length+BL.length+Math.min(40,npn);M.reptes=[...crp.map(()=>mca(null)),...BL.map(b=>({l:b[3],b:null,p:true})),...rsrc.map(d=>d.l==='ca'?mca(caY(d.t,d.a),d.t):mnw(d))];P.ballR=[crp.length,crp.length+BL.length];P.reptes=[...crp,...BL.map(b=>b[0]),...rsrc.map((d,i)=>REPT[i%REPT.length](`«${d.t}» ${deA(artB(d.a))}`))];
+  if(ca)P.karaoke=R.find(x=>x.id==='karaoke').items;
+  for(const k of ['songs','emojis','qui','trivial','reptes'])if(!P[k].length)P[k]=null;
+  LS=[];return POOL=P}
+const IT=id=>(POOL&&POOL[id])||R.find(x=>x.id===id).items;
+const MINIT=Math.min(...['emojis','qui','trivial','reptes'].map(k=>IT(k).length));
+const ttlOf=(id,x)=>{const q=v=>(String(v).match(/«([^»]+)»/)||[])[1];try{if(id==='songs')return x[0];if(id==='emojis')return x[2];if(id==='qui')return x[0];if(id==='trivial')return q(x[0])||x[1][x[2]];if(id==='reptes')return q(x)}catch(e){}return''};
+// Ordre: primer les prioritàries no sonades, després les prioritàries ja sonades (les més antigues primer), després la resta igual
+const lastPlayed=(id,o)=>{let P=[];try{P=JSON.parse(localStorage.getItem('rpl_played')||'[]')}catch(e){}const rk=new Map(P.map((t,i)=>[t,i])),L=id==='songs'?LSG():IT(id),mm=POOL&&POOL.meta&&POOL.meta[id],pri=i=>!!(mm&&mm[i]&&mm[i].p);
+  const B={pu:[],pp:[],nu:[],np:[]};o.forEach(i=>{const r=rk.get(String(ttlOf(id,L[i])||'').toLowerCase());(pri(i)?(r==null?B.pu:B.pp):(r==null?B.nu:B.np)).push([i,r])});
+  const byR=x=>x.sort((a,b)=>a[1]-b[1]);return mixPri([...B.pu,...byR(B.pp)].map(x=>x[0]),[...B.nu,...byR(B.np)].map(x=>x[0]))};
+// Barreja de prioritàries i noves segons la partida del dia: 1a partida 4+1, 2a partida 2+1, a partir de la 3a 1+1
+const DIFS=[['p','Principiant','🌱','Les més conegudes'],['n','Normal','🎵','Conegudes i alguna sorpresa'],['e','Expert','🔥','Més difícils']];
+// Nivell: principiant 4 prioritàries + 1 nova; normal 2 + 1; expert 1 + 2
+function mixPri(P,N){const d=(S.cfg&&S.cfg.dif)||'n',kp=d==='p'?4:d==='e'?1:2,kn=d==='e'?2:1,out=[];let i=0,j=0;while(i<P.length||j<N.length){for(let q=0;q<kp&&i<P.length;q++)out.push(P[i++]);for(let q=0;q<kn&&j<N.length;q++)out.push(N[j++]);if(i>=P.length)while(j<N.length)out.push(N[j++]);if(j>=N.length)while(i<P.length)out.push(P[i++])}return out}
+const pshuf=(id,n)=>lastPlayed(id,pshuf0(id,n));
+const pshuf0=(id,n)=>{const mm=POOL&&POOL.meta&&POOL.meta[id];if(mm&&mm.length===n)return wOrder(mm,POOL.cfg);const k=POOL&&POOL.np&&POOL.np[id];if(!k||k>=n)return shuf(n);return[...shuf(k),...shuf(n-k).map(x=>x+k)]};
+const shuf=n=>{const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let S={view:'com',teams:[{n:'Reus',p:0}],G:{phase:'setup'},su:'pl',pl:[{n:'',a:''},{n:'',a:''}],cfg:{era:'X',lang:'X',dif:(()=>{try{return localStorage.getItem('rpl_dif')||'n'}catch(e){return'n'}})()}};
+try{const x=JSON.parse(localStorage.getItem('rpl_players'));if(Array.isArray(x)&&x.length)S.pl=x.map(p=>({n:String(p.n||''),a:p.a||''}))}catch(e){}
+const TNAMES=['Reus','París','Londres','Nova York','Roma','Tòquio'];
+const savePl=()=>{try{localStorage.setItem('rpl_players',JSON.stringify(S.pl))}catch(e){}};
+function autoN(n){return n<=3?n:n<=8?2:n<=12?3:4}
+function makeTeams(k){const pl=S.pl.filter(p=>p.n.trim());k=Math.max(2,Math.min(k||autoN(pl.length),pl.length,4));
+  // Equips a l'atzar però equilibrats: es proven moltes barreges i se'n tria una a l'atzar entre les ben equilibrades
+  const P=pl.map(p=>({n:p.n.trim(),a:+p.a||'',w:+p.a||30})),n=P.length,sz=Array.from({length:k},(_,i)=>Math.floor(n/k)+(i<n%k?1:0));
+  const key=G=>G.map(g=>g.map(m=>m.n).sort().join('+')).sort().join('|');let prev='';try{prev=localStorage.getItem('rpl_lastsplit')||''}catch(e){}
+  const C=[];for(let it=0;it<500;it++){const sh=pickN(P,n),G=[];let o=0;sz.forEach(z=>{G.push(sh.slice(o,o+z));o+=z});
+    const mean=G.map(g=>g.reduce((q,m)=>q+m.w,0)/g.length),kid=G.map(g=>g.filter(m=>m.w<16).length),old=G.map(g=>g.filter(m=>m.w>=60).length);
+    const sc=(Math.max(...mean)-Math.min(...mean))+8*(Math.max(...kid)-Math.min(...kid))+8*(Math.max(...old)-Math.min(...old));C.push({G,sc,kk:key(G)})}
+  const best=Math.min(...C.map(c=>c.sc));let pool=C.filter(c=>c.sc<=best+10);const np=pool.filter(c=>c.kk!==prev);if(np.length)pool=np;
+  const ch=pool[Math.floor(Math.random()*pool.length)];try{localStorage.setItem('rpl_lastsplit',ch.kk)}catch(e){}
+  const nm=pickN(TNAMES.slice(0,Math.max(3,k)),k);S.teams=ch.G.map((m,i)=>({n:nm[i],p:0,m:pickN(m,m.length)}));save()}
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const save=()=>{try{localStorage.setItem('rockcat',JSON.stringify(S.teams))}catch(e){}};
+const TN=i=>esc(S.teams[i]?.n||'');
+const kSkip=()=>{try{return JSON.parse(localStorage.getItem('cantala_kskip'))||[]}catch(e){return[]}};
+const GID=['emojis','qui','trivial','escolta','reptes','karaoke'];
+let GAMENO=1;function dayGame(){try{const d=new Date().toISOString().slice(0,10),o=JSON.parse(localStorage.getItem('rpl_day')||'{}'),n=(o.d===d?o.n||0:0)+1;localStorage.setItem('rpl_day',JSON.stringify({d,n}));return n}catch(e){return 1}}
+function newGame(target){GAMENO=dayGame();buildPool(S.cfg);S.teams.forEach(t=>t.p=0);const o=shuf(S.teams.length);S.G={v2:1,phase:'order',ord:o,players:o,target,n:S.teams.length,t:0,v:0,ang:0,st:'spin',land:null,mult:1,g:-1,c:{emojis:0,qui:0,trivial:0,escolta:0,reptes:0,karaoke:0},o:{escolta:pshuf('songs',LSG().length),emojis:pshuf('emojis',IT('emojis').length),qui:pshuf('qui',IT('qui').length),trivial:pshuf('trivial',IT('trivial').length),reptes:ballMix(pshuf('reptes',IT('reptes').length)),karaoke:shuf(IT('karaoke').length)}};reset();save()}
+// Un de cada tres reptes és de ball
+function ballMix(o){const R=POOL&&POOL.ballR;if(!R||R[1]<=R[0])return o;const isB=i=>i>=R[0]&&i<R[1],B=pickN(o.filter(isB),o.filter(isB).length),N=o.filter(i=>!isB(i)),out=[];while(B.length||N.length){if(N.length)out.push(N.shift());if(B.length)out.push(B.shift());if(N.length)out.push(N.shift())}return out}
+
+function reset(){Object.assign(S.G,{kpick:null,helped:false,heard:false,heardE:false,hint:0,shown:false,done:false,win:false,pts:0,pick:null,drawn:false,sp:null,rival:null,dsong:null,dball:undefined,escF:0,dgo:0,msg:''})}
+const cur=G=>G.players[G.t];
+const item=(G,id)=>{if(!G.o[id])G.o[id]=shuf(IT(id).length);if(G.c[id]==null)G.c[id]=0;return IT(id)[G.o[id][G.c[id]%IT(id).length]%IT(id).length]};
+const songOf=(G,g)=>{try{const q=x=>(String(x).match(/«([^»]+)»/)||[])[1];if(g===0)return item(G,'emojis')[2];if(g===1)return item(G,'qui')[0];if(g===2){const it=item(G,'trivial');return q(it[0])||(DBT[String(it[1][it[2]]).toLowerCase()]||TRACKS[String(it[1][it[2]]).toLowerCase()]?it[1][it[2]]:'')}if(g===3)return escItem(G)[0];if(g===4)return q(item(G,'reptes'))}catch(e){}return''};
+function freshItem(G,g){G.used=G.used||[];const id=GID[g],L=g===3?LSG():IT(id);if(!L||!L.length)return;if(g!==3)item(G,id);for(let k=0;k<L.length;k++){const t=String(songOf(G,g)||'').toLowerCase();if(!t||!G.used.includes(t))return;G.c[id]=(G.c[id]||0)+1}}
+function dBall(G){if(G.dball===undefined){G.dball=null;const Lg=(S.cfg&&S.cfg.lang)||'X',us=G.used||[],B=BALLS.filter(b=>lgOk(Lg,b[3])&&!us.includes(b[2].toLowerCase()));if(B.length&&Math.random()<.5){const b=B[Math.floor(Math.random()*B.length)],ta=XS[b[2].toLowerCase()]||[b[2],(DBT[b[2].toLowerCase()]||{}).a||''];G.dball={tx:b[1],t:ta[0],a:ta[1]};markT(ta[0]);try{save()}catch(e){}}}return G.dball}
+function dSong(G){const db=dBall(G);if(db)return[db.t,db.a];const L=LSG();if(G.dsong==null||!L[G.dsong]){G.o=G.o||{};if(!G.o.ksp)G.o.ksp=pshuf('songs',L.length);const us=G.used||[];let x=null;for(let k=0;k<L.length;k++){const y=G.o.ksp[((G.c.karaoke||0)+k)%L.length]%L.length;if(!us.includes(String(L[y][0]).toLowerCase())){x=y;break}}G.dsong=x==null?0:x;G.c.karaoke=(G.c.karaoke||0)+1;markT(L[G.dsong][0]);try{save()}catch(e){}}return L[G.dsong]}
+function markT(t){t=String(t||'').toLowerCase().trim();if(!t)return;const G=S.G;G.used=G.used||[];if(!G.used.includes(t))G.used.push(t);try{const L=JSON.parse(localStorage.getItem('rpl_played')||'[]').filter(x=>x!==t);L.push(t);localStorage.setItem('rpl_played',JSON.stringify(L.slice(-150)))}catch(e){}}
+function markUsed(G){try{G.used=G.used||[];let t='';if(G.g===5){const L=LSG();t=G.kpick!=null&&L[G.kpick]?L[G.kpick][0]:''}else if(G.g>=0)t=songOf(G,G.g);t=String(t||'').toLowerCase();if(t&&!G.used.includes(t))G.used.push(t)}catch(e){}}
+const escItem=G=>{const L=LSG();return L[G.o.escolta[G.c.escolta%L.length]%L.length]};
+const topP=()=>Math.max(...S.teams.map(t=>t.p));
+const REPANS={'Digueu cinc grups de música en català en 15 segons sense repetir-ne cap.':'Per exemple: Els Pets, Sopa de Cabra, Txarango, Oques Grasses i Manel.','Digueu tres cançons d\'Els Pets en 15 segons.':'Per exemple: Bon dia, Agost i S\'ha acabat.','Digueu cinc cançons en català que tinguin el nom d\'un lloc al títol.':'Per exemple: L\'Empordà, de Sopa de Cabra; Reus, de Whiskyn\'s; Louisiana o els camps de cotó, d\'Els Amics de les Arts; i Viatge a Itaca, de Lluís Llach.'};
+let UNDO=null;function mkUndo(){UNDO=JSON.stringify({p:S.teams.map(t=>t.p),G:S.G})}
+function score(p){mkUndo();markUsed(S.G);const G=S.G,q=p*(G.mult||1);G.done=true;G.pts=q;G.win=q>0;if(q>0)S.teams[cur(G)].p+=q;save()}
+function newTurn(G){reset();Object.assign(G,{st:'spin',land:null,mult:1,g:-1,note:''})}
+function next(){const G=S.G;if(G.g>=0)G.c[GID[G.g]]++;if(G.sp==='duel'&&G.rival!=null)G.c.reptes++;newTurn(G);if(!G.tb&&topP()>=G.target){decide(G);return}if(G.t<G.players.length-1){G.t++;return}G.t=0;G.v++;if(G.tb&&topP()>=G.target)decide(G)}
+function decide(G){const mx=topP(),top=G.ord.filter(i=>S.teams[i].p===mx);if(top.length>1){G.phase='tie';G.players=top}else{G.phase='end';G.winner=top[0];G.party=true}}
+// Ruleta: 24 caselles de 15°. Les 4 dels eixos (0°, 90°, 180°, 270°) són especials.
+const GI=['😜','🎤','❓','🎧','🔥','🎙️'],GS=['Emojis','Qui canta?','Trivial','Escolta','Repte','Karaoke'],GC=['#f6c400','#d52b1e','#2f6fd0','#1f9d55','#8e3fb5','#e0457b'],GT=['#1a1210','#fff','#fff','#fff','#fff','#fff'];
+const SPS=[{sp:'extra',i:'⭐',s:'+3 punts',name:'3 punts de regal'},{sp:'roba',i:'🦹',s:'Roba 3',name:'Roba 3 punts'},{sp:'duel',i:'⚔️',s:'Duel',name:'Duel de cançons'},{sp:'doble',i:'2×',s:'Doble',name:'Punts dobles'}];
+const NS=16,ST=360/NS;
+const GORD=[5,0,3,1,5,2,3,0,5,4,1,3];
+const SL=Array.from({length:NS},(_,i)=>{if(i%4===0)return{...SPS[i/4],c:'#120d0b',tc:'#f6c400'};const q=Math.floor(i/4),k=i%4-1,g=GORD[q*3+k];return{g,i:GI[g],s:GS[g],name:GAMES[g],c:GC[g],tc:GT[g]}});
+const XY=(a,r)=>[(r*Math.sin(a*Math.PI/180)).toFixed(2),(-r*Math.cos(a*Math.PI/180)).toFixed(2)];
+function wheel(G){const R0=100,L=G.land;const seg=i=>{const x=SL[i],c=i*ST,p1=XY(c-ST/2,R0),p2=XY(c+ST/2,R0),sp=x.g==null;return`<g class="sl${L!=null&&L!==i?' dim':''}${L===i?' hit':''}"><path d="M0,0 L${p1} A${R0},${R0} 0 0 1 ${p2}Z" fill="${x.c}" stroke="${sp?'#f6c400':'#120d0b'}" stroke-width="${sp?1.4:.7}"/><g transform="rotate(${c})"><text y="-72" class="wi${x.sp==='doble'?' wd':''}" text-anchor="middle" dominant-baseline="central">${x.i}</text></g></g>`};
+ const order=[...Array(NS).keys()].filter(i=>i!==L);if(L!=null)order.push(L);
+ const dots=Array.from({length:24},(_,i)=>{const[x,y]=XY(i*15+7.5,105.5);return`<circle cx="${x}" cy="${y}" r="1.8" fill="${i%2?'#f6c400':'#fbf3e4'}"/>`}).join('');
+ return`<svg class="wheel" viewBox="-112 -112 224 224" role="img" aria-label="Ruleta amb 24 caselles i una agulla"><circle r="110" fill="#2a201c" stroke="#f6c400" stroke-width="2"/>${dots}${order.map(seg).join('')}<g id="needle" transform="rotate(${G.ang||0})"><path d="M2,-90 L9,-12 L2,-4 L-5,-12Z" fill="#000" opacity=".35"/><path d="M0,-93 L7,-14 L0,-6 L-7,-14Z" fill="#fbf3e4" stroke="#120d0b" stroke-width="1.5"/></g><g id="hub" ${L==null?'class="live"':''}><circle r="19" fill="#d52b1e" stroke="#f6c400" stroke-width="3"/><text class="hubt" text-anchor="middle" dominant-baseline="central" fill="#fff">${L==null?'GIRA':'★'}</text></g></svg>`}
+let spinning=false,AC=null;
+let tkN=0;function tick(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=[1320,1568,1760][tkN++%3];g.gain.setValueAtTime(.14,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.04);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+.05)}catch(e){}}
+function spin(){const G=S.G;if(spinning||G.phase!=='play'||G.st!=='spin'||G.land!=null)return;spinning=true;G.note='';UNDO=null;document.getElementById('gUndo')?.remove();const nt0=document.querySelector('#stage .landed');if(nt0)nt0.remove();try{ambient()}catch(e){}const b=$('gSpin');if(b){b.disabled=true;b.textContent='Rodant…'}
+ const slot=Math.floor(Math.random()*NS),from=G.ang||0,end=from+360*(5+Math.floor(Math.random()*3))+((slot*ST+(Math.random()-.5)*(ST-8)-from)%360+360)%360;
+ const red=matchMedia('(prefers-reduced-motion: reduce)').matches,dur=red?1500:5200+Math.random()*1300,t0=performance.now(),ease=x=>1-Math.pow(1-x,4);let last=-1;tick();
+ const fr=now=>{const x=Math.min(1,(now-t0)/dur),a=from+(end-from)*ease(x),nd=$('needle');if(nd)nd.setAttribute('transform',`rotate(${a.toFixed(2)})`);const s=Math.floor((((a%360)+ST/2)%360)/ST);if(s!==last){last=s;tick()}
+  if(x<1)requestAnimationFrame(fr);else{spinning=false;G.ang=end%360;G.land=slot;bgStop();const sx=SL[slot].sp;if(window.__introSong&&sx!=='extra'&&sx!=='doble'&&sx!=='roba')window.__introSong=false;
+   if(sx==='extra'||sx==='doble'){if(sx==='extra'){S.teams[cur(G)].p+=3;G.note='⭐ +3 punts! Torna a girar';if(!G.tb&&topP()>=G.target){G.land=null;decide(G);save();teams();stage();try{fanfare()}catch(e){}return}}else{G.mult=2;G.note='2× Punts dobles! Torna a girar'}
+     G.land=null;lastRead='S'+G.v+'.'+G.t+'.'+G.mult;save();teams()}
+   snap();stage();landFx(slot);setTimeout(()=>{try{document.querySelector('.landed')?.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}},80)}};
+ requestAnimationFrame(fr)}
+function landFx(slot){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime,sp=SL[slot].g==null;
+  (sp?[784,988,1175,1568]:[523,659,784,1047]).forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=i===3?'square':'triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t+i*.11);g.gain.exponentialRampToValueAtTime(.18,t+i*.11+.02);g.gain.exponentialRampToValueAtTime(.001,t+i*.11+(i===3?.6:.2));o.connect(g).connect(AC.destination);o.start(t+i*.11);o.stop(t+i*.11+.7)})}catch(e){}
+  setTimeout(()=>{say(landTxt(slot));const sp=SL[slot].sp;if(sp!=='extra'&&sp!=='doble')afterTalk(()=>autoEnter(slot),250)},650)}
+function landTxt(slot){const s=SL[slot],n=S.teams[cur(S.G)]?.n||'',tm=S.teams.length>1?n+'! ':'',tr=S.teams.length>1?`És el torn de ${n}, i li toca `:'Toca ';
+  if(s.g!=null)return tr+s.name.replace(/[?!]+$/,'')+'!';
+  if(s.sp==='duel')return tr+'un duel de cançons!';if(s.sp==='roba')return tm+'Pot treure tres punts a un altre equip!';
+  return tm+({extra:'Tres punts de regal! Torneu a girar!',doble:'Punts dobles! Torneu a girar, el joc que surti val el doble!'})[s.sp]}
+function afterTalk(fn,gap){const t0=Date.now();let seen=false;const id=setInterval(()=>{if(TALK)seen=true;if((!TALK&&(seen||Date.now()-t0>900))&&Date.now()-t0>300){clearInterval(id);setTimeout(fn,gap||0)}if(Date.now()-t0>20000){clearInterval(id);fn()}},120)}
+function autoEnter(slot){const G=S.G;if(G.phase!=='play'||G.st!=='spin'||G.land!==slot)return;const s=SL[slot];
+  if(s.g===3){const a=document.querySelector('#stage a[data-play3]');if(a&&window.__spOK)a.click();return}
+  const b=$('gPlay');if(b)b.click()}
+let VOX=null,VEN=null,VES=null;
+// Una sola veu per a tot (sense canvis ni esperes): femenina en català; es pot canviar amb la tecla V
+const vName=()=>{try{return localStorage.getItem('rpl_voice')||''}catch(e){return''}};
+function vList(){try{return speechSynthesis.getVoices().filter(x=>/^ca/i.test(x.lang)||/multilingual/i.test(x.name))}catch(e){return[]}}
+function pickVox(){try{const v=speechSynthesis.getVoices(),nm=vName(),F=/joana|alba|montserrat|herena|núria|nuria/i,nat=/natural|online/i;
+  VOX=(nm&&v.find(x=>x.name===nm))||v.find(x=>/^ca/i.test(x.lang)&&F.test(x.name)&&nat.test(x.name))||v.find(x=>/^ca/i.test(x.lang)&&F.test(x.name))||v.find(x=>/^ca/i.test(x.lang)&&nat.test(x.name))||v.find(x=>/^ca/i.test(x.lang))||v.find(x=>/^es-ES/i.test(x.lang)&&/elvira|ximena|helena|laura|lucia|lucía/i.test(x.name))||v.find(x=>/^es/i.test(x.lang))||null}catch(e){}}
+try{pickVox();speechSynthesis.addEventListener('voiceschanged',pickVox)}catch(e){}
+document.addEventListener('keydown',e=>{if((e.key!=='v'&&e.key!=='V')||/INPUT|TEXTAREA/.test(document.activeElement?.tagName||''))return;const L=vList();if(!L.length){say('Només tinc aquesta veu.');return}
+  const i=L.findIndex(x=>VOX&&x.name===VOX.name),n=L[(i+1)%L.length];VOX=n;try{localStorage.setItem('rpl_voice',n.name)}catch(_){}
+  say('Hola! Soc la nova veu del joc. Escolteu: Despacito, de Luis Fonsi, i Bohemian Rhapsody, de Queen.')});
+// Títols i artistes en castellà o anglès es pronuncien amb una veu d'aquell idioma
+let LRX=null;const LMAP={};
+function langRx(){if(LRX)return LRX;const ws=[];DB.forEach(d=>{[d.t,...d.a.split(/ i /)].forEach(w=>{w=w.trim();if(w.length>=3&&!LMAP[w]){LMAP[w]=d.l;ws.push(w)}})});
+  ws.sort((a,b)=>b.length-a.length);LRX=new RegExp('(?<![\\p{L}\\d])('+ws.map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![\\p{L}\\d])','gu');return LRX}
+function splitLang(t){const out=[];let last=0;const rx=langRx();rx.lastIndex=0;let m;while((m=rx.exec(t))){if(m.index>last)out.push({t:t.slice(last,m.index),l:'ca'});out.push({t:m[0],l:LMAP[m[0]]});last=m.index+m[0].length}if(last<t.length)out.push({t:t.slice(last),l:'ca'});
+  const res=[];out.forEach(x=>{if(!/[\p{L}\d]/u.test(x.t)){if(res.length)res[res.length-1].t+=x.t;return}const p=res[res.length-1];if(p&&p.l===x.l)p.t+=x.t;else res.push({...x})});return res}
+// Volums: mentre parla la veu, la música baixa; quan acaba, torna a pujar. No es fia de speechSynthesis.speaking (de vegades es queda encallat)
+let TALK=false,TALKT=0,TGEN=0;window.__talking=()=>TALK;
+function bgDuck(on){try{if(BG)BG.m.gain.setTargetAtTime(on?.025:.09,AC.currentTime,.15)}catch(e){}}
+function talkOn(txt){TGEN++;TALK=true;TALKT=Date.now()+1500+String(txt||'').length*85;window.__duck&&window.__duck(true);bgDuck(true);return TGEN}
+function talkOff(g){if(g!=null&&g!==TGEN)return;if(!TALK)return;TALK=false;window.__duck&&window.__duck(false);bgDuck(false)}
+const PRON=[[/\b([Bb])envinguts\b/g,'$1en vinguts'],[/\b([Bb])envingudes\b/g,'$1en vingudes'],[/\b([Bb])envingut\b/g,'$1en vingut'],[/\bAvia\b/g,'Àvia'],[/\bavia\b/g,'àvia'],[/\bAVIA\b/g,'Àvia']];
+function say(t){try{if(!t||!window.speechSynthesis)return;speechSynthesis.cancel();let tt=String(t).replace(/[«»]/g,'');PRON.forEach(([a,b])=>tt=tt.replace(a,b));const segs=[{t:tt,l:'ca'}];
+  const g=talkOn(t),end=()=>talkOff(g);
+  segs.forEach((sg,i)=>{const u=new SpeechSynthesisUtterance(sg.t),v=VOX;if(v){u.voice=v;u.lang=v.lang}else u.lang=sg.l==='en'?'en-GB':sg.l==='es'?'es-ES':'ca-ES';u.volume=1;u.rate=sg.l==='ca'?1.25:1.1;u.pitch=sg.l==='ca'?1.1:1;if(i===segs.length-1){u.onend=end;u.onerror=end;u.onboundary=e=>{if(e.charIndex+(e.charLength||1)>=sg.t.replace(/[\s.!?…,;:]+$/,'').length-1)setTimeout(end,450)}}speechSynthesis.speak(u)})}catch(e){}}
+// Xarxa de seguretat: si la veu ja hauria d'haver acabat, la música torna al volum normal
+setInterval(()=>{try{if(TALK&&Date.now()>TALKT)talkOff(TGEN);if(!TALK&&window.__isDucked&&window.__isDucked())window.__duck(false)}catch(e){}},700);
+// Lectura en veu alta de cada joc (mai les respostes)
+let lastRead='',RK='';const deA=x=>/^[aeiouàèéíòóúhAEIOUÀÈÉÍÒÓÚH]/.test(x)?"d'"+x:'de '+x;const RD=['Atenció!','Som-hi!','Vinga!','Aquí la teniu!'];const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const qx=sel=>[...document.querySelectorAll('#stage '+sel)].map(x=>x.innerText.replace(/\s+/g,' ').trim()).filter(Boolean);
+const orL=a=>a.length>1?a.slice(0,-1).join(', ')+' o '+a[a.length-1]:a.join('');const andL=a=>a.length>1?a.slice(0,-1).join(', ')+' i '+a[a.length-1]:a.join('');
+function readScreen(){const G=S.G;if(document.getElementById('intro'))return;
+  if(G&&S.view==='joc'&&(G.phase==='setup'||G.phase==='order')){let t='',k='';
+    if(G.phase==='setup'){const su=S.su||'pl';k='su-'+su;
+      if(su==='pl')t='Primer de tot, els concursants! Escriviu el nom i l\'edat de cadascú, i jo faré els equips, barrejant grans i petits.';
+      else if(su==='eq'){k+=S.teams.map(x=>x.n+(x.m||[]).map(m=>m.n).join()).join('|');t='Ja tenim els equips! '+S.teams.map(x=>`Equip ${x.n}: ${andL((x.m||[]).map(m=>m.n))}.`).join(' ')+' '+rnd(['Quins equips més ben trobats!','Això estarà igualat!','Que comenci la batalla!'])}
+      else if(su==='era')t='De quina època voleu les cançons? Anys setanta i vuitanta, noranta i dos mil, del dos mil deu fins avui, o tot barrejat?';
+      else if(su==='eramix')t='Tot barrejat! Moveu les barres per triar si voleu més cançons dels setanta i vuitanta, dels noranta i dos mil, o d\'ara.';
+      else if(su==='langmix')t='Un mix! Moveu les barres per triar quanta música catalana, espanyola i internacional voleu.';
+      else if(su==='lang')t='I quina música? Catalana, espanyola, internacional, o un mix de tot?';
+      else t='Trieu el nivell: principiant, normal o expert. I a quants punts voleu jugar? Deu, vint, trenta… o cinquanta, només per als valents!'}
+    else{const o=G.ord.map(i=>S.teams[i]?.n||'');k='ord'+o.join('|')+G.target;t=`Fem fins als ${G.target} punts! `+(o.length>1?`L'atzar ha parlat: comença ${o[0]}, després ${andL(o.slice(1))}. Que guanyi el millor!`:`Endavant, ${o[0]}! Que comenci l'espectacle!`)}
+    if(k!==lastRead){lastRead=k;setTimeout(()=>say(t),300)}return}
+  if(G&&G.phase==='end'){const w=S.teams[G.winner??0],k='END'+G.v+w.n;if(lastRead!==k){lastRead=k;const mm=(w.m||[]).map(m=>m.n);setTimeout(()=>{say(`Felicitats, ${w.n}! ${mm.length?'Felicitats, '+andL(mm)+'! ':''}${rnd(['Molt bé, ho heu aconseguit! Sou els millors!','Quina partida! Sou uns cracks de la música!','Ho heu clavat! Sou els reis i les reines de la cançó!'])}`);if(window.__spPlayH){const h=(yt(sq('Reus',"Whiskyn's")).match(/href="([^"]*)"/)||[])[1];h&&window.__spPlayH(h)}},1200)}return}
+  if(!G||G.phase!=='play'){lastRead='';return}if(G.st==='spin'){if(G.land==null&&!G.tb){const n0=S.teams[cur(G)]?.n||'',mm=(S.teams[cur(G)]?.m||[]).map(m=>m.n),t0=(S.teams.length>1?`Ara li toca a ${n0}!`:'Gireu la ruleta!')+(G.mult>1?' Punts dobles!':''),k0='S'+G.v+'.'+G.t+'.'+G.mult;if(k0!==lastRead){lastRead=k0;setTimeout(()=>say(t0),300)}}return}if(G.st!=='game')return;let t='',fx=null;
+  const ch=(qx('.ch')[0]||'').replace(/[«»]/g,''),who=qx('.who')[0]||'',nm=S.teams[cur(G)]?.n||'',nm2=G.rival!=null?(S.teams[G.rival]?.n||''):'';
+  if(G.sp){
+    if(G.sp==='duel'){if(G.rival==null)t='Amb quin equip voleu fer el duel? Tots dos equips cantaran la mateixa cançó a la vegada.';
+      else if(!G.done){const d=dSong(G);t=G.dball?`${nm} contra ${nm2}! Duel de ball! ${G.dball.tx.replace(/[«»]/g,'')} La resta de la taula decideix qui ho ha fet millor.`:`${nm} contra ${nm2}! Duel de karaoke: canteu ${d[0]}, ${artB?artB(d[1]):d[1]}, tots dos equips a la vegada! La resta de la taula decideix qui ho ha fet millor.`}
+      else{t=who;fx=/cap punt/.test(who)?'no':'si'}}
+    else if(G.sp==='roba'){if(!G.done)t=`Roba tres punts! ${nm}, a quin equip li preneu els punts?`;else{t=ch;fx=/pren/.test(ch)?'si':'no'}}
+    else if(G.sp==='extra'&&G.done){t=`Tres punts de regal per a ${nm}!`;fx='si'}}
+  else if(G.g>=0&&G.g!=null){
+    if(G.done){RK='R'+G.v+'.'+G.t+'.'+G.g;const enc=['L\'heu encertat!','Ho heu clavat!','Fantàstic!'],rep=['Repte superat!','Quin crack!','Molt ben fet!'],kar=['Quin aplaudiment!','Bravo, bravíssim!','Sou unes estrelles!'];
+      const an=G.g===4?(G.win?'':(REPANS[item(G,'reptes')]||'')):ansTxt(G),pp=(G.pts===1?'Un punt':G.pts+' punts')+'!';
+      const gp='Heu guanyat '+(G.pts===1?'un punt':G.pts+' punts')+'!';
+      if(G.win){fx='si';t=`Molt bé, ${nm}! ${an?an+'. ':rnd(G.g===4?rep:G.g===5?kar:enc)+' '}${gp}`}
+      else{fx='no';t=`Quina llàstima, ${nm}! No ho heu encertat.`+(an?' '+an.replace(/\.$/,'')+'.':'')}}
+    else if(G.g===0&&!G.shown)t='Títol i grup, cinc punts. Títol o grup, quatre. Si cal, teniu dues pistes.';
+    else if(G.g===1&&!G.shown){const o=qx('.opts a,.opts button');t='Qui canta '+ch+'? '+orL(o)+'?'}
+    else if(G.g===2){const o=qx('.opts a,.opts button');t='@'+ch+' '+orL(o)+'?'}
+    else if(G.g===3&&!G.heard)t='Pareu bé les orelles!';
+    else if(G.g===4&&ch)t=`${nm}, el vostre repte és: ${ch}`;
+    else if(G.g===5){const o=[...document.querySelectorAll('#stage .kopts button')].map(b=>(b.firstChild?.textContent||'').replace(/[«»]/g,'')+', de '+(b.querySelector('small')?.textContent||''));t=o.length?'Trieu la cançó. '+o.join('. ')+'.':(document.querySelector('#stage .kspot')?'':ch)}}
+  if(!t)return;const k=RK||(G.v+'.'+G.t+'|'+t);RK='';if(window.__noRead){window.__noRead=0;lastRead=k;return}if(k===lastRead)return;lastRead=k;if(t[0]==='@')t=rnd(RD)+' '+t.slice(1);
+  if(fx){window.__musicLow&&window.__musicLow();if(fx==='si')winFx();else failFx()}setTimeout(()=>{say(t);if(fx&&G.done&&G.st==='game'){const k0=k;afterTalk(()=>{if(lastRead===k0&&S.G.done&&S.G.st==='game'){const nb=$('gNext');nb&&nb.click()}},1200)}},fx?(fx==='si'?900:1100):250)}
+function ansTxt(G){try{const tx=h=>{const d=document.createElement('div');d.innerHTML=String(h||'');return d.textContent.replace(/\s*\(.*?\)\s*/g,' ').replace(/[«»]/g,'').trim()};
+  if(G.g===0){const it=item(G,'emojis');return`Era ${tx(it[2])}, ${deA(tx(it[3]))}`}
+  if(G.g===1){const it=item(G,'qui');return`${tx(it[0])} és ${deA(tx(it[1][it[2]]))}`}
+  if(G.g===2){const it=item(G,'trivial');return`La resposta era ${tx(it[1][it[2]])}`}
+  if(G.g===3){const it=escItem(G);return`Era ${tx(it[0])}, ${deA(tx(it[1]))}`}}catch(e){}return''}
+// Benvinguda: sona una cançó catalana amb ritme (per Spotify, si està connectat) i la veu presenta el joc
+const INTRO=[['Hola, família! Benvinguts a Reus, París, Londres!'],['El concurs més musical de Nadal!'],['Cançons en català, en castellà i d\'arreu del món!'],['Escalfeu les veus, que avui hi haurà estrelles!'],['Llums, micròfon… i a cantar!','fin']];
+const DISC='<svg viewBox="0 0 400 400" aria-hidden="true" class="dsvg"><circle cx="200" cy="200" r="196" fill="#0d0907"></circle><circle cx="200" cy="200" r="170" fill="none" stroke="#3a2f2a" stroke-width="3"></circle><circle cx="200" cy="200" r="146" fill="none" stroke="#3a2f2a" stroke-width="3"></circle><circle cx="200" cy="200" r="122" fill="none" stroke="#3a2f2a" stroke-width="3"></circle><path d="M70 120 A150 150 0 0 1 150 60" fill="none" stroke="#6b5c54" stroke-width="9" stroke-linecap="round"></path><clipPath id="dlbl"><circle cx="200" cy="200" r="80"></circle></clipPath><g clip-path="url(#dlbl)"><rect x="120" y="120" width="160" height="160" fill="#f6c400"></rect><rect x="120" y="137.8" width="160" height="17.8" fill="#d52b1e"></rect><rect x="120" y="173.3" width="160" height="17.8" fill="#d52b1e"></rect><rect x="120" y="208.9" width="160" height="17.8" fill="#d52b1e"></rect><rect x="120" y="244.4" width="160" height="17.8" fill="#d52b1e"></rect></g><circle cx="200" cy="200" r="8" fill="#0d0907"></circle></svg>';
+const HAT='<svg viewBox="0 0 120 100" aria-hidden="true" class="hat"><path d="M14 78 C30 40 60 12 98 18 C86 34 84 52 92 70 Z" fill="#d52b1e"></path><rect x="6" y="70" width="98" height="22" rx="11" fill="#fbf3e4"></rect><circle cx="100" cy="18" r="12" fill="#fbf3e4"></circle></svg>';
+const TORD=()=>{const P=['Londres','París','Nova York','Roma','Tòquio'],r=S.teams.find(t=>t.n==='Reus'),o=S.teams.filter(t=>t!==r).sort((a,b)=>(P.indexOf(a.n)+99)%99-(P.indexOf(b.n)+99)%99),h=Math.ceil(o.length/2),L=r?[...o.slice(0,h),r,...o.slice(h)]:o,c=r?h:-1;return L.map((t,i)=>[t,c>=0?Math.abs(i-c)%2===0:i%2===0])};
+const XHEAD=()=>'<div class="xhead"><div class="xreus">Reus</div><div class="xrow"><span>París</span><div class="xdisc">'+DISC+HAT+'</div><span>Londres</span></div></div>';
+const XEM=['🎄','🎅','⭐','🎁','❄️','🔔','☃️','🦌','🎶','🍬'],XEND=['👏','👏','👏','🙌','🎉','🥳','⭐','🏆'];let CLAPW=false;setInterval(()=>{const endP=S.G&&S.G.phase==='end'&&S.view==='joc',G0=S.G||{},clapP=S.view==='joc'&&G0.phase==='play'&&G0.st==='game'&&G0.done&&((G0.pts||0)>0||G0.win||(G0.sp==='duel'&&G0.msg&&!/cap punt/.test(G0.msg))||(G0.sp==='extra'));const nq=clapP&&!CLAPW?10:(endP?2:clapP?3:1);CLAPW=clapP;for(let q=0;q<nq;q++){const full=document.body.classList.contains('xmbody'),bx=full?document.body:document.querySelector('.big.xm');if(!bx||document.hidden)return;let l=full?document.getElementById('xbgf'):bx.querySelector(':scope>.xbg');if(!l){l=document.createElement('div');l.className='xbg';l.setAttribute('aria-hidden','true');if(full){l.id='xbgf';document.body.prepend(l)}else bx.prepend(l)}const e=document.createElement('span');const EL=endP?XEND:clapP?['👏','👏','👏','🙌','👏','👏']:XEM,em=EL[Math.floor(Math.random()*EL.length)];if(em==='👏'){const c=document.createElement('b');c.className='clap2';const d=(.3+Math.random()*.12).toFixed(2)+'s';c.innerHTML='<i class="hl" style="animation-duration:'+d+'">'+HANDSVG+'</i><i class="hr" style="animation-duration:'+d+'">'+HANDSVG+'</i><i class="spk" style="animation-duration:'+d+'">'+SPKSVG+'</i>';e.appendChild(c)}else if(em==='🙌'){const c=document.createElement('i');c.className='clapi';c.textContent=em;e.appendChild(c)}else e.textContent=em;e.style.left=(2+Math.random()*92)+'%';e.style.fontSize=(30+Math.random()*34)+'px';e.style.animationDuration=(4+Math.random()*2)+'s';l.appendChild(e);setTimeout(()=>e.remove(),6200)}},500);
+const HANDSVG='<svg viewBox="0 0 40 64" aria-hidden="true"><path d="M10 62 L7 15 C7 3 27 3 27 15 L27 29 C32 27 36 31 34 35 C32 40 28 42 27 43 L26 62 Z" fill="#ffcc4d" stroke="#c98a1b" stroke-width="2.2" stroke-linejoin="round"/><path d="M9 14h16M9 21h16M9 28h15" stroke="#e0a635" stroke-width="1.4" stroke-linecap="round"/></svg>',SPKSVG='<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2v8M20 30v8M2 20h8M30 20h8M7 7l6 6M27 27l6 6M33 7l-6 6M13 27l-6 6" stroke="#fff3b0" stroke-width="3" stroke-linecap="round"/></svg>';
+window.__DISC=DISC+HAT;
+// ===== Lletra del karaoke dins del joc (LRCLIB, sincronitzada amb Spotify) =====
+const LYR={},lyrKey=(t,a)=>(String(t)+'|'+String(a)).toLowerCase(),lnrm=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
+function lyrParse(txt){const out=[];String(txt||'').split(/\r?\n/).forEach(l=>{const tags=[...l.matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]/g)];if(!tags.length)return;const tx=l.replace(/\[[^\]]*\]/g,'').trim();tags.forEach(m=>out.push({ms:(+m[1]*60+ +m[2])*1000,tx}))});return out.sort((a,b)=>a.ms-b.ms)}
+async function lyrFetch(t,a){const A=String(a).split(/\s+(?:i|y|&|feat\.?|ft\.?|amb|con|and|x)\s+|,\s*|\s*\/\s*/i)[0].trim(),T=String(t).replace(/\s*\(.*?\)\s*/g,' ').trim();
+  const H={'Lrclib-Client':'ReusParisLondres 1.0 (https://mvallve.github.io/Canta-la/)'},tm=u=>Promise.race([fetch(u,{headers:H}),new Promise((_,j)=>setTimeout(()=>j(new Error('temps')),7000))]);
+  try{const r=await tm('https://lrclib.net/api/get?'+new URLSearchParams({track_name:T,artist_name:A}));if(r.ok){const j=await r.json();if(j&&j.syncedLyrics)return lyrParse(j.syncedLyrics)}}catch(e){}
+  for(const q of [{track_name:T,artist_name:A},{q:T+' '+A}]){try{const r=await tm('https://lrclib.net/api/search?'+new URLSearchParams(q));if(r.ok){const j=await r.json();const f=(j||[]).find(x=>x&&x.syncedLyrics&&(!q.q||lnrm(x.trackName).includes(lnrm(T).slice(0,6))));if(f)return lyrParse(f.syncedLyrics)}}catch(e){}}
+  return null}
+function lyrGet(t,a){const k=lyrKey(t,a);if(LYR[k])return LYR[k];const o={st:'pending',lines:null};LYR[k]=o;
+  lyrFetch(t,a).then(L=>{o.lines=L;o.st=L&&L.length>3?'ok':'none'}).catch(()=>{o.st='none'}).finally(()=>{if(document.querySelector('#stage .lyw'))try{stage()}catch(e){}});return o}
+function lyrBlock(it,kspotNow){const ks=kspotNow?'<p class="kspot" hidden></p>':'';if(!window.__spPos)return ks;const o=lyrGet(it[0],it[1]);
+  if(o.st==='ok')return`<div class="lyr" data-t="${esc(it[0])}" data-a="${esc(it[1])}"><div class="lyp"></div><div class="lyc">♪ Preparats…</div><div class="lyn"></div><div class="lyn2"></div><div class="lyn3"></div></div>`;
+  if(o.st==='none')return ks;return'<div class="lyw">🎤 Buscant la lletra…</div>'}
+const LYP={pos:0,at:-1e9,paused:true,ok:false,busy:false};
+setInterval(async()=>{const el=document.querySelector('#stage .lyr');if(!el||!window.__spPos)return;const o=LYR[lyrKey(el.dataset.t,el.dataset.a)];if(!o||!o.lines)return;
+  if(!LYP.busy&&performance.now()-LYP.at>900){LYP.busy=true;try{const st=await window.__spPos();if(st){const kk=el.dataset.t+'|'+el.dataset.a;if(LYP.k!==kk){LYP.k=kk;LYP.base=st.name}LYP.ok=!!st.name&&(lnrm(st.name).includes(lnrm(el.dataset.t).slice(0,8))||lnrm(el.dataset.t).includes(lnrm(st.name).slice(0,8))||st.name!==LYP.base);LYP.pos=st.pos;LYP.paused=st.paused;LYP.at=performance.now()}else LYP.ok=false}catch(e){}LYP.busy=false}
+  const L=o.lines,pos=LYP.pos+(LYP.paused?0:performance.now()-LYP.at)+1300;let i=-1;for(let k=0;k<L.length;k++){if(L[k].ms<=pos)i=k;else break}
+  const set=(c,v)=>{const x=el.querySelector(c);if(x&&x.textContent!==v)x.textContent=v};
+  if(!LYP.ok){set('.lyp','');set('.lyc','♪ Preparats…');set('.lyn',L[0]?L[0].tx:'');set('.lyn2',L[1]?L[1].tx:'');set('.lyn3',L[2]?L[2].tx:'');return}
+  set('.lyp',i>0?L[i-1].tx:'');set('.lyc',i>=0?(L[i].tx||'♪ ♪ ♪'):'♪ ♪ ♪');set('.lyn',L[i+1]?L[i+1].tx:'');set('.lyn2',L[i+2]?L[i+2].tx:'');set('.lyn3',L[i+3]?L[i+3].tx:'')},200);
+
+let FW=null;function fireworks(on){if(!on){if(FW){FW.stop=true;FW.c.remove();FW=null}return}if(FW)return;if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const c=document.createElement('canvas');c.id='fw';c.setAttribute('aria-hidden','true');document.body.appendChild(c);const x=c.getContext('2d');FW={c,stop:false};const st=FW;
+  const fit=()=>{c.width=innerWidth;c.height=innerHeight};fit();addEventListener('resize',fit);const COL=['#f6c400','#d52b1e','#ffffff','#ff7ab6','#6fd3ff','#7dff8a','#ffb347'];let P=[],R=[],t=0;
+  const boom=(px,py)=>{const col=COL[Math.floor(Math.random()*COL.length)],n=60+Math.floor(Math.random()*40);for(let i=0;i<n;i++){const a=Math.PI*2*i/n,v=2+Math.random()*4.5;P.push({x:px,y:py,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:60+Math.random()*30,c:Math.random()<.2?'#fff':col})}};
+  const loop=()=>{if(st.stop)return;t++;x.globalCompositeOperation='destination-out';x.fillStyle='rgba(0,0,0,.22)';x.fillRect(0,0,c.width,c.height);x.globalCompositeOperation='lighter';
+    if(t%28===0||Math.random()<.02)R.push({x:c.width*(.1+Math.random()*.8),y:c.height,vy:-(9+Math.random()*4),ty:c.height*(.12+Math.random()*.35)});
+    R=R.filter(r=>{r.y+=r.vy;r.vy+=.12;x.fillStyle='#ffe9a8';x.beginPath();x.arc(r.x,r.y,2.4,0,7);x.fill();if(r.y<=r.ty||r.vy>=0){boom(r.x,r.y);return false}return true});
+    P=P.filter(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.05;p.vx*=.985;p.vy*=.985;p.l--;x.globalAlpha=Math.max(0,p.l/90);x.fillStyle=p.c;x.beginPath();x.arc(p.x,p.y,2.2,0,7);x.fill();x.globalAlpha=1;return p.l>0});
+    requestAnimationFrame(loop)};loop()}
+function quitGame(){try{window.__spPause&&window.__spPause()}catch(e){}try{speechSynthesis.cancel()}catch(e){}try{bgStop()}catch(e){}fireworks(false);
+  try{window.close()}catch(e){}
+  setTimeout(()=>{try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}const o=document.createElement('div');o.id='bye';o.innerHTML='<div class="byer">Reus</div><div class="byet">Gràcies per jugar!<br>Bon Nadal 🎄</div><p>Ja podeu tancar la finestra amb la <b>✕</b> de dalt a la dreta (o <b>Alt + F4</b>).</p>';document.body.appendChild(o)},400)}setInterval(()=>{try{if(!window.__needIntro)return;const ph=S.G&&S.G.phase;if(ph!=='setup'&&ph!=='order'){window.__needIntro=null;return}if(window.__spOK&&window.__spIntro){const hs=window.__needIntro;window.__needIntro=null;window.__introSong=true;window.__spIntro(hs)}}catch(e){}},500);window.__duelGo=()=>{const G=S.G;if(G&&G.sp==='duel'&&!G.done&&!G.dgo){G.dgo=1;stage()}};
+const ISONGS=[['Reus',"Whiskyn's"]];
+function intro(){let A=null;try{A=AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(A.state==='suspended')A.resume()}catch(e){}
+  try{bgStop()}catch(e){}
+  let k0=0;try{const last=+localStorage.getItem('cantala_isong');do{k0=Math.floor(Math.random()*ISONGS.length)}while(k0===last&&ISONGS.length>1);localStorage.setItem('cantala_isong',k0)}catch(e){k0=Math.floor(Math.random()*ISONGS.length)}
+  const song=ISONGS[k0],sp=!!(window.__spOK&&window.__spIntro);
+  const ov=document.createElement('div');ov.id='intro';ov.innerHTML='<div class="istripe"></div><div class="ieb">Bon Nadal · El gran joc de la música</div><div class="ireus">Reus</div><div class="irow"><span class="ipl">París</span><div class="idisc">'+DISC+HAT+'</div><span class="ipl">Londres</span></div><div class="il"></div>'+(sp?`<div class="isong">🎵 ${esc(song[0])} · ${esc(song[1])}</div>`:'')+'<button class="isk" type="button">Salta ▶</button>';document.body.appendChild(ov);
+  const L=ov.querySelector('.il');let done=false,k=0,tm=[];const later=(f,ms)=>tm.push(setTimeout(f,ms));
+  {const hs=[song,song,song,song,song].map(x=>(yt(sq(x[0],x[1])).match(/href="([^"]*)"/)||[])[1]);if(sp){window.__introSong=true;window.__needIntro=null;window.__spIntro(hs)}else window.__needIntro=hs}
+  const EM=['🎄','🎅','⭐','🎁','❄️','🔔','☃️','🦌','🎄','🎶','🎤','🍬'];let bt=0;const beat=setInterval(()=>{ov.classList.toggle('bt');bt++;const e=document.createElement('span');e.className='iem';e.textContent=EM[Math.floor(Math.random()*EM.length)];e.style.left=(3+Math.random()*90)+'vw';e.style.fontSize=(40+Math.random()*50)+'px';e.style.animationDuration=(3.2+Math.random()*1.6)+'s';ov.appendChild(e);setTimeout(()=>e.remove(),5000)},420);
+  const bark=()=>{if(!A)return;const t=A.currentTime;[0,.2].forEach(o=>{const s=A.createOscillator(),g=A.createGain(),f=A.createBiquadFilter(),tt=t+o;s.type='sawtooth';s.frequency.setValueAtTime(560,tt);s.frequency.exponentialRampToValueAtTime(270,tt+.12);f.type='bandpass';f.frequency.value=950;f.Q.value=2.5;g.gain.setValueAtTime(.0001,tt);g.gain.exponentialRampToValueAtTime(.6,tt+.015);g.gain.exponentialRampToValueAtTime(.001,tt+.14);s.connect(f).connect(g).connect(A.destination);s.start(tt);s.stop(tt+.16)})};
+  const fin=()=>{if(done)return;done=true;tm.forEach(clearTimeout);clearInterval(beat);try{speechSynthesis.cancel()}catch(e){}talkOff();if(sp){window.__introSong=true;(window.__musicMid||window.__musicLow||(()=>{}))()}ov.style.transition='opacity .5s';ov.style.opacity='0';setTimeout(()=>{ov.remove();try{ambient();readScreen()}catch(e){}},550);document.removeEventListener('keydown',kd,true)};
+  const kd=e=>{if(e.key==='Escape'||e.key===' '||e.key==='Enter'){e.preventDefault();e.stopPropagation();fin()}};document.addEventListener('keydown',kd,true);
+  ov.querySelector('.isk').addEventListener('click',fin);
+  const line=()=>{if(done)return;if(k>=INTRO.length){talkOff();later(()=>{try{fanfare()}catch(e){}},sp?1200:0);later(fin,sp?2600:1700);return}
+    const [txt,cls]=INTRO[k++];L.className='il'+(cls?' '+cls:'');L.textContent=txt;void L.offsetWidth;
+    let ok=false,tg=0;const nx=()=>{if(ok)return;ok=true;talkOff(tg);if(cls==='dog'){bark();later(line,800)}else later(line,350)};
+    if(!window.speechSynthesis){later(nx,1800);return}
+    const u=new SpeechSynthesisUtterance(txt);if(VOX){u.voice=VOX;u.lang=VOX.lang}else u.lang='ca-ES';u.volume=1;u.rate=1.25;u.pitch=1.2;u.onend=nx;u.onerror=nx;later(nx,6000);
+    speechSynthesis.cancel();tg=talkOn(txt);speechSynthesis.speak(u)};
+  later(line,sp?3500:600)}
+function winFx(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;[523,659,784,1047,1319,1568].forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;const s=t+i*.07;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.2,s+.015);g.gain.exponentialRampToValueAtTime(.001,s+(i===5?.8:.25));o.connect(g).connect(AC.destination);o.start(s);o.stop(s+.9)})}catch(e){}}
+function failFx(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;[392,370,349,330].forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain(),s=t+i*.24,l=i===3?.7:.22;o.type='sawtooth';o.frequency.setValueAtTime(f,s);if(i===3)o.frequency.linearRampToValueAtTime(f*.94,s+l);g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.09,s+.02);g.gain.exponentialRampToValueAtTime(.001,s+l);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+l+.05)})}catch(e){}}
+// Música de fons a la ruleta (feta pel joc: nadalenca i alegre). Tecla M: silencia
+let BG=null,bgOff=false;try{bgOff=localStorage.getItem('cantala_bgm')==='0'}catch(e){}
+function musLevel(){const G=S.G;let lv=null;if(G&&G.phase==='play'&&G.st==='game'&&!G.done){if(G.g===4||G.sp==='duel')lv=0.5;else if(G.g===0&&!G.shown)lv=0.4}window.__setLevel&&window.__setLevel(lv)}
+function ambient(){musLevel();const G=S.G,on=G&&G.phase==='play'&&G.st==='spin'&&G.land==null&&!G.note&&!bgOff&&!window.__introSong&&!(window.__spActive&&window.__spActive());on?bgStart():bgStop()}
+function bgStart(){if(BG)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){return}
+  const A=AC,m=A.createGain();m.gain.value=0;m.gain.linearRampToValueAtTime(.09,A.currentTime+1.2);m.connect(A.destination);
+  const nb=A.createBuffer(1,A.sampleRate*.2,A.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);
+  const hz=n=>440*Math.pow(2,(n-69)/12),T=60/132/4;
+  const CH=[[48,64,67,72],[43,62,67,71],[45,64,69,72],[41,65,69,72]];
+  const MEL=[[76,-1,79,-1,81,79,76,-1,74,-1,76,-1,72,-1,-1,-1],[74,-1,79,-1,83,81,79,-1,74,-1,71,-1,74,-1,-1,-1],[76,-1,81,-1,84,83,81,-1,76,-1,72,-1,76,-1,-1,-1],[77,-1,76,-1,74,-1,72,-1,74,76,77,-1,79,-1,-1,-1]];
+  const note=(f,t,len,type,vol)=>{const o=A.createOscillator(),g=A.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g).connect(m);o.start(t);o.stop(t+len+.02)};
+  const bell=(t,v)=>{const s=A.createBufferSource(),f=A.createBiquadFilter(),g=A.createGain();s.buffer=nb;f.type='highpass';f.frequency.value=7000;g.gain.value=v;s.connect(f).connect(g).connect(m);s.start(t)};
+  let step=0,nt=A.currentTime+.08;
+  const id=setInterval(()=>{while(nt<A.currentTime+.15){const bar=Math.floor(step/16)%4,i=step%16,c=CH[bar];
+    if(i%4===0)note(hz(c[0]),nt,T*3,'triangle',.5);if(i%4===2)note(hz(c[0]+12),nt,T*1.5,'triangle',.25);
+    note(hz(c[1+(i%3)]+12),nt,T*.9,'square',.05);
+    const mn=MEL[bar][i];if(mn>0)note(hz(mn),nt,T*2.2,'triangle',.32);
+    if(i%2===0)bell(nt,i%4===0?.5:.3);
+    nt+=T;step++}},25);
+  BG={m,id}}
+window.__bg=()=>!!BG;function bgStop(){if(!BG)return;const b=BG;BG=null;clearInterval(b.id);try{b.m.gain.cancelScheduledValues(AC.currentTime);b.m.gain.setValueAtTime(b.m.gain.value,AC.currentTime);b.m.gain.linearRampToValueAtTime(0,AC.currentTime+.4);setTimeout(()=>b.m.disconnect(),600)}catch(e){}}
+document.addEventListener('keydown',e=>{if((e.key==='m'||e.key==='M')&&!/INPUT|TEXTAREA/.test(document.activeElement?.tagName||'')){bgOff=!bgOff;try{localStorage.setItem('cantala_bgm',bgOff?'0':'1')}catch(_){}ambient()}});
+function fanfare(){try{const A=new (window.AudioContext||window.webkitAudioContext)(),n=[523,659,784,1047,784,1047];n.forEach((f,i)=>{const o=A.createOscillator(),g=A.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.08,A.currentTime+i*.16);g.gain.exponentialRampToValueAtTime(.001,A.currentTime+i*.16+(i===n.length-1?.7:.15));o.connect(g).connect(A.destination);o.start(A.currentTime+i*.16);o.stop(A.currentTime+i*.16+.8)})}catch(e){}}
+function confetti(){const c=['#f6c400','#d52b1e','#ffffff','#f6c400','#1f9d55'];return`<div class="confetti" aria-hidden="true">${Array.from({length:70},(_,i)=>`<i style="left:${Math.random()*100}%;background:${c[i%5]};animation-delay:${(Math.random()*2.5).toFixed(2)}s;animation-duration:${(2.8+Math.random()*2.5).toFixed(2)}s;transform:rotate(${Math.floor(Math.random()*360)}deg)"></i>`).join('')}</div>`}
+const ARTS=['Lluís Llach','Joan Manuel Serrat','La Trinca','Raimon','Sopa de Cabra','Els Pets','Sau','Lax\'n\'Busto','Sangtraït','Manel','Txarango','Oques Grasses','Els Catarres','Doctor Prats','The Tyets','Buhos','Antònia Font','Figa Flawas','La Fúmiga','Gertrudis','Obrint Pas','Gossos'];
+// Enllaços directes de Spotify (títol en minúscules → id de la cançó)
+const SILENCE='3mkOlbSv5RYadx0JsjTrKq';
+const TRACKS={"volcans": "6kp5vm0qtmsG6YTLaWcsoo", "la meva terra és el mar": "2V58oh5emQj22lfn8xaP9I", "la gent que estimo": "6ICP7POZL5wikU6rviCLF3", "alegria": "1ia819gHWbLBBYHqK76Yg8", "músic de carrer": "4XnCsKqcjHporqZ9vQ9yV0", "jenifer": "7hiceWoDGGP4RadNyGxRdm", "plou i fa sol": "3dvXwYCryXKzWJH13L2j2f", "si tothom calla": "3qHsmpg7dDIsHX0s5Q15Ke", "boig per tu": "532JxAFc5M6g3fbLJeI3D2", "som riu": "34oStaw5XjCR4kAednXktA", "benvolgut": "6ADbZPiWZNsaCiIvsg5iq6", "connectats": "1x5ZOxT5sbSeF5FE8UJ4X0", "res a perdre": "0Qecsfpz1bKbq57aZV62O0", "caminem lluny": "2IDv55ZrwsjayTHJgh5vEC", "agost": "05cL2TWpCIRtF601wHUCO7", "l'empordà": "1vzugDTXDgZCF0QQrzB5hX", "bon dia": "3twYwf9MIPgQUgynBhrX0I", "llença't": "4ggCyLHi9itGzHsUgYhnN4", "al mar!": "4KQPAGQNStZaWiewr83fwM", "miami beach": "77TWTA1ZYmcf3Y1ZA89EMt", "fràgil": "1iBh5zCBz78qZAGSMFGfYE", "la flama": "0R1dlMORh6eVjwVV8ZCA08", "camins": "7JaD4wn9s5zEaSyw3KtNxZ", "cau el sol": "3iMNQXqNrj0zxOm0Q2Ry9Y", "el boig de la ciutat": "0wRTgCaDlICJiklhkgdYLY", "bye bye": "5w29CjYjHWf2VkEmo9XO1q", "córrer pels camps": "5MUkMnWbFJ2eONjQuk7tx2", "les coses senzilles": "5fUqtldKzMcvm3b5x8H0Dh", "crema la nit": "0uPnSgMNu6wOqwYQTrNHK9", "massa bé": "4AuJuU08RiSniCdtBPWBZz", "tàndem": "0dMUu2aq0c7H1Axfo41bHZ", "la marina sta morena": "3gxOPs7aBe5SJUcvYew6Ax", "en peu de guerra": "4yrP9i1qRx4tR16jH2MPm7", "per la bona gent": "4lKwqIEmnm0wsRLOuwUMLv", "pau": "0DiYxE4c66yPMHgEpD1qt6", "la vida és bonica": "6YGRldNZSGCMDau1SwbqJc", "pantalons curts i genolls pelats": "1bvabBa5YUorejU0wA1e2y", "dissabte": "43d4WalWtrbjzzgF9FQ8cU", "soroll": "09FLjRbHIx4O8SKrq9Cy9p", "somnis entre boires": "5j5PIKkOZjuSxmcLH7B8QH", "el vol de l'home ocell": "4EHXJdXzXACUvZBAOcxRZo", "la reina del gel": "3ppmay7yj7fTigRX7k1mkg", "els senyors de les pedres": "6zwTVX1khOqExsOX43KQkJ", "sort de tu": "7KhWQDShPj2MTLY6zTELKY", "in the night": "2qMatzYKbVQakaHzgHvK0u", "serem ocells": "0SMY6ZfmWnJY1MHuEYJ5fW", "una lluna a l'aigua": "1U6JWvRennx9ej9KJOYwDm", "celebrem": "3nJ3hk158f3E1i1mKVBd3d", "sense tu": "2WWBXo8SVGSi3Z4oB7yQDi", "reus": "4rrOPU1SkA0hqKsSFuYB5g", "jo voldria que tot l'any fos com nadal": "7CG8tc6EJu1wBuKKmgyuj0", "la vida és bella": "7FPNp32VYfAVMnwdW8mgwG", "quan somrius": "0mLrqEkwLfRVxTcpgAo52k", "que tot et vagi bé": "2jawuGKBa0xEYzg4QMPjAx", "invencibles": "4wncydyDr0YLttVc40lFq1", "diamants": "5QiIryhCLizfpy0JeBLofO", "la fortuna": "0DmjgCyq6y92EoA0T5EEgL", "sota la llum del sol": "61SvcylXFsQYxTI5X7xx8M", "corren": "0vofzna9wXtyY7eHKSnmdt", "perdut": "3lVITgdqGuK6jPRlBhwlg3", "la pluja tropical": "5oZ4satnKtIdJ9DxEho9Ck", "lliure com l'aire": "1KAQuF1pFXRQWShP3uFbOs", "el far del sud": "2nZ2shb6iuB1vzoV2mFMxf", "millors moments de la vida": "2SyyVzZIslqf0geiqIlPmh", "temps de sega": "5iUXmc2WZPSdT5czWcF8sa", "el senyal que esperaves": "75sREg9t2jxD8proaIN8so", "finals": "2mYfouPMO1WivqMU4z2I6L", "millor amb ell": "0qPTuwGVLvSwfndmUJ8JJ7", "no t'enyoro": "24CTm1ZcWxmmNzSlvWSOtt", "torno a ser jo": "0ZNacgUDEavsFgnILYtdgN", "coti x coti": "73ZTxlG3t79x4EY9EVGgPk", "mussegu": "7eahzMatDuRqYecgunKD1Q", "que no s'acabi": "2GwrUTD1fCrJAdzQD8Y0Cl", "s'ha acabat": "4HMmLuV21JOPv9RnK1WpAM", "teresa rampell": "4CkF2DeTV5JAggq5113vUK", "quan et sentis de marbre": "3dDYq8QTfH0DDK8hM8uhcN", "rockamboleska": "6LkpWLs2jSI8Y7N1Awtmop", "el temporal": "7yeRndWon8wcSIioE9wBYR", "l'estaca": "4qrmFIRYVgp3GdW4FmkyIp", "paraules d'amor": "2CzXJpFBlOg0DMP3LWa09y", "festa major": "6EpnJpLG9WSy6tleicLORZ", "al vent": "2AcX1ySdQIRuXNInw018tj", "viatge a itaca": "6vVj3zca4BCAs2JcjpEQ3t", "que tinguem sort": "6Ss2hzEaDrOTh9CBuWNUrp", "qualsevol nit pot sortir el sol": "5RV4FLD10jvAG0lPjKvL0U", "noia de porcellana": "3y10bPAyBgAwYYO1dSmmpM", "la patata": "3C3rTzENxMMwYh6bv9DIGk", "botifarra de pagès": "1YhOOGrNQomp8wRlX49sIh", "coses de l'idioma": "6znQqcL2jbNkur0PHaDG7k", "la faixa": "4ijVSLWDdxLwNeQzA4XAIa", "cançó de matinada": "5qQkH0CcOT2G7sXhWwnwXc", "país petit": "1Ucj967zGgwoSEPCqlzQRJ", "diguem no": "6tuzdWrbI3lrUvLyv5ugka", "jo vinc d'un silenci": "3MrR5eynOFOavnfIyviHCp", "l'home del carrer": "3WcwhfqHJrhG7DETxmYjNP", "què volen aquesta gent?": "3QPxxHmSKtmoP7HPQhm0il", "pare": "6a2CtAkQpwkFRO3tNmMwTd", "ara que tinc vint anys": "0ZavGlA7Xm1JFDIxlc0q7K", "milionària": "2K3bjojp1sCLdMMoO5lJ2p", "louisiana o els camps de cotó": "5KBBltUxBSk58WiTszBdQB"};
+const NWID={'mon amour|Zzoilo i Aitana':'5TMLavqGRKNxgzMBrVpC9R','superestrella|Aitana':'6hpuesKPNa3WhV48O7Fa47','xavier, el tècnic de so|La Ludwig Band':'4APXjoqKscsQ59Vmp7EntL','guapíssima|Banda Neon':'6yXfa5OsSJc1Tp0drOmEKE'};
+function sq(ti,ar){const nw=ti&&DBK.has(ti.toLowerCase()+'|'+ar),id=nw?NWID[ti.toLowerCase()+'|'+ar]:ti&&TRACKS[ti.toLowerCase()];if(id)return'@'+id;ar=ar?ar.replace(/\s*\(.*\)/,'').split(/ i | amb /)[0].trim():'';return[ti?`track:${ti}`:'',ar?`artist:${ar}`:''].filter(Boolean).join(' ')}
+function yt(q){const u=q[0]==='@'?`https://open.spotify.com/track/${q.slice(1)}`:`https://open.spotify.com/search/${encodeURIComponent(q)}`;return`<a class="listen" href="${u}">Escolta-la a Spotify</a>`}
+const XS={'bésame mucho':['Bésame mucho','Luis Miguel'],'historia de un amor':['Historia de un amor','Trío Los Panchos'],'sabor a mí':['Sabor a mí','Luis Miguel']};
+// Reptes de ball: [text per a un equip, text per al duel, títol, idioma]
+const BALLS=[
+ ['Parelles de l\'equip: balleu agafats «Bésame mucho», com al ball dels avis, i canteu-ne la tornada!','Ball dels avis: les parelles de cada equip balleu agafats «Bésame mucho» i canteu-ne la tornada!','Bésame mucho','es'],
+ ['Parelles de l\'equip: balleu agafats, ben a poc a poc, «Historia de un amor», com al ball dels avis!','Ball dels avis: les parelles de cada equip balleu agafats «Historia de un amor»!','Historia de un amor','es'],
+ ['Parelles de l\'equip: balleu agafats «Sabor a mí», com al ball dels avis, mirant-vos als ulls!','Ball dels avis: les parelles de cada equip balleu agafats «Sabor a mí»!','Sabor a mí','es'],
+ ['Feu un tren: tot l\'equip en fila, agafats per les espatlles, doneu la volta a la taula cantant «Conga»!','Tren contra tren: cada equip en fila, agafats per les espatlles, doneu la volta a la taula cantant «Conga»!','Conga','en'],
+ ['Balleu la coreografia de «Macarena» sencera mentre en canteu la tornada!','Tots dos equips balleu la coreografia de «Macarena» alhora: qui la fa millor?','Macarena','es'],
+ ['Balleu «El baile de los pajaritos»: pic, ales, cua i quatre picades de mans!','Tots dos equips balleu «El baile de los pajaritos» alhora: pic, ales, cua i picades!','El baile de los pajaritos','es'],
+ ['Balleu «Y.M.C.A.» fent les lletres amb els braços i canteu la tornada!','Tots dos equips balleu «Y.M.C.A.» fent les lletres amb els braços!','Y.M.C.A.','en'],
+ ['Balleu «Aserejé» amb el ball de les mans de la tornada!','Tots dos equips balleu «Aserejé» amb el ball de les mans: qui el clava?','Aserejé','es'],
+ ['Balleu «Gangnam Style» amb el ball del cavall!','Tots dos equips balleu «Gangnam Style» amb el ball del cavall!','Gangnam Style','en'],
+ ['Balleu «Single Ladies (Put a Ring on It)» amb el ball de la mà de l\'anell!','Tots dos equips balleu «Single Ladies (Put a Ring on It)» amb el ball de la mà!','Single Ladies (Put a Ring on It)','en'],
+ ['Balleu «Thriller» caminant com zombis!','Tots dos equips balleu «Thriller» com zombis: qui fa més por?','Thriller','en'],
+ ['Balleu «Stayin\' Alive» amb el dit amunt i avall, com a Febre del dissabte nit!','Tots dos equips balleu «Stayin\' Alive» amb el dit amunt i avall!','Stayin\' Alive','en'],
+ ['Balleu «Lambada» per parelles, amb les mans als malucs!','Tots dos equips balleu «Lambada» per parelles!','Lambada','en'],
+ ['Balleu «Danza Kuduro» tot l\'equip en fila, amb el pas lateral!','Tots dos equips balleu «Danza Kuduro» en fila, amb el pas lateral!','Danza Kuduro','es'],
+ ['Balleu «Waka Waka» com al Mundial i canteu la tornada!','Tots dos equips balleu «Waka Waka» com al Mundial!','Waka Waka','es'],
+ ['Canteu «Barbie Girl»: un fa de Barbie i l\'altre de Ken, amb ball inclòs!','Tots dos equips canteu «Barbie Girl»: en cada equip un fa de Barbie i l\'altre de Ken!','Barbie Girl','en']];
+function reptTA(t){const xt=(t.match(/«([^»]+)»/)||[])[1];if(xt&&XS[xt.toLowerCase()])return XS[xt.toLowerCase()];const ti=(t.match(/«([^»]+)»/)||[])[1],a=ARTS.find(x=>t.includes(x));if(ti&&!a&&DBT[ti.toLowerCase()]){const d=DBT[ti.toLowerCase()];return[d.t,d.a]}if(!ti&&a){const f=LSG().find(x=>x[1]===a||x[1].startsWith(a+' '));return f?[f[0],f[1]]:null}if(!ti)return null;const d=DBT[ti.toLowerCase()];return[ti,a||(d&&d.a)||'']}
+function reptQ(t){{const xt=(t.match(/«([^»]+)»/)||[])[1];if(xt&&XS[xt.toLowerCase()])return sq(...XS[xt.toLowerCase()])}const ti=(t.match(/«([^»]+)»/)||[])[1],a=ARTS.find(x=>t.includes(x));if(ti&&!a&&DBT[ti.toLowerCase()]&&!TRACKS[ti.toLowerCase()]){const d=DBT[ti.toLowerCase()];return sq(d.t,d.a)}if(!ti&&a){const f=LSG().find(x=>x[1]===a||x[1].startsWith(a+' '));if(f)return sq(f[0],f[1])}return ti||a?sq(ti,a):''}
+function teams(){$('teams').innerHTML=S.G.phase==='setup'&&(S.su||'pl')==='pl'?'<span class="tmh">Primer, els concursants 👇</span>':((S.G.ord&&S.G.ord.length===S.teams.length)?S.G.ord:S.teams.map((t,i)=>i)).map(i=>[S.teams[i],i]).map(([t,i])=>`<div class="team"><input id="tn${i}" aria-label="Nom de l'equip" value="${esc(t.n)}" data-i="${i}"><b>${t.p}</b>${t.m&&t.m.length?`<small class="tm">${t.m.map(m=>esc(m.n)).join(', ')}</small>`:''}</div>`).join('')}
+function nav(){$('nav').innerHTML=[['com','Com es juga']].concat(S.view==='joc'||S.G.phase!=='setup'?[['joc','La partida']]:[]).map(([k,t])=>`<button data-v="${k}" aria-current="${k===S.view}">${t}</button>`).join('')}
+function head(G){return`<div class="prog"><span>${G.tb?'Desempat · ':''}Torn de <em>${TN(cur(G))}</em>${G.mult>1?' <b class="x2">Punts dobles</b>':''}</span><small class="goal">Objectiu: ${G.target} punts</small>${G.ask?'<span class="askrow">Hi ha una partida a mitges. Voleu començar-ne una de nova? Es perdran els punts. <button id="gNew" class="yes">Sí, nova partida</button><button id="gAsk" class="nob">No</button></span>':''}</div>`}
+const emoPts=G=>G.heardE?[1,1]:[[5,4],[4,3],[3,2]][Math.min(2,+G.hint||0)];
+function res(G){const ra=G.g===4&&!G.win&&!G.sp?REPANS[item(G,'reptes')]:'';return(G.win?`<div class="bigpts">+${G.pts}<small>${G.pts>1?'punts':'punt'}</small></div><div class="whoS">per a ${TN(cur(G))}</div>`:'<div class="bigpts no">0<small>punts</small></div>')+(ra?`<p class="rans">💡 ${esc(ra)}</p>`:'')}
+const undoB=()=>UNDO?'<button class="undo" id="gUndo" title="Si us heu equivocat en puntuar">↩ Corregir la puntuació</button>':'';
+function nextBtn(G){const hit=topP()>=G.target,more=G.t<G.players.length-1;const t=hit&&!G.tb?'🏆 Veure qui ha guanyat':more?'Ara gira '+TN(G.players[G.t+1]):G.tb?'Veure el resultat':'Ara gira '+TN(G.players[0]);return(hit&&!G.tb?`<p class="sub">Ja hi ha un equip amb ${G.target} punts o més! 🏆</p>`:'')+`<button id="gNext" hidden>${t}</button>`}
+function rank(){return S.teams.map(t=>({...t})).sort((a,b)=>b.p-a.p)}
+function rankList(){return`<ol class="rank">${rank().map(t=>`<li><span>${esc(t.n)}</span><b>${t.p}</b></li>`).join('')}</ol>`}
+function opts(G,list,ok){return`<div class="opts qopts">${list.map((o,j)=>{const c=G.done?(j===ok?'ok':j===G.pick?'ko':''):'';return`<button data-o="${j}" class="${c}" ${G.done?'disabled':''}>${o}</button>`}).join('')}</div>`}
+function play(){const G=S.G;
+ if(G.phase==='setup'){const su=S.su||'pl',back=st=>`<button class="ghost" data-su="${st}">⬅ Enrere</button>`;
+  if(su==='pl'){const pl=S.pl;return`<div class="big xm"><div class="pstripe"></div>${XHEAD()}<div class="ch">Qui juga?</div><p class="sub">Escriviu el nom i l'edat de cada concursant. Després el joc farà els equips a l'atzar, barrejant grans i petits.</p><div class="plist">${pl.map((x,i)=>`<div class="prow"><input class="pn" data-pn="${i}" placeholder="Nom" aria-label="Nom del concursant ${i+1}" value="${esc(x.n)}"><input class="pa" data-pa="${i}" type="number" inputmode="numeric" min="1" max="110" placeholder="Edat" aria-label="Edat del concursant ${i+1}" value="${x.a||''}"><button class="x" data-px="${i}" aria-label="Treure aquest concursant">×</button></div>`).join('')}</div><div class="acts"><button class="ghost" id="howBtn">📖 Com es juga</button><button class="ghost" id="pAdd">+ Concursant</button><button id="pDone">Fer els equips ➜</button></div><p class="sub" id="pMsg"></p></div>`}
+  if(su==='eq'){const np=S.pl.length,opts=[];for(let k=2;k<=Math.min(4,np);k++)opts.push(k);return`<div class="big xm"><div class="pstripe"></div>${XHEAD()}<div class="ch">Els equips</div><p class="sub">Fets a l'atzar barrejant edats. Si no us agraden, torneu a barrejar. Els noms dels equips es poden canviar al requadre groc.</p><div class="acts nteams">${opts.map(k=>`<button class="${k===S.teams.length?'':'ghost'}" data-nt="${k}">${k} equips</button>`).join('')}</div><div class="tcards rnd">${TORD().map(([t,up])=>`<div class="tcard${up?' up':''}"><b>${esc(t.n)}</b><span>${(t.m||[]).map(m=>esc(m.n)+(m.a?` <small>${m.a}</small>`:'')).join('<br>')}</span></div>`).join('')}</div><div class="acts">${back('pl')}<button class="ghost" id="tMix">🔀 Torna a barrejar</button><button data-su="era">Endavant ➜</button></div></div>`}
+const mixUI=(kind)=>{const isL=kind==='wl',L=isL?LANGS.slice(0,3):ERAS.slice(0,3),W=S.cfg[kind]||(S.cfg[kind]={...(isL?WL0:WE0)}),tot=L.reduce((s,x)=>s+(+W[x[0]]||0),0)||1;
+  return`<div class="mixb">${L.map(([k,i,t])=>`<label class="mrow"><span class="mi">${i}</span><span class="mt">${t}</span><input type="range" min="0" max="100" step="5" value="${W[k]}" data-w="${kind}" data-k="${k}" aria-label="${t}"><b class="mp" data-pk="${kind}${k}">${Math.round((+W[k]||0)/tot*100)}%</b></label>`).join('')}</div>`};
+  if(su==='eramix')return`<div class="big xm"><div class="pstripe"></div>${XHEAD()}<div class="ch">Tot barrejat, però a la vostra manera</div><p class="sub">Moveu les barres: com més alta, més cançons d'aquella època. A zero, no en surt cap.</p>${mixUI('we')}<div class="acts">${back('era')}<button data-su="lang">Endavant ➜</button></div></div>`;
+  if(su==='langmix')return`<div class="big xm"><div class="pstripe"></div>${XHEAD()}<div class="ch">Un mix de tot, però a la vostra manera</div><p class="sub">Moveu les barres: com més alta, més cançons d'aquell tipus. A zero, no en surt cap.</p>${mixUI('wl')}<div class="acts">${back('lang')}<button data-su="pts">Endavant ➜</button></div></div>`;
+  if(su==='era')return`<div class="big xm"><div class="pstripe"></div>${XHEAD()}<div class="ch">De quina època?</div><div class="choice">${ERAS.map(([k,i,t,d])=>`<button data-era="${k}"><span class="ci">${i}</span>${t}<small>${d}</small></button>`).join('')}</div><div class="acts">${back('eq')}</div></div>`;
+  if(su==='lang')return`<div class="big xm"><div class="pstripe"></div>${XHEAD()}<div class="ch">Quina música?</div><div class="choice">${LANGS.map(([k,i,t,d])=>`<button data-lang="${k}"><span class="ci">${i}</span>${t}<small>${d}</small></button>`).join('')}</div><div class="acts">${back(S.cfg.era==='X'?'eramix':'era')}</div></div>`;
+  const n=S.teams.length,est=p=>{const m=p*2;return m<60?`≈ ${m} min`:`≈ ${String(Math.round(m/30)/2).replace('.',',')} h`},cf=S.cfg||{},pc=(W,L)=>{const tot=L.reduce((s,x)=>s+(+W[x[0]]||0),0)||1;return L.filter(x=>+W[x[0]]>0).map(x=>x[2].toLowerCase().replace('anys ','')+' '+Math.round(W[x[0]]/tot*100)+'%').join(', ')},en=cf.era==='X'?'èpoques: '+pc(cf.we||WE0,ERAS.slice(0,3)):(ERAS.find(x=>x[0]===cf.era)||ERAS[3])[2],ln=cf.lang==='X'?'mix ('+pc(cf.wl||WL0,LANGS.slice(0,3))+')':(LANGS.find(x=>x[0]===cf.lang)||LANGS[3])[2];
+  const PT=[[10,20,'20 min'],[20,40,'40 min'],[30,60,'1 hora'],[50,100,'1 h 40 min']],clk=m=>{const f=Math.min(1,m/60),a=f*2*Math.PI,x=50+40*Math.sin(a),y=50-40*Math.cos(a);return`<svg viewBox="0 0 100 100" aria-hidden="true" class="clk"><circle cx="50" cy="50" r="46" fill="#fbf3e4" stroke="#1a1210" stroke-width="4"></circle>${f>=1?'<circle cx="50" cy="50" r="40" fill="#d52b1e"></circle>':`<path d="M50 50 L50 10 A40 40 0 ${f>.5?1:0} 1 ${x.toFixed(1)} ${y.toFixed(1)} Z" fill="#d52b1e"></path>`}${[0,1,2,3,4,5,6,7,8,9,10,11].map(k=>`<circle cx="${(50+40*Math.sin(k*Math.PI/6)).toFixed(1)}" cy="${(50-40*Math.cos(k*Math.PI/6)).toFixed(1)}" r="2.6" fill="#1a1210"></circle>`).join('')}<circle cx="50" cy="50" r="5" fill="#1a1210"></circle></svg>`};
+  return`<div class="big ptsbox xm"><div class="pstripe"></div>${XHEAD()}<div class="ch">Quin nivell?</div><div class="difrow">${DIFS.map(([k,n,e,d])=>`<button class="difb${(S.cfg.dif||'n')===k?' on':''}" data-dif="${k}" aria-pressed="${(S.cfg.dif||'n')===k}"><span>${e}</span><b>${n}</b><small>${d}</small></button>`).join('')}</div><div class="ch">A quants punts voleu jugar?</div><div class="ptgrid">${PT.map(([v,m,t])=>`<button class="ptb" data-n="${v}">${clk(m)}<b>${v} punts</b><small>${v===50?'Per als valents · ':''}≈ ${t}</small></button>`).join('')}</div><div class="acts">${back(S.cfg.lang==='X'?'langmix':'lang')}</div></div>`}
+ if(G.phase==='order')return`<div class="big xm"><div class="pstripe"></div>${XHEAD()}<div class="ch">Sorteig de l'ordre de joc</div><p class="sub">L'atzar ha decidit qui comença. Aquest ordre es manté a totes les rondes.</p><ol class="rank ord">${G.ord.map(i=>`<li><span>${TN(i)}</span></li>`).join('')}</ol><div class="acts"><button id="gGo">Començar: juga ${TN(G.ord[0])}</button><button id="gReorder" class="ghost">Tornar a sortejar</button></div></div>`;
+ if(G.phase==='roundEnd')return`<div class="big xm"><div class="pstripe"></div>${XHEAD()}<div class="ch">Fi de la ronda ${G.r+1}</div><p class="sub">Així va la classificació:</p>${rankList()}<button id="gRound">Començar la ronda ${G.r+2}</button></div>`;
+ if(G.phase==='tie'){const mx=S.teams[G.players[0]].p;return`<div class="big xm"><div class="pstripe"></div>${XHEAD()}<div class="ch">Empat a ${mx} punts!</div><p class="sub">Desempat entre ${G.players.map(TN).join(' i ')}. Cada equip torna a girar l'agulla un cop, i si continua l'empat, una altra volta fins que guanyi algú.</p>${rankList()}<button id="gTie">Començar el desempat</button></div>`}
+ if(G.phase==='end'){const w=G.winner??0;
+  return`<div class="big win xm">${confetti()}<svg class="trophy" viewBox="0 0 120 120" role="img" aria-label="Copa de campions"><path d="M34 14h52v22c0 18-11 32-26 34-15-2-26-16-26-34z" fill="#f6c400"/><path d="M34 22H18c0 16 8 24 18 26M86 22h16c0 16-8 24-18 26" fill="none" stroke="#f6c400" stroke-width="7" stroke-linecap="round"/><rect x="54" y="68" width="12" height="18" fill="#f6c400"/><rect x="38" y="86" width="44" height="12" rx="3" fill="#d52b1e"/><rect x="32" y="98" width="56" height="10" rx="3" fill="#f6c400"/><path d="M60 26l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" fill="#d52b1e"/></svg><p class="sub up">Campions de la música!</p><div class="champ">${TN(w)}</div>${(S.teams[w].m||[]).length?`<p class="wmem">👏 ${S.teams[w].m.map(m=>esc(m.n)).join(' · ')} 👏</p>`:''}<p class="sub">amb ${S.teams[w].p} punts. Enhorabona!</p><div class="acts endacts"><button id="gNew">🔄 Nova partida</button><button id="gQuit" class="quitb">✖ Tancar el joc</button></div></div>`}
+ let h=head(G)+'<div class="big emoplay xm"><div class="pstripe"></div><div class="xcorner">'+DISC+HAT+'</div>';
+ if(G.st==='spin'){h+=wheel(G);
+  if(G.land==null)h+=(G.note?`<div class="landed" style="--c:#120d0b;--tc:#f6c400">${G.note}</div>`:'')+`<button id="gSpin" class="bigbtn">Gira l'agulla!</button><p class="sub">Gira ${TN(cur(G))}${G.mult>1?': el joc que surti val el doble':''}.</p>`;
+  else{const s=SL[G.land],solo=S.teams.length<2&&(s.sp==='roba'||s.sp==='duel');h+=`<div class="landed" style="--c:${s.c};--tc:${s.tc}">${s.i} ${s.name}</div>`;
+   if(s.sp==='doble')h+=`<p class="sub">Torneu a girar: el joc que surti val el doble.</p><button id="gDoble" class="bigbtn">Torna a girar</button>`;
+   else if(solo)h+=`<p class="sub">Amb un sol equip no hi ha rival. Torneu a girar!</p><button id="gRespin" class="bigbtn">Torna a girar</button>`;
+   else if(s.g===3){if(!G.escF){freshItem(G,3);G.escF=1}const u=(yt(sq(...escItem(G))).match(/href="([^"]*)"/)||[])[1];h+=`<a class="ansgo bigbtn" data-play3="1" href="${u}"${window.__spOK?' hidden':''}>A jugar! Posa la cançó</a>${window.__spOK?'':'<p class="sub">S\'obrirà Spotify amb la cançó: qui presenta, no ensenyis la pantalla! Després torneu al joc.</p>'}`}
+   else h+=`<button id="gPlay" class="bigbtn" hidden>${s.sp==='extra'?'Suma els 3 punts':'A jugar!'}</button>`}
+  return h+'</div>'}
+ if(G.sp){const s=SPS.find(x=>x.sp===G.sp);h+=`<div class="gname" style="--c:#120d0b;--tc:#f6c400">${s.i} ${s.name}</div>`;
+  if(G.sp==='extra')h+=`<div class="ch">Regal de la ruleta!</div>`+res(G);
+  if(G.sp==='roba'){if(G.done)h+=`<div class="ch">${G.msg}</div>`;else{const o=S.teams.map((t,i)=>i).filter(i=>i!==cur(G)&&S.teams[i].p>0);h+=`<div class="ch">A quin equip li traieu 3 punts?</div><div class="acts">${o.map(i=>`<button class="rb" data-steal="${i}">${TN(i)} (${S.teams[i].p})</button>`).join('')}</div>`}}
+  if(G.sp==='duel'){if(G.rival==null){const o=S.teams.map((t,i)=>i).filter(i=>i!==cur(G));h+=`<div class="ch">Amb quin equip voleu fer el duel?</div><p class="sub">Tots dos equips cantaran la mateixa cançó a la vegada, com al karaoke. Guanyar el duel val 1 punt.</p><div class="acts">${o.map(i=>`<button class="rb" data-rival="${i}">${TN(i)}</button>`).join('')}</div>`}
+   else{const it=dSong(G),u=(yt(sq(it[0],it[1])).match(/href="([^"]*)"/)||[])[1];h+=`<div class="turn">${TN(cur(G))} contra ${TN(G.rival)}</div><div class="ch">${G.dball?esc(G.dball.tx):`Canteu «${esc(it[0])}»!`}<span class="kart">${esc(it[1])}</span></div>`+(G.done?'':(window.__spOK&&window.__karaSP?`${lyrBlock(it,!!G.dgo)}<a data-karsp="1" data-tw="1" href="${u}" hidden></a>`:yt(sq(it[0],it[1])).replace('Escolta-la a Spotify','🎵 Posa-la a Spotify i canteu!')));h+=G.done?`<div class="who">${G.msg}</div>`:`<p class="sub">${G.dball?'Tots dos equips alhora.':'Tots dos equips canten a la vegada, cadascú amb el seu micròfon.'} La resta de la taula decideix qui ho ha fet millor.</p><div class="acts"><button class="ok" data-dw="${cur(G)}">Guanya ${TN(cur(G))} (+1)</button><button class="ok" data-dw="${G.rival}">Guanya ${TN(G.rival)} (+1)</button><button class="ok" data-dw="-2">Empat bo (+1 tots dos)</button><button class="hintb" data-dw="-1">Empat dolent (cap punt)</button></div>`}}
+  if(G.done)h+=nextBtn(G);return h+'</div>'}
+ if(G.g>=0)h+=`<div class="gname" style="--c:${GC[G.g]};--tc:${GT[G.g]}">${GI[G.g]} ${GAMES[G.g]}${G.mult>1?' · ×2':''}</div>`;
+ if(G.g===0){const it=item(G,'emojis'),PT=emoPts(G),d=DB.find(x=>x.t.toLowerCase()===String(it[2]).toLowerCase()),yr=d?d.y:caY(it[2],it[3]),u=(yt(sq(it[2],it[3])).match(/href="([^"]*)"/)||[])[1];
+  h+=`<div class="bigemo" aria-label="Pista amb emojis">${it[0]}</div>`+(G.hint>=1?`<div class="hintbox"><b>Pista 1:</b> ${it[1]}${G.hint>=2?`<br><b>Pista 2:</b> ${lgLbl(it[2],it[3])} · ${DEC(yr)} · comença per «${esc(String(it[2]).trim()[0].toUpperCase())}»`:''}</div>`:'');
+  if(!G.shown)h+=`<div class="turn">${G.heardE?'Després d\'escoltar-la: 1 punt':(G.hint?`Amb ${G.hint===1?'1 pista':'2 pistes'}: `:'')+(G.heardE?'':`títol i grup ${PT[0]} punts · títol o grup ${PT[1]} punts`)}</div><div class="acts">${G.heardE?'':(G.hint<1?'<button id="gHint" class="hintb">Pista 1</button>':G.hint<2?'<button id="gHint2" class="hintb">Pista 2</button>':`<a class="hintb" data-eh="1" href="${u}">🎵 Escolta-la (1 punt)</a>`)}${G.heardE?'<button id="gShowE" class="ansgo">Resposta</button>':`<a class="ansgo" data-ans="1" href="${u}">Resposta</a>`}</div>`;
+  else{h+=`<div class="sol"><strong>${it[2]}</strong><span>${it[3]}</span></div>`;
+   h+=G.done?res(G):`<div class="turn">Què ha encertat l'equip?</div><div class="acts"><button data-p="3" class="ok">Títol i grup (+${PT[0]})</button><button data-p="1" class="ok">Títol o grup (+${PT[1]})</button><button data-p="0" class="ko">Res (0)</button></div>`}}
+ if(G.g===1){const it=item(G,'qui');h+=`<div class="ch">«${it[0]}»</div>`+(G.done?'':'<div class="turn">Trieu el grup · val 1 punt</div>')+(G.done?opts(G,it[1],it[2])+res(G):(()=>{const u=(yt(sq(it[0],it[1][it[2]])).match(/href="([^"]*)"/)||[])[1];return(window.__karaSP?`<a data-auto="1" href="${u}" hidden></a>`:'')+`<div class="opts qopts">${it[1].map((o,j)=>`<a class="optgo" data-o2="${j}" href="${u}">${o}</a>`).join('')}</div><p class="sub">${window.__karaSP?'Escolteu la cançó i trieu qui la canta.':'En triar un grup s\'obrirà la cançó a Spotify. Després torneu al joc.'}</p>`})())}
+ if(G.g===2){const it=item(G,'trivial'),qt=(String(it[0]).match(/«([^»]+)»/)||[])[1],tq0=(q=>q&&!(qt&&it[1].some(o=>String(o).toLowerCase()===qt.toLowerCase()))&&!(q[0]==='@'&&it[1].some(o=>TRACKS[String(o).toLowerCase()]===q.slice(1)))?q:'')(reptQ(it[0]));
+  let tq=tq0;if(G.done){const o=String(it[1][it[2]]),ol=o.toLowerCase();if(DBT[ol]||TRACKS[ol]){try{markT(o)}catch(e){}tq=reptQ(`«${o}» `+it[0])||sq(o,(DBT[ol]||{}).a)}else if(!tq)tq=/^(Anys|\d)/.test(o)?'':reptQ(it[0]+' '+o)}h+=`<div class="ch q3">${it[0]}</div>`+(tq?yt(tq).replace('class="listen"','class="listen tmus" data-tmus="1"').replace(/>[^<]*<\/a>$/,'>🎵 Posa-hi música</a>'):'')+(G.done?'':'<div class="turn">Trieu una resposta · val 2 punts</div>')+opts(G,it[1],it[2])+(G.done?`<p class="sub">${it[3]}</p>`+res(G):'')}
+ if(G.g===3){const it=escItem(G),lk=yt(sq(it[0],it[1])).replace('Escolta-la a Spotify','Posa la cançó a Spotify').replace('class="listen"','class="listen" data-heard="1"');
+  if(G.heard&&!G.shown)h+=`<div class="ch">La cançó ja sona!</div><p class="sub">Quan l'equip hagi dit el títol i el grup, premeu:</p><button id="gShow" class="bigbtn">Resposta</button><div class="turn">Títol i grup: 2 punts · Títol o grup: 1 punt</div>`;
+  else{h+=`<div class="ch">Escolta i endevina</div>`+(G.shown?'':(window.__spOK?`<a data-auto="1" href="${(lk.match(/href="([^"]*)"/)||[])[1]}" hidden></a>`:`<p class="sub">Qui presenta prem el botó i posa la cançó <b>sense ensenyar la pantalla</b>. Després torneu al joc: la música continuarà sonant.</p>`+lk));
+  if(!G.shown)h+=`<div class="turn">Títol i grup: 2 punts · Títol o grup: 1 punt</div><button id="gShow">Resposta</button>`;}
+  if(G.shown){h+=`<div class="sol"><strong>${it[0]}</strong><span>${it[1]}</span></div>`;
+   h+=G.done?res(G):`<div class="turn">Què ha encertat l'equip?</div><div class="acts"><button data-p="2" class="ok">Títol i grup (+2)</button><button data-p="1" class="ok">Títol o grup (+1)</button><button data-p="0" class="ko">Res (0)</button></div>`}}
+ if(G.g===4){const it=item(G,'reptes');
+  if(!G.drawn){h+=`<div class="turn">Val 2 punts si la taula aplaudeix</div><a class="ansgo" data-draw="1" href="https://open.spotify.com/track/${SILENCE}">Treure repte</a><p class="sub">En treure el repte, Spotify posarà un silenci per aturar la cançó anterior. Després torneu al joc.</p>`}
+  else{const q=reptQ(it),ta=q?reptTA(it):null;h+=`<div class="ch">${esc(it)}</div>`+(q&&!G.done&&ta&&window.__spPos&&window.__karaSP?lyrBlock(ta,true):'')+(q&&!G.done?(window.__karaSP?`<a data-auto="1" href="${(yt(q).match(/href="([^"]*)"/)||[])[1]}" hidden></a>`:yt(q).replace('Escolta-la a Spotify','🎵 Posa-la a Spotify')):'')+`<div class="turn">Jurat: la resta de la taula</div>`;h+=G.done?res(G):`<div class="acts"><button id="gOk" class="ok">Molt bé (+2)</button><button id="gOk1" class="ok">Bé (+1)</button><button id="gKo" class="ko">No ha convençut (0)</button></div>`}}
+ if(G.g===5&&window.__spOK&&window.__karaSP){const L=LSG();if(!G.o.ksp)G.o.ksp=pshuf('songs',L.length);const base=G.c.karaoke||0,us=G.used||[],opt=[];for(let k=0;k<L.length&&opt.length<3;k++){const x=G.o.ksp[(base+k)%L.length]%L.length;if(!us.includes(String(L[x][0]).toLowerCase())||k>=L.length-3)opt.push(x)}
+  if(G.kpick==null){if(window.__spPos)opt.forEach(x=>lyrGet(L[x][0],L[x][1]));h+=`<div class="ch">Trieu la cançó que voleu cantar</div><div class="turn">${TN(cur(G))}, escolliu-ne una de les tres</div><div class="opts kopts">${opt.map((x,k)=>`<button data-kp="${x}">Cançó ${k+1}: «${esc(L[x][0])}»<small>${esc(L[x][1])}</small></button>`).join('')}</div>`}
+  else{const it=L[G.kpick]||L[opt[0]],u=(yt(sq(it[0],it[1])).match(/href="([^"]*)"/)||[])[1];h+=`<div class="ch">Canteu «${esc(it[0])}»!<span class="kart">${esc(it[1])}</span></div>`+(G.done?'':`${lyrBlock(it,true)}<a data-karsp="1" href="${u}" hidden></a>`)+'<div class="turn">Jurat: la resta de la taula</div>';h+=G.done?res(G):`<div class="acts"><button id="gOk" class="ok">Molt bé (+2)</button><button id="gOk1" class="ok">Bé (+1)</button><button id="gKo" class="ko">No ha convençut (0)</button></div>`}}
+ else if(G.g===5&&POOL&&!POOL.karaoke){const L=LSG(),it=L[(G.o.ksp||(G.o.ksp=pshuf('songs',L.length)))[(G.c.karaoke||0)%L.length]%L.length];h+=`<div class="ch">Canteu «${esc(it[0])}»!<span class="kart">${esc(artB(it[1]))}</span></div>`+(G.done?'':`<div class="acts">${yt(sq(it[0],it[1])).replace('Escolta-la a Spotify','🎵 Posa-la a Spotify i canteu!')}</div>`)+'<div class="turn">Jurat: la resta de la taula</div>';h+=G.done?res(G):'<div class="acts"><button id="gOk" class="ok">Molt bé (+2)</button><button id="gOk1" class="ok">Bé (+1)</button><button id="gKo" class="ko">No ha convençut (0)</button></div>'}
+ else if(G.g===5){const it=item(G,'karaoke');h+=`<div class="ch">Canteu «${esc(it[0])}»!</div><div class="turn">${esc(it[1])} · canteu per sobre del videoclip oficial</div>`+(G.done?'':`<div class="kara"><iframe src="https://www.youtube-nocookie.com/embed/${it[2]}?autoplay=1&rel=0&playsinline=1" title="Videoclip oficial: ${esc(it[0])}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`)+'<div class="turn">Jurat: la resta de la taula</div>';h+=G.done?res(G):'<div class="acts"><button id="gOk" class="ok">Molt bé (+2)</button><button id="gOk1" class="ok">Bé (+1)</button><button id="gKo" class="ko">No ha convençut (0)</button></div>'}
+ if(G.done)h+=nextBtn(G);
+ return h+'</div>'}
+let NXT=null;let TKEY='';function stage(){try{stage0();{const k=JSON.stringify([S.G.ord||null,S.teams.length]);if(k!==TKEY){TKEY=k;try{teams()}catch(e){}}}document.body.classList.toggle('xmbody',S.view==='joc'||(S.view==='com'&&!!S.fromEq));try{fireworks(S.view==='joc'&&S.G&&S.G.phase==='end')}catch(e){}document.body.classList.toggle('supl',S.view!=='joc'||(S.G.phase==='setup'&&(S.su||'pl')==='pl'));clearTimeout(NXT);if(document.querySelector('#gNext[hidden],#gPlay[hidden]'))NXT=setTimeout(()=>document.querySelectorAll('#gNext[hidden],#gPlay[hidden]').forEach(b=>b.hidden=false),15000);try{readScreen();ambient()}catch(_){}}catch(e){console.error(e);S.G={phase:'setup'};S.teams.forEach(t=>t.p=0);S.view='joc';try{save()}catch(_){}try{teams()}catch(_){}stage0()}}
+function stage0(){$('stage').innerHTML=S.view==='com'?`${S.fromEq?'<div class="acts howback"><button id="howBack">⬅ Tornar a la partida</button></div>':''}<div class="intro"><div><h2>Com es juga</h2><p>Les normes pas a pas, amb un exemple a cada pas.</p></div></div><ol class="how">${HOW.map(s=>`<li><b>${s[0]}</b><span>${s[1]}</span><em>${s[2]}</em></li>`).join('')}</ol>${S.fromEq?'<div class="acts howback"><button id="howBack">⬅ Tornar a la partida</button></div>':''}`:play()}
+function all(){teams();nav();stage()}
+function snap(){window.claude?.hot?.snapshot?.(()=>S);try{localStorage.setItem('cantala_state2',JSON.stringify({t:Date.now(),S}))}catch(e){}}
+const up=()=>{stage();scrollTo({top:$('stage').offsetTop-120,behavior:'smooth'})};
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#hub')){spin();return}const p3=e.target.closest&&e.target.closest('a[data-play3]');if(p3&&S.G.st==='spin'&&S.G.land!=null){Object.assign(S.G,{st:'game',g:3,heard:true});try{markT(songOf(S.G,3))}catch(_){}snap();setTimeout(up,300);return}const o2=e.target.closest&&e.target.closest('a[data-o2]');if(o2&&S.G.g===1&&!S.G.done){const it=item(S.G,'qui'),j=+o2.dataset.o2;S.G.pick=j;score(j===it[2]?1:0);teams();snap();setTimeout(stage,300);return}const rh=e.target.closest&&e.target.closest('a[data-rhelp]');if(rh&&S.G.g===4&&!S.G.done){S.G.helped=true;snap();setTimeout(stage,300);return}const dr=e.target.closest&&e.target.closest('a[data-draw]');if(dr&&S.G.g===4&&!S.G.drawn){S.G.drawn=true;snap();setTimeout(stage,300);return}const g3=e.target.closest&&e.target.closest('a[data-go3]');if(g3&&S.G.g===2&&S.G.done){next();S.G.heard=true;teams();snap();setTimeout(stage,300);return}const an=e.target.closest&&e.target.closest('a[data-ans]');if(an&&S.G.g===0){S.G.shown=true;snap();setTimeout(stage,300);return}const eh=e.target.closest&&e.target.closest('a[data-eh]');if(eh&&S.G.g===0&&!S.G.shown){S.G.heardE=true;snap();setTimeout(stage,300);return}const a=e.target.closest&&e.target.closest('a[data-heard]');if(a&&S.G.g===3){S.G.heard=true;snap();setTimeout(stage,300);return}const b=e.target.closest('button');if(!b)return;const G=S.G;
+if(b.dataset.d){const t=S.teams[+b.dataset.i];t.p=Math.max(0,t.p+ +b.dataset.d);save();teams()}
+else if(b.dataset.x!==undefined){S.teams.splice(+b.dataset.x,1);S.teams.forEach((t,i)=>{if(/^Equip \d+$/.test(t.n))t.n='Equip '+(i+1)});save();teams();stage()}
+else if(b.id==='gUndo'&&UNDO){const u=JSON.parse(UNDO);UNDO=null;S.teams.forEach((t,i)=>t.p=u.p[i]??t.p);S.G=u.G;window.__noRead=1;save();teams();stage()}
+else if(b.id==='pAdd'){if(S.pl.length<24){S.pl.push({n:'',a:''});savePl();stage();setTimeout(()=>{const x=document.querySelector(`[data-pn="${S.pl.length-1}"]`);x&&x.focus()},30)}}
+else if(b.dataset.px!==undefined){S.pl.splice(+b.dataset.px,1);if(!S.pl.length)S.pl.push({n:'',a:''});savePl();stage()}
+else if(b.id==='pDone'){const ok=S.pl.filter(p=>p.n.trim());if(ok.length<2){const m=$('pMsg');if(m)m.textContent='Cal posar com a mínim dos concursants amb nom.';say('Necessito com a mínim dos concursants!');return}S.pl=S.pl.filter(p=>p.n.trim());savePl();makeTeams();S.su='eq';teams();stage()}
+else if(b.dataset.nt){makeTeams(+b.dataset.nt);teams();stage()}
+else if(b.dataset.dif){S.cfg.dif=b.dataset.dif;try{localStorage.setItem('rpl_dif',b.dataset.dif)}catch(e){}stage()}
+else if(b.id==='gQuit'){quitGame()}else if(b.id==='howBtn'){S.fromEq=true;S.view='com';nav();stage();scrollTo(0,0)}else if(b.id==='howBack'){S.fromEq=false;S.view='joc';nav();stage();scrollTo(0,0)}else if(b.id==='tMix'){makeTeams(S.teams.length);lastRead='';teams();stage()}
+else if(b.dataset.su){S.su=b.dataset.su;teams();stage()}
+else if(b.dataset.era){S.cfg.era=b.dataset.era;S.su=b.dataset.era==='X'?'eramix':'lang';stage()}
+else if(b.dataset.lang){S.cfg.lang=b.dataset.lang;S.su=b.dataset.lang==='X'?'langmix':'pts';stage()}
+else if(b.id==='addT'){S.teams.push({n:'Equip '+(S.teams.length+1),p:0});save();teams();stage();say(rnd(['Un equip més! Com més serem, més riurem!','Nou equip a la pista!','Benvingut, equip '+S.teams.length+'! Poseu-vos un nom!']))}
+else if(b.id==='rst'){S.teams.forEach(t=>t.p=0);save();teams()}
+else if(b.dataset.v){S.view=b.dataset.v;nav();stage()}
+else if(b.id==='goPlay'){S.view='joc';nav();stage();scrollTo({top:0,behavior:'smooth'})}
+else if(b.dataset.n){newGame(+b.dataset.n);teams();stage()}
+else if(b.id==='gGo'){G.phase='play';reset();up()}
+else if(b.id==='gReorder'){G.ord=shuf(G.n);G.players=G.ord;stage()}
+else if(b.id==='gTie'){G.t=0;G.tb=true;G.phase='play';newTurn(G);up()}
+else if(b.id==='gSpin'){spin();return}
+else if(b.id==='gDoble'){G.mult=2;G.land=null;stage()}
+else if(b.id==='gRespin'){G.land=null;stage()}
+else if(b.id==='gPlay'&&G.land!=null){const s=SL[G.land];G.st='game';if(s.sp==='duel'&&S.teams.length===2)G.rival=1-cur(G);if(s.g!=null){G.g=s.g;if(s.g===4)G.drawn=true;freshItem(G,s.g);markT(songOf(G,s.g));}else{G.sp=s.sp;if(s.sp==='extra')score(3);if(s.sp==='roba'&&!S.teams.some((t,i)=>i!==cur(G)&&t.p>0)){const mult=G.mult;reset();Object.assign(G,{st:'spin',land:null,g:-1,mult,note:'🦹 Ningú té punts per robar. Torna a girar'});lastRead='S'+G.v+'.'+G.t+'.'+G.mult;setTimeout(()=>say('Ningú té punts per robar! Torneu a girar!'),300)}}teams();up()}
+else if(b.dataset.steal!==undefined&&G.sp==='roba'&&!G.done){const i=+b.dataset.steal,n=Math.min(3,S.teams[i].p),me=cur(G);S.teams[i].p-=n;const mult=G.mult;reset();Object.assign(G,{st:'spin',land:null,g:-1,mult,note:`🦹 ${S.teams[i].n} perd ${n===1?'1 punt':n+' punts'}! Torna a girar`});lastRead='S'+G.v+'.'+G.t+'.'+G.mult;save();teams();stage();winFx();setTimeout(()=>say(`${S.teams[me].n} li treu ${n===1?'un punt':n+' punts'} a ${S.teams[i].n}! Torneu a girar!`),700)}
+else if(b.dataset.rival!==undefined&&G.sp==='duel'){G.rival=+b.dataset.rival;stage()}
+else if(b.dataset.dw!==undefined&&G.sp==='duel'&&!G.done){const w=+b.dataset.dw;mkUndo();if(w===-2){S.teams[cur(G)].p+=1;S.teams[G.rival].p+=1;G.msg='Empat de luxe: 1 punt per a cada equip'}else if(w<0){G.msg='Empat: cap punt'}else{S.teams[w].p+=1;G.msg=`${TN(w)} guanya el duel i suma 1 punt`}G.done=true;save();teams();stage()}
+else if(b.id==='gAsk'){G.ask=!G.ask;stage()}
+else if(b.id==='heroGo'){try{if(!sessionStorage.getItem('cantala_intro')){sessionStorage.setItem('cantala_intro','1');intro()}}catch(_){intro()}S.view='joc';if(S.G.phase!=='setup'&&S.G.phase!=='end'){S.G.ask=true}else{S.G={phase:'setup'};S.teams.forEach(t=>t.p=0);save();teams()}nav();stage();scrollTo({top:$('stage').offsetTop-120,behavior:'smooth'})}
+else if(b.id==='gHint'){G.hint=1;stage()}
+else if(b.id==='gHint2'){G.hint=2;stage()}
+else if(b.id==='gShowE'){G.shown=true;stage()}
+else if(b.id==='gShow'){G.shown=true;stage()}
+else if(b.dataset.p!==undefined&&(G.g===3||G.g===0)&&!G.done){score(G.g===0?(+b.dataset.p===3?emoPts(G)[0]:+b.dataset.p===1?emoPts(G)[1]:0):+b.dataset.p);teams();stage()}
+else if(b.dataset.kp!==undefined&&G.g===5&&G.kpick==null){G.kpick=+b.dataset.kp;markT((LSG()[G.kpick]||[])[0]);G.c.karaoke=(G.c.karaoke||0)+2;save();stage()}
+else if(b.id==='gKSkip'){const sk=kSkip();sk.push(b.dataset.t);try{localStorage.setItem('cantala_kskip',JSON.stringify(sk))}catch(e){}G.c.karaoke=(G.c.karaoke||0)+1;save();stage()}
+else if(b.id==='gOk'){score(2);teams();stage()}
+else if(b.id==='gOk1'){score(1);teams();stage()}
+else if(b.id==='gKo'){score(0);stage()}
+else if(b.id==='gDraw'){G.drawn=true;stage()}
+else if(b.dataset.o!==undefined&&!G.done&&(G.g===1||G.g===2)){const it=item(G,G.g===1?'qui':'trivial'),j=+b.dataset.o;G.pick=j;score(j===it[2]?(G.g===1?1:2):0);teams();stage()}
+else if(b.id==='gNext'){next();if(S.G.phase==='end')fanfare();teams();up()}
+else if(b.id==='gRound'){G.r++;G.phase='play';reset();up()}
+else if(b.id==='gNew'){S.G={phase:'setup'};S.su=S.teams.some(t=>t.m&&t.m.length)?'eq':'pl';POOL=null;LS=[];S.teams.forEach(t=>t.p=0);save();teams();nav();stage()}
+snap()});
+document.addEventListener('keydown',e=>{const x=e.target;if(e.key!=='Enter'||!x.dataset)return;if(x.dataset.pn!==undefined){e.preventDefault();const a=document.querySelector(`[data-pa="${x.dataset.pn}"]`);a&&a.focus()}else if(x.dataset.pa!==undefined){e.preventDefault();const i=+x.dataset.pa;if(i===S.pl.length-1){$('pAdd')&&$('pAdd').click()}else{const n=document.querySelector(`[data-pn="${i+1}"]`);n&&n.focus()}}},true);
+document.addEventListener('change',e=>{const x=e.target;if(x.dataset&&x.dataset.i!==undefined&&x.tagName==='INPUT'&&S.G.phase==='setup'){const n=x.value.trim();if(n&&!/^Equip \d+$/.test(n))say(`Benvinguts, ${n}! `+rnd(['Quin nom més xulo!','Ja tremolen els rivals!','Aquests venen a guanyar!','Ui, quin nivell!']))}});
+document.addEventListener('input',e=>{const x=e.target;if(x.dataset&&x.dataset.w){const kd=x.dataset.w,W=S.cfg[kd];W[x.dataset.k]=+x.value;const tot=Object.values(W).reduce((s,v)=>s+(+v||0),0)||1;Object.keys(W).forEach(k=>{const el=document.querySelector(`[data-pk="${kd}${k}"]`);if(el)el.textContent=Math.round((+W[k]||0)/tot*100)+'%'});return}if(x.dataset&&x.dataset.pn!==undefined){S.pl[+x.dataset.pn].n=x.value;savePl();return}if(x.dataset&&x.dataset.pa!==undefined){S.pl[+x.dataset.pa].a=x.value.replace(/\D/g,'').slice(0,3);savePl();return}if(e.target.dataset.i!==undefined&&e.target.tagName==='INPUT'){S.teams[+e.target.dataset.i].n=e.target.value;save();snap()}});
+function start(d){if(d&&d.teams&&d.G){S=Object.assign(S,d);if(S.G.phase!=='setup'&&!S.G.v2){S.G={phase:'setup'};S.teams.forEach(t=>t.p=0)}}else{try{const x=JSON.parse(localStorage.getItem('cantala_state2'));if(x&&x.S&&Array.isArray(x.S.teams)&&x.S.teams.length){S.teams=x.S.teams.map(t=>({n:String(t.n||'Equip'),p:0}))}}catch(e){}}
+ if(S.G&&S.G.phase!=='setup'){const G=S.G;if(G.land!=null&&!(G.land<NS))G.land=null;if(G.g>=GAMES.length)G.g=-1;if(!G.c)G.c={};if(!G.o)G.o={}}
+ all();if(typeof resumed!=='undefined'||(d&&d.G&&d.G.phase!=='setup'&&d.view==='joc'))setTimeout(()=>{try{const t=document.getElementById('gShow')||document.getElementById('stage');t.scrollIntoView({block:t.id==='gShow'?'center':'start'})}catch(e){}},150)}
+addEventListener('pagehide',snap);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.G&&(S.G.g===1||S.G.g===4)&&S.G.phase==='play'){stage()}if(!document.hidden&&S.G&&S.G.g===0&&S.G.shown&&!S.G.done){stage();setTimeout(()=>{try{document.querySelector('.sol')?.scrollIntoView({block:'center'})}catch(e){}},100)}if(!document.hidden&&S.G&&S.G.g===3&&S.G.heard&&!S.G.shown){stage();setTimeout(()=>{try{document.getElementById('gShow')?.scrollIntoView({block:'center'})}catch(e){}},100)}});
+window.addEventListener('error',()=>{try{if(window.__errFix)return;window.__errFix=1;localStorage.removeItem('cantala_state2');S.G={phase:'setup'};S.teams.forEach(t=>t.p=0);teams();nav();stage()}catch(e){}finally{setTimeout(()=>window.__errFix=0,2000)}});
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+
+}
+</script>
+</body>
+</html>

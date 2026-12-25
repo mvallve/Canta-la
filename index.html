@@ -1030,5 +1030,146 @@ window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.ho
 
 }
 </script>
+
+<style>
+#sppill{position:fixed;right:2.5vw;top:1.6vh;z-index:40;font:700 15px Archivo,sans-serif;padding:8px 16px;border-radius:999px;background:#1a1210;color:#fbf3e4;border:2px solid #1f9d55;min-height:0;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+#sppill.ok{background:#1f9d55;color:#fff}
+#sppill.ok,#sppill.wait,body:not(.supl) #sppill{display:none!important}
+body.spok a[data-tmus]{display:none!important}#sppill.wait{opacity:.8}
+</style>
+<script>
+{
+const CID='6a0184398fd54156854609c3edbb532e';
+const RED=location.hostname.endsWith('github.io')?'https://mvallve.github.io/Canta-la/pc/':location.origin+location.pathname;
+const SC='streaming user-read-email user-read-private user-modify-playback-state user-read-playback-state';
+const LS={get:k=>{try{return JSON.parse(localStorage.getItem('sp_'+k))}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem('sp_'+k,JSON.stringify(v))}catch(e){}},del:k=>{try{localStorage.removeItem('sp_'+k)}catch(e){}}};
+const pill=document.createElement('button');pill.id='sppill';pill.type='button';document.body.appendChild(pill);
+let tok=LS.get('tok'),dev=null,player=null,ask=false;const T_SP=Date.now();
+// Al mòbil la música sona a l'app de Spotify del mòbil (Spotify Connect): el joc la controla a distància
+const MOB=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);let CONN=false,noVol=false,volT=null;
+const toSp=h=>{h=String(h||'');let m=h.match(/^https:\/\/open\.spotify\.com\/track\/([A-Za-z0-9]+)/);if(m)return'spotify:track:'+m[1];m=h.match(/^https:\/\/open\.spotify\.com\/search\/(.+)$/);if(m)return'spotify:search:'+m[1];return h};
+const render=()=>{document.body.classList.toggle('spok',!!dev);if(!CID){pill.style.display='none';return}
+  if(!tok){pill.textContent='🎵 Connecta Spotify';pill.className=''}
+  else if(dev){pill.textContent=ask?'Desconnectar Spotify?':'🎵 Spotify connectat';pill.className='ok'}
+  else if(Date.now()-T_SP>8000){pill.textContent='🎵 Torna a connectar Spotify';pill.className=''}else{pill.textContent='🎵 Connectant Spotify…';pill.className='wait';setTimeout(render,1000)}};
+const note=html=>{const t=document.getElementById('sptoast');if(!t)return;t.innerHTML=`<span>${html}</span><button type="button" aria-label="Tancar">×</button>`;t.classList.add('on');t.querySelector('button').onclick=()=>{t.classList.remove('on');t.innerHTML=''};setTimeout(()=>{t.classList.remove('on')},15000)};
+const b64u=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+async function login(){const v=b64u(crypto.getRandomValues(new Uint8Array(48)));LS.set('ver',v);if(!/\/pc\/?$/.test(location.pathname))LS.set('ret',location.pathname);else LS.del('ret');
+  const ch=b64u(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)));
+  location.href='https://accounts.spotify.com/authorize?'+new URLSearchParams({response_type:'code',client_id:CID,scope:SC,redirect_uri:RED,code_challenge_method:'S256',code_challenge:ch})}
+async function tokenReq(body){const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(body)});
+  if(!r.ok)throw new Error('token '+r.status);const j=await r.json();tok={a:j.access_token,r:j.refresh_token||(tok&&tok.r),e:Date.now()+(j.expires_in-60)*1000};LS.set('tok',tok);return tok}
+async function access(){if(!tok)return null;if(Date.now()>tok.e){try{await tokenReq({grant_type:'refresh_token',refresh_token:tok.r,client_id:CID})}catch(e){tok=null;LS.del('tok');dev=null;window.__spOK=false;render();return null}}return tok.a}
+async function api(path,opt={}){const a=await access();if(!a)throw new Error('no token');
+  const r=await fetch('https://api.spotify.com/v1'+path,{...opt,headers:{Authorization:'Bearer '+a,'Content-Type':'application/json'}});
+  if(!r.ok)throw new Error('api '+r.status);return r.status===204?null:r.json().catch(()=>null)}
+async function handleCode(){const q=new URLSearchParams(location.search),c=q.get('code'),err=q.get('error');if(!c&&!err)return;
+  history.replaceState(null,'',location.pathname+location.hash);
+  if(err){note("No s'ha connectat Spotify.");return}
+  try{await tokenReq({grant_type:'authorization_code',code:c,redirect_uri:RED,client_id:CID,code_verifier:LS.get('ver')})}catch(e){note("No s'ha pogut connectar Spotify. Torneu-ho a provar.")}
+  const ret=LS.get('ret');if(ret&&ret!==location.pathname){LS.del('ret');location.replace(ret);await new Promise(()=>{})}}
+// Mode mòbil: busca l'app de Spotify oberta (aquest mòbil, un altaveu o la tele) i la fa servir
+async function connInit(){CONN=true;let warned=false;const find=async()=>{try{const j=await api('/me/player/devices');const D=(j&&j.devices)||[];const d=D.find(x=>x.is_active)||D.find(x=>x.type==='Smartphone')||D[0];
+    if(d){dev=d.id;window.__spOK=true;render();return}}catch(e){if(!tok)return}
+    if(!warned){warned=true;note('Obriu l\'app de Spotify al mòbil i poseu-hi qualsevol cançó un moment; després torneu al joc.')}setTimeout(find,3000)};find()}
+function loadSDK(){if(player||!tok)return;if(MOB){if(!CONN)connInit();return}
+  window.onSpotifyWebPlaybackSDKReady=()=>{player=new Spotify.Player({name:'Reus, París, Londres (joc)',volume:VOL_HI,getOAuthToken:cb=>{access().then(a=>a&&cb(a))}});
+    player.addListener('ready',({device_id})=>{dev=device_id;window.__spOK=true;render()});
+    player.addListener('not_ready',()=>{dev=null;window.__spOK=false;render()});
+    player.addListener('authentication_error',()=>{tok=null;LS.del('tok');dev=null;window.__spOK=false;render();note('Torneu a connectar Spotify.')});
+    player.addListener('account_error',()=>{note('Per fer sonar la música dins del joc cal Spotify Premium.')});
+    player.addListener('initialization_error',()=>{note('Aquest navegador no pot fer sonar Spotify dins del joc. Feu servir Chrome o Edge.')});
+    player.connect()};
+  const sc=document.createElement('script');sc.src='https://sdk.scdn.co/spotify-player.js';document.head.appendChild(sc)}
+// Volum: alt mentre sona la cançó; més baix després del resultat; molt baix mentre parla la veu
+let VOL_HI=0.7,VOL_LO=0.7,VOL_DUCK=0.2;try{const v=+localStorage.getItem('rpl_mvol');if(v>=0.1&&v<=1){VOL_HI=v;VOL_DUCK=v/4}}catch(e){}
+document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(document.activeElement?.tagName||''))return;if(e.key!=='+'&&e.key!=='-')return;VOL_HI=Math.round(Math.min(1,Math.max(0.1,VOL_HI+(e.key==='+'?0.1:-0.1)))*10)/10;VOL_DUCK=VOL_HI/4;try{localStorage.setItem('rpl_mvol',VOL_HI)}catch(_){}if(!ducked){volBase=norm();ramp(volBase)}
+  const t=document.getElementById('sptoast');if(t){t.textContent='🎵 Volum de la música: '+Math.round(VOL_HI*100)+'%';t.classList.add('on');clearTimeout(window.__vt);window.__vt=setTimeout(()=>t.classList.remove('on'),1500)}});let volBase=VOL_HI,volNow=VOL_HI,volTm=null,ducked=false;
+function setV(v){if(player){try{player.setVolume(Math.max(0.01,v))}catch(e){}return}if(!CONN||noVol||!dev)return;clearTimeout(volT);volT=setTimeout(()=>{fetchVol(Math.round(Math.max(1,v*100)))},180)}
+async function fetchVol(p){try{const a=await access();const r=await fetch('https://api.spotify.com/v1/me/player/volume?'+new URLSearchParams({volume_percent:p,device_id:dev}),{method:'PUT',headers:{Authorization:'Bearer '+a}});if(r.status===403)noVol=true}catch(e){}}
+function ramp(to){clearInterval(volTm);if(CONN){volNow=to;setV(to);return}const from=volNow,n=to>from?12:5;let k=0;const st=()=>{k++;volNow=from+(to-from)*k/n;setV(volNow);if(k>=n)clearInterval(volTm)};st();volTm=setInterval(st,50)}
+let LEVEL=null;const norm=()=>LEVEL!=null?Math.min(LEVEL,VOL_HI):VOL_HI;
+window.__setLevel=lv=>{if(lv===LEVEL)return;LEVEL=lv;volBase=norm();if((player||CONN)&&!ducked)ramp(volBase)};
+window.__duck=on=>{if(!player&&!CONN)return;ducked=on;ramp(on?Math.min(VOL_DUCK,norm()):(volBase=norm()))};
+window.__musicLow=()=>{};window.__isDucked=()=>ducked;
+window.__spIntro=async hs=>{spAct=true;try{player&&player.activateElement&&await player.activateElement()}catch(e){}const uris=[].concat(hs).map(toSp).filter(h=>h&&h.startsWith('spotify:track:'));if(!uris.length)return;volBase=norm();ducked=!!(window.__talking&&window.__talking());ramp(ducked?VOL_DUCK:volBase);
+  try{await api('/me/player/play?device_id='+encodeURIComponent(dev),{method:'PUT',body:JSON.stringify({uris})})}catch(e){}};
+window.__musicMid=()=>{};
+window.__spIntroEnd=()=>{volBase=VOL_HI;ducked=false;clearInterval(volTm);const from=volNow;let k=0;volTm=setInterval(()=>{k++;volNow=from*(1-k/12);if(!CONN)setV(volNow);if(k>=12){clearInterval(volTm);pause().then(()=>{volNow=VOL_HI;setV(VOL_HI)})}},80)};
+const UC={};async function resolveUri(h){h=toSp(h);if(h.startsWith('spotify:track:'))return h;if(UC[h])return UC[h];
+  if(h.startsWith('spotify:search:')){const j=await api('/search?'+new URLSearchParams({q:decodeURIComponent(h.slice(15)),type:'track',limit:'1'}));const u=j&&j.tracks&&j.tracks.items&&j.tracks.items[0]&&j.tracks.items[0].uri;if(u)UC[h]=u;return u}return null}
+let curH='';async function play(h,force){h=toSp(h);if(h===curH&&spAct&&!force)return;curH=h;spAct=true;try{player&&player.activateElement&&await player.activateElement()}catch(e){}volBase=norm();ducked=!!(window.__talking&&window.__talking());ramp(ducked?VOL_DUCK:volBase);
+  const uri=await resolveUri(h);
+  if(!uri)throw new Error('no uri');
+  try{await api('/me/player/play?device_id='+encodeURIComponent(dev),{method:'PUT',body:JSON.stringify({uris:[uri]})})}
+  catch(e){if(!CONN)throw e;try{const j=await api('/me/player/devices');const D=(j&&j.devices)||[];const d=D.find(x=>x.is_active)||D.find(x=>x.type==='Smartphone')||D[0];if(!d)throw e;dev=d.id;await api('/me/player/play?device_id='+encodeURIComponent(dev),{method:'PUT',body:JSON.stringify({uris:[uri]})})}catch(e2){note('Obriu l\'app de Spotify al mòbil i torneu al joc.');throw e2}}}
+let spAct=false;window.__spActive=()=>spAct&&!!window.__spOK;
+async function pause(){spAct=false;curH='';try{await api('/me/player/pause?device_id='+encodeURIComponent(dev),{method:'PUT'})}catch(e){}}
+pill.addEventListener('click',()=>{try{player&&player.activateElement&&player.activateElement()}catch(e){}
+  if(!tok||!dev){LS.del('tok');tok=null;login();return}
+  if(dev){if(ask){try{player.disconnect()}catch(e){}tok=null;LS.del('tok');dev=null;player=null;window.__spOK=false;ask=false;render()}else{ask=true;render();setTimeout(()=>{ask=false;render()},4000)}}});
+document.addEventListener('click',e=>{if(!window.__spOK)return;
+  const a=e.target.closest&&e.target.closest('a[href^="spotify:"],a[href^="https://open.spotify.com/"]');if(!a)return;
+  e.preventDefault(); // no surt del joc; la resta del joc continua (marca la resposta, etc.)
+  const h=a.getAttribute('href');
+  if(a.hasAttribute('data-draw')){pause();return}
+  play(h).catch(()=>note(`No s'ha pogut posar la cançó. <a href="${h}">Obre-la a l'app</a>`));
+},true);
+// En girar la ruleta, la música s'atura
+// La música continua mentre gira la ruleta; s'atura quan l'agulla cau en un joc
+window.__spPause=()=>{if(window.__spOK)pause()};window.__spPos=async()=>{try{if(CONN){const j=await api('/me/player');if(!j||!j.item)return null;return{pos:j.progress_ms,paused:!j.is_playing,name:j.item.name}}const st=player&&await player.getCurrentState();if(!st)return null;const tr=st.track_window&&st.track_window.current_track;return{pos:st.position,paused:st.paused,name:tr?tr.name:''}}catch(e){return null}};window.__spLogin=()=>{try{LS.del('tok')}catch(e){}tok=null;login()};window.__spHasTok=()=>!!tok;window.__spActivate=()=>{try{player&&player.activateElement&&player.activateElement()}catch(e){}};window.__spPlayH=h=>{if(window.__spOK)play(h).catch(()=>{})};
+// Trivial: si la pregunta parla d'un grup o d'una cançó, la música comença sola
+window.__karaSP=true; // amb Spotify connectat, el karaoke sona per Spotify (sense anuncis)
+let lastAuto=null,karaSeen=false,lastKar=null;
+new MutationObserver(()=>{const k=!!document.querySelector('#stage .kara iframe');if(k&&!karaSeen&&window.__spOK)pause();karaSeen=k;
+  const au=document.querySelector('#stage a[data-auto]');if(au&&window.__spOK)play(au.getAttribute('href')).catch(()=>{});
+  const ka=document.querySelector('#stage a[data-karsp]');if(!ka)lastKar=null;else if(window.__spOK&&ka.getAttribute('href')!==lastKar){lastKar=ka.getAttribute('href');const hk=lastKar;
+    if(ka.hasAttribute('data-tw')){resolveUri(hk).catch(()=>{});const t0=Date.now(),still=()=>{const x=document.querySelector('#stage a[data-karsp]');return x&&x.getAttribute('href')===hk};
+      // Duel: primer s'acaba de llegir el repte i després comença la cançó
+      const w=()=>{if(!still())return;const tk=window.__talking&&window.__talking();if((Date.now()-t0<1500||tk)&&Date.now()-t0<40000){setTimeout(w,80);return}try{window.__duelGo&&window.__duelGo()}catch(e){}play(hk,true).catch(()=>{})};setTimeout(w,80)}
+    else play(hk,true).catch(()=>{})}
+  const a=document.querySelector('#stage a[data-tmus]'),q=document.querySelector('#stage .q3');
+  if(!a||!q){lastAuto=null;return}
+  const key=q.textContent+'|'+a.getAttribute('href');if(key===lastAuto)return;lastAuto=key;
+  if(window.__spOK)play(a.getAttribute('href')).catch(()=>{});
+}).observe(document.getElementById('stage'),{childList:true,subtree:true});
+(async()=>{render();if(!CID)return;await handleCode();render();if(tok)loadSDK()})();
+}
+</script>
+
+<style>.hero{display:none!important}
+#launch{position:fixed;inset:0;z-index:300;background:#140c0a;background-image:radial-gradient(circle at 50% 45%,rgba(213,43,30,.4),transparent 65%);color:#fbf3e4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.5vh;text-align:center;cursor:pointer;user-select:none}
+#launch .lst{position:absolute;left:0;right:0;top:0;height:3vh;min-height:14px;background:repeating-linear-gradient(90deg,#f6c400 0 4vw,#d52b1e 4vw 8vw)}
+#launch .lr{font-family:"Archivo Black",sans-serif;font-size:clamp(70px,13vw,200px);line-height:.85;color:#f6c400;letter-spacing:-.03em;text-shadow:0 6px 0 #d52b1e}
+#launch .lrow{display:flex;align-items:center;gap:clamp(16px,4vw,60px)}#launch .lrow span{font-family:"Archivo Black",sans-serif;font-size:clamp(28px,4.5vw,64px)}
+#launch .ld{position:relative;width:clamp(170px,24vw,340px);aspect-ratio:1;border:0;background:none;padding:0;cursor:pointer;border-radius:50%;transition:transform .15s}#launch .ld:hover{transform:scale(1.04)}
+#launch .ld .dsvg{width:100%;height:100%;animation:dspin 4s linear infinite}#launch .ld .hat{position:absolute;width:50%;left:-8%;top:-12%;transform:rotate(-22deg)}
+#launch .lgo{font:900 clamp(28px,3.4vw,50px) "Archivo Black",sans-serif;background:#f6c400;color:#1a1210;border:4px solid #1a1210;border-radius:999px;padding:.35em 1.4em;box-shadow:6px 6px 0 #d52b1e;cursor:pointer;animation:lpulse 1.4s ease-in-out infinite}
+@keyframes lpulse{50%{transform:scale(1.06)}}@media(max-width:640px){#launch .ld{width:36vw}#launch .lrow{gap:4vw}#launch .lrow span{font-size:8.5vw}#launch .lr{font-size:27vw}}#launch .lcon{font:800 clamp(18px,1.6vw,24px) Archivo,sans-serif;background:#1db954;color:#fff;border:3px solid #1a1210;border-radius:999px;padding:.5em 1.3em;cursor:pointer;box-shadow:4px 4px 0 #0e6b30}#launch .lver{position:absolute;right:2vw;bottom:2vh;font:600 13px Archivo,sans-serif;color:#8c7d70}#launch .lsp{font:700 16px Archivo,sans-serif;color:#e9dcc4;min-height:1.2em}
+@media (display-mode: window-controls-overlay){body{padding-top:env(titlebar-area-height,0px)}body.xmbody::before{top:env(titlebar-area-height,0px)}body.xmbody .big .xcorner{top:calc(env(titlebar-area-height,0px) + 24px)!important}}</style>
+<script>
+{
+// En obrir l'app: pantalla d'entrada amb el disc i «Comença». En prémer-lo: pantalla completa i presentació.
+try{if(matchMedia('(display-mode: standalone),(display-mode: window-controls-overlay),(display-mode: minimal-ui)').matches){window.moveTo(screen.availLeft||0,screen.availTop||0);window.resizeTo(screen.availWidth,screen.availHeight)}}catch(e){}
+const fs=()=>{if(document.fullscreenElement)return;try{const p=document.documentElement.requestFullscreen({navigationUI:'hide'});p&&p.catch&&p.catch(()=>{})}catch(e){}};
+const L=document.createElement('div');L.id='launch';L.setAttribute('role','dialog');L.setAttribute('aria-label','Comença el joc');
+L.innerHTML='<div class="lst"></div><div class="lr">Reus</div><div class="lrow"><span>París</span><button class="ld" type="button" aria-label="Comença">'+(window.__DISC||'')+'</button><span>Londres</span></div><button class="lgo" type="button">▶ Comença</button><div class="lsp"></div><button class="lcon" type="button" hidden>🎵 Connecta Spotify</button><div class="lver">versió 25/12 10:35</div>';
+document.body.appendChild(L);
+let hasTok=false;try{hasTok=!!localStorage.getItem('sp_tok')}catch(e){}
+const sp=L.querySelector('.lsp'),con=L.querySelector('.lcon'),tl=Date.now();
+const upd=()=>{if(!L.isConnected)return;const ok=!!window.__spOK,ht=window.__spHasTok?window.__spHasTok():hasTok,waitLong=Date.now()-tl>6000;
+  sp.textContent=!ok&&ht&&!waitLong?'Connectant Spotify…':(!ok&&ht&&waitLong?'Spotify no respon: torneu-lo a connectar':'');
+  con.hidden=ok||(ht&&!waitLong);con.textContent=ht?'🎵 Torna a connectar Spotify':'🎵 Connecta Spotify';if(!ok)setTimeout(upd,400)};upd();
+con.addEventListener('click',e=>{e.stopPropagation();if(window.__spLogin)window.__spLogin()});
+let going=false;const start=()=>{if(!L.isConnected||going)return;going=true;fs();try{window.AC&&window.AC.resume&&window.AC.resume()}catch(e){}try{window.__spActivate&&window.__spActivate()}catch(e){}
+  // Si Spotify s'està connectant, s'espera (fins a 8 s) perquè la presentació soni amb «Reus»
+  const t0=Date.now(),go=()=>{if((window.__spHasTok?window.__spHasTok():hasTok)&&!window.__spOK&&Date.now()-t0<8000&&Date.now()-tl<9000){L.querySelector('.lgo').textContent='Un moment…';setTimeout(go,250);return}L.remove();const b=document.getElementById('heroGo');if(b)b.click()};go()};
+L.addEventListener('click',start);
+// Si Edge té permès la pantalla completa automàtica per a aquest lloc, comença sol sense prémer res
+try{const p=document.documentElement.requestFullscreen({navigationUI:'hide'});p&&p.then&&p.then(()=>setTimeout(start,300)).catch(()=>{})}catch(e){}addEventListener('keydown',e=>{if(L.isConnected&&(e.key===' '||e.key==='Enter')){e.preventDefault();e.stopPropagation();start()}},true);
+// Si mai se surt de la pantalla completa, la primera tecla la torna a posar
+addEventListener('keydown',e=>{if(!L.isConnected&&e.key!=='Escape'&&e.key!=='F11')fs()},true);
+}
+</script>
 </body>
 </html>
