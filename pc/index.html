@@ -152,6 +152,12 @@ body.xmbody .how li{background:#fbf3e4;color:#1a1210;border-color:#f6c400}body.x
 @keyframes clapS{0%,35%,70%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1)}}
 .clapi{animation:clapb .5s ease-in-out infinite}@keyframes clapb{50%{transform:translateY(-.12em) scale(1.08)}}
 @media (prefers-reduced-motion:reduce){.clap2 i,.clapi{animation:none}}
+.difrow{display:flex;justify-content:center;gap:clamp(10px,2vw,22px);flex-wrap:wrap;margin:10px 0 22px}
+.difb{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:clamp(130px,14vw,190px);padding:12px 16px;border-radius:999px;background:transparent;color:#fbf3e4;border:3px solid #fbf3e4;cursor:pointer}
+.difb span{font-size:26px}.difb b{font-family:"Archivo Black",sans-serif;font-size:20px}.difb small{font-size:13px;opacity:.85}
+.difb.on{background:#f6c400;color:#1a1210;border-color:#1a1210;box-shadow:5px 5px 0 #d52b1e}
+.big.xm .difb{background:transparent!important;color:#fbf3e4!important;border:3px solid #fbf3e4!important;box-shadow:none!important}
+.big.xm .difb.on{background:#f6c400!important;color:#1a1210!important;border-color:#1a1210!important;box-shadow:5px 5px 0 #d52b1e!important;transform:scale(1.06)}
 </style>
 
 <style id="pc">
@@ -679,11 +685,13 @@ const lastPlayed=(id,o)=>{let P=[];try{P=JSON.parse(localStorage.getItem('rpl_pl
   const B={pu:[],pp:[],nu:[],np:[]};o.forEach(i=>{const r=rk.get(String(ttlOf(id,L[i])||'').toLowerCase());(pri(i)?(r==null?B.pu:B.pp):(r==null?B.nu:B.np)).push([i,r])});
   const byR=x=>x.sort((a,b)=>a[1]-b[1]);return mixPri([...B.pu,...byR(B.pp)].map(x=>x[0]),[...B.nu,...byR(B.np)].map(x=>x[0]))};
 // Barreja de prioritàries i noves segons la partida del dia: 1a partida 4+1, 2a partida 2+1, a partir de la 3a 1+1
-function mixPri(P,N){const k=GAMENO<=1?4:GAMENO===2?2:1,out=[];let i=0,j=0;while(i<P.length||j<N.length){for(let q=0;q<k&&i<P.length;q++)out.push(P[i++]);if(j<N.length)out.push(N[j++]);if(i>=P.length)while(j<N.length)out.push(N[j++])}return out}
+const DIFS=[['p','Principiant','🌱','Les més conegudes'],['n','Normal','🎵','Conegudes i alguna sorpresa'],['e','Expert','🔥','Més difícils']];
+// Nivell: principiant 4 prioritàries + 1 nova; normal 2 + 1; expert 1 + 2
+function mixPri(P,N){const d=(S.cfg&&S.cfg.dif)||'n',kp=d==='p'?4:d==='e'?1:2,kn=d==='e'?2:1,out=[];let i=0,j=0;while(i<P.length||j<N.length){for(let q=0;q<kp&&i<P.length;q++)out.push(P[i++]);for(let q=0;q<kn&&j<N.length;q++)out.push(N[j++]);if(i>=P.length)while(j<N.length)out.push(N[j++]);if(j>=N.length)while(i<P.length)out.push(P[i++])}return out}
 const pshuf=(id,n)=>lastPlayed(id,pshuf0(id,n));
 const pshuf0=(id,n)=>{const mm=POOL&&POOL.meta&&POOL.meta[id];if(mm&&mm.length===n)return wOrder(mm,POOL.cfg);const k=POOL&&POOL.np&&POOL.np[id];if(!k||k>=n)return shuf(n);return[...shuf(k),...shuf(n-k).map(x=>x+k)]};
 const shuf=n=>{const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-let S={view:'com',teams:[{n:'Reus',p:0}],G:{phase:'setup'},su:'pl',pl:[{n:'',a:''},{n:'',a:''}],cfg:{era:'X',lang:'X'}};
+let S={view:'com',teams:[{n:'Reus',p:0}],G:{phase:'setup'},su:'pl',pl:[{n:'',a:''},{n:'',a:''}],cfg:{era:'X',lang:'X',dif:(()=>{try{return localStorage.getItem('rpl_dif')||'n'}catch(e){return'n'}})()}};
 try{const x=JSON.parse(localStorage.getItem('rpl_players'));if(Array.isArray(x)&&x.length)S.pl=x.map(p=>({n:String(p.n||''),a:p.a||''}))}catch(e){}
 const TNAMES=['Reus','París','Londres','Nova York','Roma','Tòquio'];
 const savePl=()=>{try{localStorage.setItem('rpl_players',JSON.stringify(S.pl))}catch(e){}};
@@ -798,7 +806,7 @@ function readScreen(){const G=S.G;if(document.getElementById('intro'))return;
       else if(su==='eramix')t='Tot barrejat! Moveu les barres per triar si voleu més cançons dels setanta i vuitanta, dels noranta i dos mil, o d\'ara.';
       else if(su==='langmix')t='Un mix! Moveu les barres per triar quanta música catalana, espanyola i internacional voleu.';
       else if(su==='lang')t='I quina música? Catalana, espanyola, internacional, o un mix de tot?';
-      else t='A quants punts voleu jugar? Deu, vint, trenta… o cinquanta, només per als valents!'}
+      else t='Trieu el nivell: principiant, normal o expert. I a quants punts voleu jugar? Deu, vint, trenta… o cinquanta, només per als valents!'}
     else{const o=G.ord.map(i=>S.teams[i]?.n||'');k='ord'+o.join('|')+G.target;t=`Fem fins als ${G.target} punts! `+(o.length>1?`L'atzar ha parlat: comença ${o[0]}, després ${andL(o.slice(1))}. Que guanyi el millor!`:`Endavant, ${o[0]}! Que comenci l'espectacle!`)}
     if(k!==lastRead){lastRead=k;setTimeout(()=>say(t),300)}return}
   if(G&&G.phase==='end'){const w=S.teams[G.winner??0],k='END'+G.v+w.n;if(lastRead!==k){lastRead=k;const mm=(w.m||[]).map(m=>m.n);setTimeout(()=>{say(`Felicitats, ${w.n}! ${mm.length?'Felicitats, '+andL(mm)+'! ':''}${rnd(['Molt bé, ho heu aconseguit! Sou els millors!','Quina partida! Sou uns cracks de la música!','Ho heu clavat! Sou els reis i les reines de la cançó!'])}`);if(window.__spPlayH){const h=(yt(sq('Reus',"Whiskyn's")).match(/href="([^"]*)"/)||[])[1];h&&window.__spPlayH(h)}},1200)}return}
@@ -967,7 +975,7 @@ const mixUI=(kind)=>{const isL=kind==='wl',L=isL?LANGS.slice(0,3):ERAS.slice(0,3
   if(su==='lang')return`<div class="big xm"><div class="pstripe"></div>${XHEAD()}<div class="ch">Quina música?</div><div class="choice">${LANGS.map(([k,i,t,d])=>`<button data-lang="${k}"><span class="ci">${i}</span>${t}<small>${d}</small></button>`).join('')}</div><div class="acts">${back(S.cfg.era==='X'?'eramix':'era')}</div></div>`;
   const n=S.teams.length,est=p=>{const m=p*2;return m<60?`≈ ${m} min`:`≈ ${String(Math.round(m/30)/2).replace('.',',')} h`},cf=S.cfg||{},pc=(W,L)=>{const tot=L.reduce((s,x)=>s+(+W[x[0]]||0),0)||1;return L.filter(x=>+W[x[0]]>0).map(x=>x[2].toLowerCase().replace('anys ','')+' '+Math.round(W[x[0]]/tot*100)+'%').join(', ')},en=cf.era==='X'?'èpoques: '+pc(cf.we||WE0,ERAS.slice(0,3)):(ERAS.find(x=>x[0]===cf.era)||ERAS[3])[2],ln=cf.lang==='X'?'mix ('+pc(cf.wl||WL0,LANGS.slice(0,3))+')':(LANGS.find(x=>x[0]===cf.lang)||LANGS[3])[2];
   const PT=[[10,20,'20 min'],[20,40,'40 min'],[30,60,'1 hora'],[50,100,'1 h 40 min']],clk=m=>{const f=Math.min(1,m/60),a=f*2*Math.PI,x=50+40*Math.sin(a),y=50-40*Math.cos(a);return`<svg viewBox="0 0 100 100" aria-hidden="true" class="clk"><circle cx="50" cy="50" r="46" fill="#fbf3e4" stroke="#1a1210" stroke-width="4"></circle>${f>=1?'<circle cx="50" cy="50" r="40" fill="#d52b1e"></circle>':`<path d="M50 50 L50 10 A40 40 0 ${f>.5?1:0} 1 ${x.toFixed(1)} ${y.toFixed(1)} Z" fill="#d52b1e"></path>`}${[0,1,2,3,4,5,6,7,8,9,10,11].map(k=>`<circle cx="${(50+40*Math.sin(k*Math.PI/6)).toFixed(1)}" cy="${(50-40*Math.cos(k*Math.PI/6)).toFixed(1)}" r="2.6" fill="#1a1210"></circle>`).join('')}<circle cx="50" cy="50" r="5" fill="#1a1210"></circle></svg>`};
-  return`<div class="big ptsbox xm"><div class="pstripe"></div>${XHEAD()}<div class="ch">A quants punts voleu jugar?</div><div class="ptgrid">${PT.map(([v,m,t])=>`<button class="ptb" data-n="${v}">${clk(m)}<b>${v} punts</b><small>${v===50?'Per als valents · ':''}≈ ${t}</small></button>`).join('')}</div><div class="acts">${back(S.cfg.lang==='X'?'langmix':'lang')}</div></div>`}
+  return`<div class="big ptsbox xm"><div class="pstripe"></div>${XHEAD()}<div class="ch">Quin nivell?</div><div class="difrow">${DIFS.map(([k,n,e,d])=>`<button class="difb${(S.cfg.dif||'n')===k?' on':''}" data-dif="${k}" aria-pressed="${(S.cfg.dif||'n')===k}"><span>${e}</span><b>${n}</b><small>${d}</small></button>`).join('')}</div><div class="ch">A quants punts voleu jugar?</div><div class="ptgrid">${PT.map(([v,m,t])=>`<button class="ptb" data-n="${v}">${clk(m)}<b>${v} punts</b><small>${v===50?'Per als valents · ':''}≈ ${t}</small></button>`).join('')}</div><div class="acts">${back(S.cfg.lang==='X'?'langmix':'lang')}</div></div>`}
  if(G.phase==='order')return`<div class="big xm"><div class="pstripe"></div>${XHEAD()}<div class="ch">Sorteig de l'ordre de joc</div><p class="sub">L'atzar ha decidit qui comença. Aquest ordre es manté a totes les rondes.</p><ol class="rank ord">${G.ord.map(i=>`<li><span>${TN(i)}</span></li>`).join('')}</ol><div class="acts"><button id="gGo">Començar: juga ${TN(G.ord[0])}</button><button id="gReorder" class="ghost">Tornar a sortejar</button></div></div>`;
  if(G.phase==='roundEnd')return`<div class="big xm"><div class="pstripe"></div>${XHEAD()}<div class="ch">Fi de la ronda ${G.r+1}</div><p class="sub">Així va la classificació:</p>${rankList()}<button id="gRound">Començar la ronda ${G.r+2}</button></div>`;
  if(G.phase==='tie'){const mx=S.teams[G.players[0]].p;return`<div class="big xm"><div class="pstripe"></div>${XHEAD()}<div class="ch">Empat a ${mx} punts!</div><p class="sub">Desempat entre ${G.players.map(TN).join(' i ')}. Cada equip torna a girar l'agulla un cop, i si continua l'empat, una altra volta fins que guanyi algú.</p>${rankList()}<button id="gTie">Començar el desempat</button></div>`}
@@ -1026,6 +1034,7 @@ else if(b.id==='pAdd'){if(S.pl.length<24){S.pl.push({n:'',a:''});savePl();stage(
 else if(b.dataset.px!==undefined){S.pl.splice(+b.dataset.px,1);if(!S.pl.length)S.pl.push({n:'',a:''});savePl();stage()}
 else if(b.id==='pDone'){const ok=S.pl.filter(p=>p.n.trim());if(ok.length<2){const m=$('pMsg');if(m)m.textContent='Cal posar com a mínim dos concursants amb nom.';say('Necessito com a mínim dos concursants!');return}S.pl=S.pl.filter(p=>p.n.trim());savePl();makeTeams();S.su='eq';teams();stage()}
 else if(b.dataset.nt){makeTeams(+b.dataset.nt);teams();stage()}
+else if(b.dataset.dif){S.cfg.dif=b.dataset.dif;try{localStorage.setItem('rpl_dif',b.dataset.dif)}catch(e){}stage()}
 else if(b.id==='gQuit'){quitGame()}else if(b.id==='howBtn'){S.fromEq=true;S.view='com';nav();stage();scrollTo(0,0)}else if(b.id==='howBack'){S.fromEq=false;S.view='joc';nav();stage();scrollTo(0,0)}else if(b.id==='tMix'){makeTeams(S.teams.length);lastRead='';teams();stage()}
 else if(b.dataset.su){S.su=b.dataset.su;teams();stage()}
 else if(b.dataset.era){S.cfg.era=b.dataset.era;S.su=b.dataset.era==='X'?'eramix':'lang';stage()}
@@ -1283,7 +1292,7 @@ new MutationObserver(()=>{const k=!!document.querySelector('#stage .kara iframe'
 try{if(matchMedia('(display-mode: standalone),(display-mode: window-controls-overlay),(display-mode: minimal-ui)').matches){window.moveTo(screen.availLeft||0,screen.availTop||0);window.resizeTo(screen.availWidth,screen.availHeight)}}catch(e){}
 const fs=()=>{if(document.fullscreenElement)return;try{const p=document.documentElement.requestFullscreen({navigationUI:'hide'});p&&p.catch&&p.catch(()=>{})}catch(e){}};
 const L=document.createElement('div');L.id='launch';L.setAttribute('role','dialog');L.setAttribute('aria-label','Comença el joc');
-L.innerHTML='<div class="lst"></div><div class="lr">Reus</div><div class="lrow"><span>París</span><button class="ld" type="button" aria-label="Comença">'+(window.__DISC||'')+'</button><span>Londres</span></div><button class="lgo" type="button">▶ Comença</button><div class="lsp"></div><button class="lcon" type="button" hidden>🎵 Connecta Spotify</button><div class="lver">versió 24/12 20:22</div>';
+L.innerHTML='<div class="lst"></div><div class="lr">Reus</div><div class="lrow"><span>París</span><button class="ld" type="button" aria-label="Comença">'+(window.__DISC||'')+'</button><span>Londres</span></div><button class="lgo" type="button">▶ Comença</button><div class="lsp"></div><button class="lcon" type="button" hidden>🎵 Connecta Spotify</button><div class="lver">versió 25/12 08:50</div>';
 document.body.appendChild(L);
 let hasTok=false;try{hasTok=!!localStorage.getItem('sp_tok')}catch(e){}
 const sp=L.querySelector('.lsp'),con=L.querySelector('.lcon'),tl=Date.now();
