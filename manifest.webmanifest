@@ -1,0 +1,21 @@
+{
+ "name": "Reus, París, Londres",
+ "short_name": "Reus París Londres",
+ "start_url": "/Canta-la/",
+ "scope": "/Canta-la/",
+ "display": "standalone",
+ "background_color": "#140c0a",
+ "theme_color": "#140c0a",
+ "icons": [
+  {
+   "src": "pc/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "pc/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}

@@ -350,6 +350,7 @@ out.write_text(s, encoding="utf-8")
 
 # ===== Versió mòbil: el mateix joc, amb Spotify (via l'app del mòbil), lletres i pantalla d'entrada =====
 m = src
+m = rep(m, "</head>", '<link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Reus París Londres"><link rel="apple-touch-icon" href="pc/icon-192.png"><meta name="theme-color" content="#140c0a">\n</head>')
 m = rep(m, "</body>", SP_JS.replace("__CID__", SPOTIFY_CLIENT_ID))
 m = rep(m, "</body>", AUTO_JS.replace("__VER__", _v))
 (ROOT / "index.html").write_text(m, encoding="utf-8")
