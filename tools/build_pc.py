@@ -329,7 +329,7 @@ let hasTok=false;try{hasTok=!!localStorage.getItem('sp_tok')}catch(e){}
 const sp=L.querySelector('.lsp'),con=L.querySelector('.lcon'),tl=Date.now();
 const upd=()=>{if(!L.isConnected)return;const ok=!!window.__spOK,ht=window.__spHasTok?window.__spHasTok():hasTok,waitLong=Date.now()-tl>6000;
   L.querySelector('.lopen').hidden=window.__spConn!=='nodev';sp.textContent=window.__spConn==='nodev'?'Posa una cançó a Spotify i deixa-la sonant; després torna aquí (el joc la canviarà per «Reus»)':(ok&&window.__spDevName?'🎵 La música sonarà a: '+window.__spDevName:(!ok&&ht&&!waitLong?'Connectant Spotify…':(!ok&&ht&&waitLong?'Spotify no respon: torneu-lo a connectar':'')));
-  con.hidden=ok||window.__spConn==='nodev'||window.__spConn==='cerca'||(ht&&!waitLong);con.textContent=ht?'🎵 Torna a connectar Spotify':'🎵 Connecta Spotify';setTimeout(upd,500)};upd();
+  con.hidden=ok||window.__spConn==='nodev'||window.__spConn==='cerca'||(ht&&!waitLong);con.textContent=ht?'🎵 Torna a connectar Spotify':'🎵 Connecta Spotify';if(ok&&window.__MOBV&&window.__preIntro)try{window.__preIntro()}catch(e){}setTimeout(upd,500)};upd();
 L.querySelector('.lopen').addEventListener('click',e=>e.stopPropagation());con.addEventListener('click',e=>{e.stopPropagation();if(window.__spLogin)window.__spLogin()});
 let going=false;const start=()=>{if(!L.isConnected||going)return;going=true;fs();try{if(window.speechSynthesis){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}}catch(e){}try{window.AC&&window.AC.resume&&window.AC.resume()}catch(e){}try{window.__spActivate&&window.__spActivate()}catch(e){}
   // Si Spotify s'està connectant, s'espera (fins a 8 s) perquè la presentació soni amb «Reus»
