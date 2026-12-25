@@ -735,7 +735,7 @@ function talkOff(g){if(g!=null&&g!==TGEN)return;if(!TALK)return;TALK=false;windo
 const PRON=[[/\b([Bb])envinguts\b/g,'$1en vinguts'],[/\b([Bb])envingudes\b/g,'$1en vingudes'],[/\b([Bb])envingut\b/g,'$1en vingut'],[/\bAvia\b/g,'Àvia'],[/\bavia\b/g,'àvia'],[/\bAVIA\b/g,'Àvia']];
 function say(t){try{if(!t||!window.speechSynthesis)return;speechSynthesis.cancel();let tt=String(t).replace(/[«»]/g,'');PRON.forEach(([a,b])=>tt=tt.replace(a,b));const segs=[{t:tt,l:'ca'}];
   const g=talkOn(t),end=()=>talkOff(g);
-  segs.forEach((sg,i)=>{const u=new SpeechSynthesisUtterance(sg.t),v=VOX;if(v){u.voice=v;u.lang=v.lang}else u.lang=sg.l==='en'?'en-GB':sg.l==='es'?'es-ES':'ca-ES';u.volume=1;u.rate=(window.__MOBV?1:1.25)*(sg.l==='ca'?1:0.88);u.pitch=sg.l==='ca'?1.1:1;if(i===segs.length-1){u.onend=end;u.onerror=end;u.onboundary=e=>{if(e.charIndex+(e.charLength||1)>=sg.t.replace(/[\s.!?…,;:]+$/,'').length-1)setTimeout(end,450)}}speechSynthesis.speak(u)})}catch(e){}}
+  segs.forEach((sg,i)=>{const u=new SpeechSynthesisUtterance(sg.t),v=VOX;if(v){u.voice=v;u.lang=v.lang}else u.lang=sg.l==='en'?'en-GB':sg.l==='es'?'es-ES':'ca-ES';u.volume=1;u.rate=(window.__MOBV?1.12:1.25)*(sg.l==='ca'?1:0.88);u.pitch=sg.l==='ca'?1.1:1;if(i===segs.length-1){u.onend=end;u.onerror=end;u.onboundary=e=>{if(e.charIndex+(e.charLength||1)>=sg.t.replace(/[\s.!?…,;:]+$/,'').length-1)setTimeout(end,450)}}speechSynthesis.speak(u)})}catch(e){}}
 // Xarxa de seguretat: si la veu ja hauria d'haver acabat, la música torna al volum normal
 setInterval(()=>{try{if(TALK&&Date.now()>TALKT)talkOff(TGEN);if(!TALK&&window.__isDucked&&window.__isDucked())window.__duck(false)}catch(e){}},700);
 // Lectura en veu alta de cada joc (mai les respostes)
@@ -841,7 +841,7 @@ function intro(){let A=null;try{A=AC=AC||new (window.AudioContext||window.webkit
     const [txt,cls]=INTRO[k++];L.className='il'+(cls?' '+cls:'');L.textContent=txt;void L.offsetWidth;
     let ok=false,tg=0;const nx=()=>{if(ok)return;ok=true;talkOff(tg);if(cls==='dog'){bark();later(line,800)}else later(line,350)};
     if(!window.speechSynthesis){later(nx,1800);return}
-    const u=new SpeechSynthesisUtterance(txt);if(VOX){u.voice=VOX;u.lang=VOX.lang}else u.lang='ca-ES';u.volume=1;u.rate=window.__MOBV?1:1.25;u.pitch=1.2;u.onend=nx;u.onerror=nx;later(nx,6000);
+    const u=new SpeechSynthesisUtterance(txt);if(VOX){u.voice=VOX;u.lang=VOX.lang}else u.lang='ca-ES';u.volume=1;u.rate=window.__MOBV?1.12:1.25;u.pitch=1.2;u.onend=nx;u.onerror=nx;later(nx,6000);
     speechSynthesis.cancel();tg=talkOn(txt);speechSynthesis.speak(u)};
   later(line,sp?3500:600)}
 function winFx(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;[523,659,784,1047,1319,1568].forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;const s=t+i*.07;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.2,s+.015);g.gain.exponentialRampToValueAtTime(.001,s+(i===5?.8:.25));o.connect(g).connect(AC.destination);o.start(s);o.stop(s+.9)})}catch(e){}}
