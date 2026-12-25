@@ -230,9 +230,14 @@ async function handleCode(){const q=new URLSearchParams(location.search),c=q.get
   try{await tokenReq({grant_type:'authorization_code',code:c,redirect_uri:RED,client_id:CID,code_verifier:LS.get('ver')})}catch(e){note("No s'ha pogut connectar Spotify. Torneu-ho a provar.")}
   const ret=LS.get('ret');if(ret&&ret!==location.pathname){LS.del('ret');location.replace(ret);await new Promise(()=>{})}}
 // Mode mòbil: busca l'app de Spotify oberta (aquest mòbil, un altaveu o la tele) i la fa servir
-async function connInit(){CONN=true;let warned=false;const find=async()=>{try{const j=await api('/me/player/devices');const D=(j&&j.devices)||[];const d=D.find(x=>x.is_active)||D.find(x=>x.type==='Smartphone')||D[0];
-    if(d){dev=d.id;window.__spOK=true;render();return}}catch(e){if(!tok)return}
-    if(!warned){warned=true;note('Obriu l\'app de Spotify al mòbil i poseu-hi qualsevol cançó un moment; després torneu al joc.')}setTimeout(find,3000)};find()}
+async function pickDev(){const j=await api('/me/player/devices');const D=(j&&j.devices)||[];return D.find(x=>x.is_active)||D.find(x=>x.type==='Smartphone')||D[0]||null}
+async function connInit(){CONN=true;window.__spConn='cerca';let warned=false;const find=async()=>{if(!tok)return;try{const d=await pickDev();
+    if(d){dev=d.id;window.__spDevName=d.name;window.__spConn='ok';window.__spOK=true;render();
+      // Activa l'app de Spotify com a aparell de reproducció (sense posar música encara)
+      try{if(!d.is_active)await api('/me/player',{method:'PUT',body:JSON.stringify({device_ids:[dev],play:false})})}catch(e){}
+      setTimeout(recheck,20000);return}}catch(e){if(!tok)return}
+    window.__spConn='nodev';if(!warned){warned=true;note('Obriu l\'app de Spotify al mòbil i poseu-hi qualsevol cançó un moment; després torneu al joc.')}setTimeout(find,2500)};
+  const recheck=async()=>{if(!CONN||!tok)return;try{const d=await pickDev();if(d){dev=d.id;window.__spDevName=d.name}}catch(e){}setTimeout(recheck,20000)};find()}
 function loadSDK(){if(player||!tok)return;if(MOB){if(!CONN)connInit();return}
   window.onSpotifyWebPlaybackSDKReady=()=>{player=new Spotify.Player({name:'Reus, París, Londres (joc)',volume:VOL_HI,getOAuthToken:cb=>{access().then(a=>a&&cb(a))}});
     player.addListener('ready',({device_id})=>{dev=device_id;window.__spOK=true;render()});
@@ -254,7 +259,7 @@ window.__setLevel=lv=>{if(lv===LEVEL)return;LEVEL=lv;volBase=norm();if((player||
 window.__duck=on=>{if(!player&&!CONN)return;ducked=on;ramp(on?Math.min(VOL_DUCK,norm()):(volBase=norm()))};
 window.__musicLow=()=>{};window.__isDucked=()=>ducked;
 window.__spIntro=async hs=>{spAct=true;try{player&&player.activateElement&&await player.activateElement()}catch(e){}const uris=[].concat(hs).map(toSp).filter(h=>h&&h.startsWith('spotify:track:'));if(!uris.length)return;volBase=norm();ducked=!!(window.__talking&&window.__talking());ramp(ducked?VOL_DUCK:volBase);
-  try{await api('/me/player/play?device_id='+encodeURIComponent(dev),{method:'PUT',body:JSON.stringify({uris})})}catch(e){}};
+  try{await api('/me/player/play?device_id='+encodeURIComponent(dev),{method:'PUT',body:JSON.stringify({uris})})}catch(e){if(CONN){try{const d=await pickDev();if(d){dev=d.id;try{await api('/me/player',{method:'PUT',body:JSON.stringify({device_ids:[dev],play:false})})}catch(_){}await new Promise(r=>setTimeout(r,700));await api('/me/player/play?device_id='+encodeURIComponent(dev),{method:'PUT',body:JSON.stringify({uris})})}}catch(_){window.__spConn='nodev'}}}};
 window.__musicMid=()=>{};
 window.__spIntroEnd=()=>{volBase=VOL_HI;ducked=false;clearInterval(volTm);const from=volNow;let k=0;volTm=setInterval(()=>{k++;volNow=from*(1-k/12);if(!CONN)setV(volNow);if(k>=12){clearInterval(volTm);pause().then(()=>{volNow=VOL_HI;setV(VOL_HI)})}},80)};
 const UC={};async function resolveUri(h){h=toSp(h);if(h.startsWith('spotify:track:'))return h;if(UC[h])return UC[h];
@@ -263,7 +268,7 @@ let curH='';async function play(h,force){h=toSp(h);if(h===curH&&spAct&&!force)re
   const uri=await resolveUri(h);
   if(!uri)throw new Error('no uri');
   try{await api('/me/player/play?device_id='+encodeURIComponent(dev),{method:'PUT',body:JSON.stringify({uris:[uri]})})}
-  catch(e){if(!CONN)throw e;try{const j=await api('/me/player/devices');const D=(j&&j.devices)||[];const d=D.find(x=>x.is_active)||D.find(x=>x.type==='Smartphone')||D[0];if(!d)throw e;dev=d.id;await api('/me/player/play?device_id='+encodeURIComponent(dev),{method:'PUT',body:JSON.stringify({uris:[uri]})})}catch(e2){note('Obriu l\'app de Spotify al mòbil i torneu al joc.');throw e2}}}
+  catch(e){if(!CONN)throw e;try{const d=await pickDev();if(!d)throw e;dev=d.id;try{await api('/me/player',{method:'PUT',body:JSON.stringify({device_ids:[dev],play:false})})}catch(_){}await new Promise(r=>setTimeout(r,700));await api('/me/player/play?device_id='+encodeURIComponent(dev),{method:'PUT',body:JSON.stringify({uris:[uri]})})}catch(e2){window.__spConn='nodev';note('No puc posar la música: obriu l\'app de Spotify al mòbil, poseu-hi una cançó un moment i torneu al joc.');throw e2}}}
 let spAct=false;window.__spActive=()=>spAct&&!!window.__spOK;
 async function pause(){spAct=false;curH='';try{await api('/me/player/pause?device_id='+encodeURIComponent(dev),{method:'PUT'})}catch(e){}}
 pill.addEventListener('click',()=>{try{player&&player.activateElement&&player.activateElement()}catch(e){}
@@ -322,8 +327,8 @@ document.body.appendChild(L);
 let hasTok=false;try{hasTok=!!localStorage.getItem('sp_tok')}catch(e){}
 const sp=L.querySelector('.lsp'),con=L.querySelector('.lcon'),tl=Date.now();
 const upd=()=>{if(!L.isConnected)return;const ok=!!window.__spOK,ht=window.__spHasTok?window.__spHasTok():hasTok,waitLong=Date.now()-tl>6000;
-  sp.textContent=!ok&&ht&&!waitLong?'Connectant Spotify…':(!ok&&ht&&waitLong?'Spotify no respon: torneu-lo a connectar':'');
-  con.hidden=ok||(ht&&!waitLong);con.textContent=ht?'🎵 Torna a connectar Spotify':'🎵 Connecta Spotify';if(!ok)setTimeout(upd,400)};upd();
+  sp.textContent=window.__spConn==='nodev'?'Obre l\'app de Spotify al mòbil, posa-hi una cançó un moment i torna aquí':(ok&&window.__spDevName?'🎵 La música sonarà a: '+window.__spDevName:(!ok&&ht&&!waitLong?'Connectant Spotify…':(!ok&&ht&&waitLong?'Spotify no respon: torneu-lo a connectar':'')));
+  con.hidden=ok||window.__spConn==='nodev'||window.__spConn==='cerca'||(ht&&!waitLong);con.textContent=ht?'🎵 Torna a connectar Spotify':'🎵 Connecta Spotify';setTimeout(upd,500)};upd();
 con.addEventListener('click',e=>{e.stopPropagation();if(window.__spLogin)window.__spLogin()});
 let going=false;const start=()=>{if(!L.isConnected||going)return;going=true;fs();try{window.AC&&window.AC.resume&&window.AC.resume()}catch(e){}try{window.__spActivate&&window.__spActivate()}catch(e){}
   // Si Spotify s'està connectant, s'espera (fins a 8 s) perquè la presentació soni amb «Reus»
