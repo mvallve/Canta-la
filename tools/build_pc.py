@@ -19,6 +19,7 @@ def rep(s, a, b, count=1):
 
 
 s = src
+s = rep(s, "const CLAPIMG='img/clap.webp'", "const CLAPIMG='../img/clap.webp'")
 s = rep(s, "<title>Reus, París, Londres · El gran joc de la música</title>",
         "<title>Reus, París, Londres · El gran joc de la música · versió ordinador</title>")
 
@@ -330,7 +331,7 @@ const upd=()=>{if(!L.isConnected)return;const ok=!!window.__spOK,ht=window.__spH
   L.querySelector('.lopen').hidden=window.__spConn!=='nodev';sp.textContent=window.__spConn==='nodev'?'Posa una cançó a Spotify i deixa-la sonant; després torna aquí (el joc la canviarà per «Reus»)':(ok&&window.__spDevName?'🎵 La música sonarà a: '+window.__spDevName:(!ok&&ht&&!waitLong?'Connectant Spotify…':(!ok&&ht&&waitLong?'Spotify no respon: torneu-lo a connectar':'')));
   con.hidden=ok||window.__spConn==='nodev'||window.__spConn==='cerca'||(ht&&!waitLong);con.textContent=ht?'🎵 Torna a connectar Spotify':'🎵 Connecta Spotify';setTimeout(upd,500)};upd();
 L.querySelector('.lopen').addEventListener('click',e=>e.stopPropagation());con.addEventListener('click',e=>{e.stopPropagation();if(window.__spLogin)window.__spLogin()});
-let going=false;const start=()=>{if(!L.isConnected||going)return;going=true;fs();try{window.AC&&window.AC.resume&&window.AC.resume()}catch(e){}try{window.__spActivate&&window.__spActivate()}catch(e){}
+let going=false;const start=()=>{if(!L.isConnected||going)return;going=true;fs();try{if(window.speechSynthesis){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}}catch(e){}try{window.AC&&window.AC.resume&&window.AC.resume()}catch(e){}try{window.__spActivate&&window.__spActivate()}catch(e){}
   // Si Spotify s'està connectant, s'espera (fins a 8 s) perquè la presentació soni amb «Reus»
   const t0=Date.now(),go=()=>{if((window.__spHasTok?window.__spHasTok():hasTok)&&!window.__spOK&&Date.now()-t0<8000&&Date.now()-tl<9000){L.querySelector('.lgo').textContent='Un moment…';setTimeout(go,250);return}L.remove();const b=document.getElementById('heroGo');if(b)b.click()};go()};
 L.addEventListener('click',start);
