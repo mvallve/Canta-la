@@ -62,7 +62,7 @@ button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
 #intro .iem{z-index:1!important;opacity:.95!important;bottom:-12vh!important;animation-name:iup2!important;animation-timing-function:linear!important}@keyframes iup2{from{transform:translateY(0) rotate(-10deg)}to{transform:translateY(-125vh) rotate(25deg)}}
 #intro .il{font-size:clamp(20px,3.2vw,42px)!important;min-height:1.3em!important;max-width:30ch!important}
 @media (prefers-reduced-motion:reduce){#intro .dsvg,#intro .iem{animation:none!important}#intro .iem{display:none}}
-@media(max-width:640px){#intro .ireus{font-size:31vw}#intro .ipl{font-size:9vw}#intro .idisc{width:34vw}}
+@media(max-width:640px){#intro .ireus{font-size:31vw}#intro .ipl{font-size:7.5vw}#intro .idisc{width:28vw}#intro .irow{gap:3.5vw}#intro .ieb{font-size:3vw;letter-spacing:.18em}}
 .ptb[data-n="50"]{background:#d52b1e;color:#fbf3e4;box-shadow:5px 5px 0 #f6c400}
 
 .big.xm{position:relative;overflow:hidden;background:#140c0a;background-image:radial-gradient(circle at 50% 30%,rgba(213,43,30,.35),transparent 65%);padding-top:34px}
@@ -1310,7 +1310,7 @@ new MutationObserver(()=>{const k=!!document.querySelector('#stage .kara iframe'
 try{if(matchMedia('(display-mode: standalone),(display-mode: window-controls-overlay),(display-mode: minimal-ui)').matches){window.moveTo(screen.availLeft||0,screen.availTop||0);window.resizeTo(screen.availWidth,screen.availHeight)}}catch(e){}
 const fs=()=>{if(document.fullscreenElement)return;try{const p=document.documentElement.requestFullscreen({navigationUI:'hide'});p&&p.catch&&p.catch(()=>{})}catch(e){}};
 const L=document.createElement('div');L.id='launch';L.setAttribute('role','dialog');L.setAttribute('aria-label','Comença el joc');
-L.innerHTML='<div class="lst"></div><div class="lr">Reus</div><div class="lrow"><span>París</span><button class="ld" type="button" aria-label="Comença">'+(window.__DISC||'')+'</button><span>Londres</span></div><button class="lgo" type="button">▶ Comença</button><div class="lsp"></div><button class="lcon" type="button" hidden>🎵 Connecta Spotify</button><a class="lcon lopen" href="spotify:" hidden>▶ Obre Spotify i posa-hi una cançó</a><div class="lver">versió 25/12 13:04</div>';
+L.innerHTML='<div class="lst"></div><div class="lr">Reus</div><div class="lrow"><span>París</span><button class="ld" type="button" aria-label="Comença">'+(window.__DISC||'')+'</button><span>Londres</span></div><button class="lgo" type="button">▶ Comença</button><div class="lsp"></div><button class="lcon" type="button" hidden>🎵 Connecta Spotify</button><a class="lcon lopen" href="spotify:" hidden>▶ Obre Spotify i posa-hi una cançó</a><div class="lver">versió 25/12 14:21</div>';
 document.body.appendChild(L);
 let hasTok=false;try{hasTok=!!localStorage.getItem('sp_tok')}catch(e){}
 const sp=L.querySelector('.lsp'),con=L.querySelector('.lcon'),tl=Date.now();
